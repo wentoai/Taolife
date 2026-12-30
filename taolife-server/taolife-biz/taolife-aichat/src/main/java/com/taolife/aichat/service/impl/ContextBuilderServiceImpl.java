@@ -8,7 +8,7 @@ import com.taolife.aichat.mapper.ChatMessageMapper;
 import com.taolife.aichat.mapper.ChatSessionMapper;
 import com.taolife.aichat.service.IAiConfigService;
 import com.taolife.identity.entity.UserPreference;
-import com.taolife.identity.mapper.UserPreferenceMapper;
+import com.taolife.identity.service.IUserPreferenceService;
 import com.taolife.wisdom.service.IFitnessService;
 import com.taolife.aichat.service.IContextBuilderService;
 import com.taolife.aichat.service.IDocSearchService;
@@ -39,7 +39,7 @@ public class ContextBuilderServiceImpl implements IContextBuilderService {
     private final IDocSearchService docSearchService;
     private final IFitnessService constitutionService;
     private final IAiConfigService aiConfigService;
-    private final UserPreferenceMapper userPreferenceMapper;
+    private final IUserPreferenceService userPreferenceService;
 
     /**
      * 构建对话上下文
@@ -86,7 +86,7 @@ public class ContextBuilderServiceImpl implements IContextBuilderService {
         // 2.5 获取用户偏好摘要
         if (session != null) {
             try {
-                UserPreference pref = userPreferenceMapper.selectByAccountId(session.getAccountId());
+                UserPreference pref = userPreferenceService.getUserPreference(session.getAccountId());
                 if (pref != null) {
                     context.setUserPreferenceSummary(buildPreferenceSummary(pref));
                 }

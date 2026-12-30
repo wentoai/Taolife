@@ -9,10 +9,13 @@ import com.taolife.common.exception.ExceptionCode;
 import com.taolife.fee.entity.CheckinRecord;
 import com.taolife.fee.entity.PointsRecord;
 import com.taolife.fee.service.IPointsService;
+import com.taolife.identity.entity.Account;
+import com.taolife.identity.mapper.AccountMapper;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
@@ -33,6 +36,30 @@ public class PointsServiceImpl implements IPointsService {
 
     private final PointsRecordMapper pointsRecordMapper;
     private final CheckinRecordMapper checkinRecordMapper;
+    private final AccountMapper accountMapper;
+
+    /**
+     * 锁定账号行，确保同一账号的积分变更串行执行
+     *
+     * @param accountId 账号ID
+     */
+    private void lockAccount(String accountId) {
+        Account account = accountMapper.selectByIdForUpdate(accountId);
+        if (account == null) {
+            throw new BusinessException(ExceptionCode.USER_NOT_FOUND, "用户不存在");
+        }
+    }
+
+    /**
+     * 锁定账号行以串行化积分变更（供兑换等复合场景在事务内调用）
+     *
+     * @param accountId 账号ID
+     */
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void lockAccountForPointsUpdate(String accountId) {
+        lockAccount(accountId);
+    }
 
     /**
      * 增加积分
@@ -51,6 +78,9 @@ public class PointsServiceImpl implements IPointsService {
     public Integer addPoints(String accountId, Integer points, Integer pointsType,
                            String businessType, String businessId, String remark) {
         log.info("增加积分，accountId: {}, points: {}, type: {}", accountId, points, pointsType);
+
+        // 锁定账号行，串行化同一账号的积分变更，避免并发覆盖余额
+        lockAccount(accountId);
 
         // 查询当前可用积分
         Integer currentPoints = pointsRecordMapper.selectAvailablePointsByAccountId(accountId);
@@ -88,6 +118,9 @@ public class PointsServiceImpl implements IPointsService {
     public Integer deductPoints(String accountId, Integer points,
                             String businessType, String businessId, String remark) {
         log.info("扣除积分，accountId: {}, points: {}, type: {}", accountId, points, businessType);
+
+        // 锁定账号行，串行化同一账号的积分变更，避免并发透支
+        lockAccount(accountId);
 
         // 查询当前可用积分
         Integer currentPoints = pointsRecordMapper.selectAvailablePointsByAccountId(accountId);

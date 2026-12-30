@@ -2,12 +2,7 @@ package com.taolife.plan.service.impl;
 
 import com.taolife.plan.service.IPlanContentMarkerService;
 import com.taolife.plan.util.PlanContentParserUtil;
-import com.taolife.wisdom.entity.Acupoint;
-import com.taolife.wisdom.entity.Food;
-import com.taolife.wisdom.entity.Meridian;
-import com.taolife.wisdom.mapper.AcupointMapper;
-import com.taolife.wisdom.mapper.FoodMapper;
-import com.taolife.wisdom.mapper.MeridianMapper;
+import com.taolife.wisdom.service.IWisdomNameLookupService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -29,9 +24,7 @@ import java.util.regex.Pattern;
 @RequiredArgsConstructor
 public class PlanContentMarkerServiceImpl implements IPlanContentMarkerService {
 
-    private final FoodMapper foodMapper;
-    private final AcupointMapper acupointMapper;
-    private final MeridianMapper meridianMapper;
+    private final IWisdomNameLookupService wisdomNameLookupService;
 
     /**
      * 处理饮食方案内容，将食材名称替换为结构化标记链接
@@ -50,9 +43,9 @@ public class PlanContentMarkerServiceImpl implements IPlanContentMarkerService {
         }
         Map<String, String> nameToId = new HashMap<>();
         for (String name : names) {
-            Food food = foodMapper.selectByName(name);
-            if (food != null) {
-                nameToId.put(name, food.getId());
+            String foodId = wisdomNameLookupService.getFoodIdByName(name);
+            if (foodId != null) {
+                nameToId.put(name, foodId);
             }
         }
         if (nameToId.isEmpty()) {
@@ -78,9 +71,9 @@ public class PlanContentMarkerServiceImpl implements IPlanContentMarkerService {
         }
         Map<String, String> nameToId = new HashMap<>();
         for (String name : names) {
-            Acupoint acupoint = acupointMapper.selectByName(name);
-            if (acupoint != null) {
-                nameToId.put(name, acupoint.getId());
+            String acupointId = wisdomNameLookupService.getAcupointIdByName(name);
+            if (acupointId != null) {
+                nameToId.put(name, acupointId);
             }
         }
         if (nameToId.isEmpty()) {
@@ -106,9 +99,9 @@ public class PlanContentMarkerServiceImpl implements IPlanContentMarkerService {
         }
         Map<String, String> nameToId = new HashMap<>();
         for (String name : names) {
-            Meridian meridian = meridianMapper.selectByName(name);
-            if (meridian != null) {
-                nameToId.put(name, meridian.getId());
+            String meridianId = wisdomNameLookupService.getMeridianIdByName(name);
+            if (meridianId != null) {
+                nameToId.put(name, meridianId);
             }
         }
         if (nameToId.isEmpty()) {

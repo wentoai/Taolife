@@ -52,6 +52,23 @@ public interface AccountMapper extends BaseMapper<Account> {
     }
 
     /**
+     * 根据ID查询并锁定账号行（SELECT ... FOR UPDATE）
+     * 用于积分等需要按账号串行化更新的业务，必须在事务中调用
+     *
+     * @param id 账号ID
+     * @return 账号对象
+     */
+    default Account selectByIdForUpdate(String id) {
+        return selectOneByQuery(
+            QueryWrapper.create()
+                .where(Account::getId).eq(id)
+                .and(Account::getIsDeleted).eq(0)
+                .limit(1)
+                .forUpdate()
+        );
+    }
+
+    /**
      * 更新用户基本信息
      * 使用动态SQL，只更新非空字段
      *

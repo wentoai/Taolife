@@ -3,10 +3,10 @@ package com.taolife.aichat.service.impl;
 import com.mybatisflex.core.paginate.Page;
 import com.taolife.aichat.entity.ChatMessage;
 import com.taolife.aichat.entity.ChatSession;
-import com.taolife.wisdom.entity.FitnessRecord;
 import com.taolife.aichat.mapper.ChatMessageMapper;
 import com.taolife.aichat.mapper.ChatSessionMapper;
-import com.taolife.wisdom.mapper.FitnessRecordMapper;
+import com.taolife.wisdom.service.IFitnessService;
+import com.taolife.wisdom.vo.FitnessResultVO;
 import com.taolife.aichat.param.RemoveSessionAdminParam;
 import com.taolife.aichat.param.SessionDetailAdminParam;
 import com.taolife.aichat.param.SessionPageAdminParam;
@@ -39,7 +39,7 @@ public class ChatAdminServiceImpl implements IChatAdminService {
     private final ChatSessionMapper chatSessionMapper;
     private final ChatMessageMapper chatMessageMapper;
     @Lazy
-    private final FitnessRecordMapper constitutionRecordMapper;
+    private final IFitnessService fitnessService;
 
     /**
      * 分页查询会话列表（管理后台）
@@ -137,9 +137,9 @@ public class ChatAdminServiceImpl implements IChatAdminService {
 
         // 查询体质名称
         if (session.getConstitutionId() != null) {
-            FitnessRecord record = constitutionRecordMapper.selectById(session.getConstitutionId());
-            if (record != null && record.getConstitutionName() != null) {
-                vo.setConstitutionName(record.getConstitutionName());
+            FitnessResultVO result = fitnessService.getAssessmentResult(session.getConstitutionId());
+            if (result != null && result.getConstitutionName() != null) {
+                vo.setConstitutionName(result.getConstitutionName());
             }
         }
         return vo;

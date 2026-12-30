@@ -29,9 +29,9 @@ public class UserInteractionServiceImpl implements IUserInteractionService {
     private final UserFollowMapper followMapper;
     private final JdbcTemplate jdbcTemplate;
 
-    /** 目标表名映射 */
+    /** 目标表名映射（与数据库实际表名保持一致） */
     private static final String[] TARGET_TABLES = {
-            "", "tf_plan_square", "tf_health_article", "tf_health_food", "tf_health_exercise", "tf_plan_detail_relation"
+            "", "tl_plan_square", "tl_wis_article", "tl_wis_food", "tl_wis_exercise", "tl_plan_detail_relation"
     };
 
     /**
@@ -132,37 +132,20 @@ public class UserInteractionServiceImpl implements IUserInteractionService {
             // 方案详情：is_collected 字段用 0/1
             if (interactionType == 2) {
                 jdbcTemplate.update("UPDATE " + table + " SET is_collected = ? WHERE id = ?",
-                        increment ? 1 : 0, hexToBytes(targetId));
+                        increment ? 1 : 0, targetId);
             }
             return;
         }
 
-        // 通用计数更新
+        // 通用计数更新（PostgreSQL 中 ID 为 char(16)，直接绑定字符串）
         if (interactionType == 1) {
             // targetType=3,4 没有 like_count 列，跳过
             if (targetType == 3 || targetType == 4) return;
             jdbcTemplate.update("UPDATE " + table + " SET like_count = GREATEST(like_count + ?, 0) WHERE id = ?",
-                    delta, hexToBytes(targetId));
+                    delta, targetId);
         } else if (interactionType == 2) {
             jdbcTemplate.update("UPDATE " + table + " SET collect_count = GREATEST(collect_count + ?, 0) WHERE id = ?",
-                    delta, hexToBytes(targetId));
+                    delta, targetId);
         }
-    }
-
-    /**
-     * hex字符串转byte数组
-     * 将 binary(16) ID 的十六进制字符串转换为 byte[]
-     *
-     * @param hex 十六进制字符串
-     * @return byte数组
-     */
-    private byte[] hexToBytes(String hex) {
-        int len = hex.length();
-        byte[] data = new byte[len / 2];
-        for (int i = 0; i < len; i += 2) {
-            data[i / 2] = (byte) ((Character.digit(hex.charAt(i), 16) << 4)
-                    + Character.digit(hex.charAt(i + 1), 16));
-        }
-        return data;
     }
 }

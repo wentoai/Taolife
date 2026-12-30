@@ -70,7 +70,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         boolean hasAuthSkipAnnotation = authSkipHandler.shouldSkipAuth(request);
 
         if (hasAuthSkipAnnotation) {
-            log.info("路径有@AuthSkip注解，直接放行: {}", path);
+            log.debug("路径有@AuthSkip注解，直接放行: {}", path);
             UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
                     null, null, List.of());
             SecurityContextHolder.getContext().setAuthentication(authentication);
@@ -81,7 +81,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         // 检查是否已经有有效认证信息（由其他过滤器设置，且principal不为空）
         Authentication existingAuth = SecurityContextHolder.getContext().getAuthentication();
         if (existingAuth != null && existingAuth.getPrincipal() != null) {
-            log.info("已存在有效认证信息，跳过JwtAuthenticationFilter处理");
+            log.debug("已存在有效认证信息，跳过JwtAuthenticationFilter处理");
             filterChain.doFilter(request, response);
             return;
         }
@@ -97,7 +97,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
-        log.info("路径不在跳过认证列表中，需要进行token验证: {}", path);
+        log.debug("路径不在跳过认证列表中，需要进行token验证: {}", path);
 
         // 处理登录请求 - 如果已有有效token则拒绝
         if (authSkipHandler.isLoginEndpoint(request) && hasToken) {
@@ -114,7 +114,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         // 验证访问令牌
         try {
-            log.info("开始验证访问令牌");
+            log.debug("开始验证访问令牌");
             if (!jwtManager.validateToken(accessToken)) {
                 if (jwtManager.isTokenExpired(accessToken)) {
                     log.warn("访问令牌已过期 - 路径: {}", path);
@@ -127,7 +127,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 }
                 return;
             }
-            log.info("访问令牌验证成功");
+            log.debug("访问令牌验证成功");
 
             UserContext userContext = jwtManager.createUserContextFromToken(accessToken);
             if (userContext == null) {
@@ -135,12 +135,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 writeExceptionResult(response, ExceptionResult.failed(ExceptionCode.TOKEN_INVALID));
                 return;
             }
-            log.info("成功创建用户上下文");
+            log.debug("成功创建用户上下文");
 
             UserContext.set(userContext);
 
             String accountId = UserContext.getAccountId();
-            log.info("用户访问信息 - 路径: {}, 用户ID: {}, IP: {}",
+            log.debug("用户访问信息 - 路径: {}, 用户ID: {}, IP: {}",
                     path, accountId, request.getRemoteAddr());
 
             Collection<GrantedAuthority> authorities = userContext.getRoles() != null
@@ -196,18 +196,19 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         response.setCharacterEncoding("UTF-8");
 
         int statusCode = HttpServletResponse.SC_OK;
-        if (result.getCode() == ExceptionCode.TOKEN_INVALID.getCode() ||
-                result.getCode() == ExceptionCode.TOKEN_EXPIRED.getCode()) {
+        String code = result.getCode();
+        if (ExceptionCode.TOKEN_INVALID.getCode().equals(code)
+                || ExceptionCode.TOKEN_EXPIRED.getCode().equals(code)) {
             statusCode = HttpServletResponse.SC_UNAUTHORIZED;
-        } else if (result.getCode() == ExceptionCode.TOKEN_VALID.getCode()) {
+        } else if (ExceptionCode.TOKEN_VALID.getCode().equals(code)) {
             statusCode = HttpServletResponse.SC_BAD_REQUEST;
-        } else if (result.getCode() == ExceptionCode.ACCESS_DENIED.getCode()) {
+        } else if (ExceptionCode.ACCESS_DENIED.getCode().equals(code)) {
             statusCode = HttpServletResponse.SC_FORBIDDEN;
         }
 
         response.setStatus(statusCode);
         String json = objectMapper.writeValueAsString(result);
-        log.info("拦截返回：HTTP状态码: {}, 响应内容: {}", statusCode, json);
+        log.debug("拦截返回：HTTP状态码: {}, 响应内容: {}", statusCode, json);
         response.getWriter().write(json);
     }
 }

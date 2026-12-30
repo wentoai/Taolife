@@ -66,13 +66,13 @@ public class RequestLoggingAdvice implements HandlerInterceptor {
         String method = request.getMethod();
         if ("POST".equals(method) && request.getContentType() != null
                 && request.getContentType().contains("application/json")) {
-            // 认证相关接口脱敏处理，防止密码泄露到日志
-            if (requestPath.contains("/auth/") || requestPath.contains("/login")) {
+            // 认证相关接口整体脱敏，防止密码/验证码/令牌泄露到日志
+            if (isSensitivePath(requestPath)) {
                 logMessage.append(", Body: [REDACTED]");
             } else {
                 String body = getRequestBody(request);
                 if (body != null && !body.isEmpty()) {
-                    logMessage.append(", Body: ").append(body);
+                    logMessage.append(", Body: ").append(maskSensitiveFields(body));
                 }
             }
         }
@@ -108,5 +108,42 @@ public class RequestLoggingAdvice implements HandlerInterceptor {
         }
         return null;
     }
+
+    /**
+     * 判断是否为需要整体脱敏的敏感路径
+     *
+     * @param path 请求路径
+     * @return 是否敏感路径
+     */
+    private boolean isSensitivePath(String path) {
+        return path.contains("/auth/") || path.contains("/login")
+                || path.contains("wxLogin") || path.contains("adminLogin")
+                || path.contains("refreshToken");
+    }
+
+    /**
+     * 对 JSON 请求体中的敏感字段值进行脱敏并截断超长内容
+     *
+     * @param body 原始请求体
+     * @return 脱敏后的请求体
+     */
+    private String maskSensitiveFields(String body) {
+        String masked = SENSITIVE_FIELD_PATTERN.matcher(body)
+                .replaceAll("$1\"***\"");
+        if (masked.length() > MAX_LOG_BODY_LENGTH) {
+            return masked.substring(0, MAX_LOG_BODY_LENGTH) + "...(truncated)";
+        }
+        return masked;
+    }
+
+    /** 敏感字段正则：匹配 password/code/phone/token/apiKey/健康内容等字段值 */
+    private static final java.util.regex.Pattern SENSITIVE_FIELD_PATTERN = java.util.regex.Pattern.compile(
+            "(\"(?:password|oldPassword|newPassword|code|phone|phoneNumber|mobile|token|accessToken|refreshToken"
+                    + "|apiKey|apiSecret|secret|secretKey|idCard|sessionKey|encryptedData|iv"
+                    + "|content|query|question|messages|answer|prompt)\"\\s*:\\s*)\"[^\"]*\"",
+            java.util.regex.Pattern.CASE_INSENSITIVE);
+
+    /** 单条请求体日志最大长度 */
+    private static final int MAX_LOG_BODY_LENGTH = 2000;
 
 }

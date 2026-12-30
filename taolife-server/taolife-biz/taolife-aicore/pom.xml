@@ -18,10 +18,16 @@
     <description>TaoLife AI Core SDK - Portable LLM Client</description>
 
     <dependencies>
-        <!-- Spring WebFlux for WebClient (HTTP client) -->
+        <!-- Spring AI OpenAI 集成（底层基于 OpenAI 官方 Java SDK，自带 Reactor 流式能力） -->
         <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-webflux</artifactId>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-openai</artifactId>
+        </dependency>
+
+        <!-- SLF4J API（日志门面，由宿主应用提供实现） -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
         </dependency>
 
         <!-- Lombok -->

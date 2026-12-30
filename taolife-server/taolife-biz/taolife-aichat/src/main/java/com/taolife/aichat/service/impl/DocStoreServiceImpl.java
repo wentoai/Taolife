@@ -1,7 +1,7 @@
 package com.taolife.aichat.service.impl;
 
 import com.taolife.aichat.entity.HealthDocument;
-import com.taolife.aichat.repository.MilvusDocRepo;
+import com.taolife.aichat.repository.PgVectorDocRepo;
 import com.taolife.aichat.service.IDocStoreService;
 import com.taolife.aichat.service.IEmbeddingService;
 import lombok.RequiredArgsConstructor;
@@ -13,7 +13,7 @@ import java.util.List;
 
 /**
  * 文档存储服务实现
- * 基于Milvus向量数据库
+ * 基于 PostgreSQL + pgvector
  *
  * @author 文二
  * @date 2026-03-26
@@ -23,12 +23,12 @@ import java.util.List;
 @RequiredArgsConstructor
 public class DocStoreServiceImpl implements IDocStoreService {
 
-    private final MilvusDocRepo milvusDocRepo;
+    private final PgVectorDocRepo pgVectorDocRepo;
     private final IEmbeddingService embeddingService;
 
     /**
      * 添加文档并生成向量
-     * 将文档标题和内容拼接后调用向量化服务生成向量，存入Milvus向量数据库
+     * 将文档标题和内容拼接后调用向量化服务生成向量，存入 PostgreSQL 文档表
      *
      * @param document 健康文档实体（需包含标题和内容）
      */
@@ -41,7 +41,7 @@ public class DocStoreServiceImpl implements IDocStoreService {
         document.setEmbedding(embedding);
         document.setCreatedAt(LocalDateTime.now());
         document.setUpdatedAt(LocalDateTime.now());
-        milvusDocRepo.insert(document);
+        pgVectorDocRepo.insert(document);
         log.info("向量化并添加文档成功，docId: {}", document.getDocId());
     }
 
@@ -59,19 +59,19 @@ public class DocStoreServiceImpl implements IDocStoreService {
 
     /**
      * 删除文档
-     * 根据文档ID从Milvus向量数据库中删除指定的文档记录
+     * 根据文档ID从 PostgreSQL 文档表中删除指定的文档记录
      *
      * @param docId 文档ID
      */
     @Override
     public void deleteDocument(String docId) {
-        milvusDocRepo.deleteByDocId(docId);
+        pgVectorDocRepo.deleteByDocId(docId);
         log.info("删除文档成功，docId: {}", docId);
     }
 
     /**
      * 更新文档
-     * 内容变更时重新生成向量，并更新Milvus中的文档记录
+     * 内容变更时重新生成向量，并更新 PostgreSQL 中的文档记录
      *
      * @param document 待更新的健康文档实体
      */
@@ -83,19 +83,19 @@ public class DocStoreServiceImpl implements IDocStoreService {
         float[] embedding = embeddingService.embed(docText);
         document.setEmbedding(embedding);
         document.setUpdatedAt(LocalDateTime.now());
-        milvusDocRepo.update(document);
+        pgVectorDocRepo.update(document);
         log.info("更新文档成功，docId: {}", document.getDocId());
     }
 
     /**
      * 按分类查询文档
-     * 根据指定的分类从Milvus中查询文档列表
+     * 根据指定的分类从 PostgreSQL 文档表中查询文档列表
      *
      * @param category 文档分类名称
      * @return 属于该分类的健康文档列表
      */
     @Override
     public List<HealthDocument> getDocumentsByCategory(String category) {
-        return milvusDocRepo.queryByCategory(category, 100);
+        return pgVectorDocRepo.queryByCategory(category, 100);
     }
 }

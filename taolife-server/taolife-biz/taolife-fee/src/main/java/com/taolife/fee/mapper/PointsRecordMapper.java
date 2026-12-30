@@ -2,6 +2,7 @@ package com.taolife.fee.mapper;
 
 import com.mybatisflex.core.BaseMapper;
 import com.mybatisflex.core.paginate.Page;
+import com.mybatisflex.core.query.QueryMethods;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.taolife.fee.entity.PointsRecord;
 
@@ -38,23 +39,16 @@ public interface PointsRecordMapper extends BaseMapper<PointsRecord> {
     }
 
     /**
-     * 查询用户历史获取的总积分（仅统计正向变动）
+     * 查询用户历史获取的总积分（仅统计正向变动之和）
      */
     default Integer selectTotalPointsByAccountId(String accountId) {
-        List<PointsRecord> records = selectListByQuery(
-            QueryWrapper.create()
-                .where(PointsRecord::getAccountId).eq(accountId)
-                .and(PointsRecord::getPointsChange).gt(0)
-                .and(PointsRecord::getIsDeleted).eq(0)
-                .orderBy(PointsRecord::getCreateTime, false)
-                .limit(1)
-        );
-
-        if (records.isEmpty()) {
-            return 0;
-        }
-
-        return records.get(0).getBalanceAfter() != null ? records.get(0).getBalanceAfter() : 0;
+        QueryWrapper wrapper = QueryWrapper.create()
+            .select(QueryMethods.sum(PointsRecord::getPointsChange))
+            .where(PointsRecord::getAccountId).eq(accountId)
+            .and(PointsRecord::getPointsChange).gt(0)
+            .and(PointsRecord::getIsDeleted).eq(0);
+        Integer total = selectObjectByQueryAs(wrapper, Integer.class);
+        return total != null ? total : 0;
     }
 
     /**

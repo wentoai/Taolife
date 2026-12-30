@@ -60,8 +60,8 @@
             <AppenderRef ref="MainLog"/>
         </Logger>
         
-        <!-- MySQL Connector -->
-        <Logger name="com.mysql.cj" level="warn" additivity="false">
+        <!-- PostgreSQL JDBC -->
+        <Logger name="org.postgresql" level="warn" additivity="false">
             <AppenderRef ref="Console"/>
             <AppenderRef ref="MainLog"/>
         </Logger>

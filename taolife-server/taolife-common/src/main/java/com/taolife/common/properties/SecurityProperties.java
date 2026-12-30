@@ -378,9 +378,40 @@ public class SecurityProperties {
         private int userLimit = 120;
 
         /**
-         * 认证接口限流次数（/auth/ 路径）
+         * 认证接口限流次数
          */
         private int authLimit = 10;
+
+        /**
+         * 认证接口路径匹配规则（Ant 风格），默认覆盖登录/刷新令牌/管理员登录
+         */
+        private String[] authPaths = new String[]{
+                "/**/wxLogin",
+                "/**/refreshToken",
+                "/**/adminLogin",
+                "/api/identity/admin/auth/**"
+        };
+
+        /**
+         * 可信反向代理 IP 或 CIDR 列表；为空时不信任 X-Forwarded-For 等转发头
+         */
+        private String[] trustedProxies = new String[0];
+
+        public String[] getAuthPaths() {
+            return authPaths;
+        }
+
+        public void setAuthPaths(String[] authPaths) {
+            this.authPaths = authPaths;
+        }
+
+        public String[] getTrustedProxies() {
+            return trustedProxies;
+        }
+
+        public void setTrustedProxies(String[] trustedProxies) {
+            this.trustedProxies = trustedProxies;
+        }
 
         public long getSeconds() {
             return seconds;

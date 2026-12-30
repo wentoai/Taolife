@@ -24,4 +24,13 @@
         <module>taolife-aichat</module>
         <module>taolife-fee</module>
     </modules>
+
+    <dependencies>
+        <!-- 单元测试（所有业务模块共享） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
 </project>

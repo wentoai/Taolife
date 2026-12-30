@@ -1,5 +1,11 @@
 package com.taolife.aichat.entity;
 
+import com.mybatisflex.annotation.Column;
+import com.mybatisflex.annotation.Id;
+import com.mybatisflex.annotation.KeyType;
+import com.mybatisflex.annotation.Table;
+import com.taolife.aichat.typehandler.JsonStringListTypeHandler;
+import com.taolife.aichat.typehandler.PgVectorTypeHandler;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -7,16 +13,19 @@ import java.util.List;
 
 /**
  * 知识库文档实体
+ * 对应数据库表 tl_ai_health_document（PostgreSQL + pgvector）
  *
  * @author 文二
  * @date 2026-03-26
  */
 @Data
+@Table("tl_ai_health_document")
 public class HealthDocument {
 
     /**
-     * 主键ID（Milvus中的ID）
+     * 主键ID（自增）
      */
+    @Id(keyType = KeyType.Auto)
     private Long id;
 
     /**
@@ -40,8 +49,9 @@ public class HealthDocument {
     private String category;
 
     /**
-     * 标签
+     * 标签（JSON 数组）
      */
+    @Column(typeHandler = JsonStringListTypeHandler.class)
     private List<String> tags;
 
     /**
@@ -52,11 +62,13 @@ public class HealthDocument {
     /**
      * 向量表示（1024维）
      */
+    @Column(typeHandler = PgVectorTypeHandler.class)
     private float[] embedding;
 
     /**
-     * 相似度得分
+     * 相似度得分（仅检索结果使用，不落库）
      */
+    @Column(ignore = true)
     private Double similarity;
 
     /**

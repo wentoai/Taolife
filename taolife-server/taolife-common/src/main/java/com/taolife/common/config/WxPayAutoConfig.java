@@ -2,6 +2,7 @@ package com.taolife.common.config;
 
 import com.taolife.common.properties.WxPayProperties;
 import com.wechat.pay.java.core.RSAAutoCertificateConfig;
+import com.wechat.pay.java.core.notification.NotificationParser;
 import com.wechat.pay.java.service.payments.jsapi.JsapiService;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -33,5 +34,17 @@ public class WxPayAutoConfig {
     @ConditionalOnProperty(prefix = "taolife.wx-pay", name = "enabled", havingValue = "true")
     public JsapiService jsapiService(RSAAutoCertificateConfig config) {
         return new JsapiService.Builder().config(config).build();
+    }
+
+    /**
+     * 微信支付回调通知解析器（验签 + 报文解密）
+     *
+     * @param config 微信支付自动证书配置
+     * @return 回调通知解析器
+     */
+    @Bean
+    @ConditionalOnProperty(prefix = "taolife.wx-pay", name = "enabled", havingValue = "true")
+    public NotificationParser notificationParser(RSAAutoCertificateConfig config) {
+        return new NotificationParser(config);
     }
 }

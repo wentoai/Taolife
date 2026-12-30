@@ -73,10 +73,12 @@ public class ModelConcurrencyServiceImpl implements IModelConcurrencyService {
     public void release(String modelId) {
         String key = KEY_PREFIX + modelId;
         Long count = stringRedisTemplate.opsForValue().decrement(key);
-        if (count != null && count < 0) {
-            // 修复异常情况：并发计数不应为负
-            stringRedisTemplate.opsForValue().set(key, "0", TTL_MINUTES, TimeUnit.MINUTES);
-            log.warn("模型 {} 并发计数异常为负，已修复为0", modelId);
+        if (count != null && count <= 0) {
+            // 计数归零或异常为负时直接删除 Key，避免残留无意义计数
+            stringRedisTemplate.delete(key);
+            if (count < 0) {
+                log.warn("模型 {} 并发计数异常为负，已清理为0", modelId);
+            }
         }
         log.debug("模型 {} 释放并发槽位，当前并发: {}", modelId, count);
     }

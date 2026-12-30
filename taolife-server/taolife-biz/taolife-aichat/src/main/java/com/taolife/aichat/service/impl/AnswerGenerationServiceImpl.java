@@ -7,12 +7,14 @@ import com.taolife.aicore.model.Message;
 import com.taolife.aichat.service.IAiConfigService;
 import com.taolife.aichat.service.IAnswerGenerationService;
 import com.taolife.aichat.service.IContextBuilderService.PromptContext;
+import com.taolife.aichat.service.IModelConcurrencyService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * AI 回答生成服务实现
@@ -28,6 +30,7 @@ public class AnswerGenerationServiceImpl implements IAnswerGenerationService {
 
     private final AiClient aiClient;
     private final IAiConfigService aiConfigService;
+    private final IModelConcurrencyService modelConcurrencyService;
 
     /**
      * 流式生成AI回答
@@ -59,6 +62,18 @@ public class AnswerGenerationServiceImpl implements IAnswerGenerationService {
                 .enableThinking(enableThinking)
                 .build();
 
+        // 占用模型并发槽位，使模型选择器感知真实并发负载；确保任何结束路径只释放一次
+        String modelId = config.getModelId();
+        if (modelId != null && !modelId.isEmpty()) {
+            modelConcurrencyService.acquire(modelId);
+        }
+        AtomicBoolean released = new AtomicBoolean(false);
+        Runnable releaseSlot = () -> {
+            if (modelId != null && !modelId.isEmpty() && released.compareAndSet(false, true)) {
+                modelConcurrencyService.release(modelId);
+            }
+        };
+
         try {
             aiClient.chatCompletionsStream(request, config)
                     .subscribe(
@@ -74,16 +89,28 @@ public class AnswerGenerationServiceImpl implements IAnswerGenerationService {
                             },
                             error -> {
                                 log.error("流式生成回答失败", error);
-                                streamCallback.onChunk("生成回答时出现错误。", true);
+                                try {
+                                    streamCallback.onChunk("生成回答时出现错误。", true);
+                                } finally {
+                                    releaseSlot.run();
+                                }
                             },
                             () -> {
-                                streamCallback.onThinkingChunk("", true);
-                                streamCallback.onChunk("", true);
+                                try {
+                                    streamCallback.onThinkingChunk("", true);
+                                    streamCallback.onChunk("", true);
+                                } finally {
+                                    releaseSlot.run();
+                                }
                             }
                     );
         } catch (Exception e) {
             log.error("流式生成回答失败", e);
-            streamCallback.onChunk("生成回答时出现错误。", true);
+            try {
+                streamCallback.onChunk("生成回答时出现错误。", true);
+            } finally {
+                releaseSlot.run();
+            }
         }
     }
 }

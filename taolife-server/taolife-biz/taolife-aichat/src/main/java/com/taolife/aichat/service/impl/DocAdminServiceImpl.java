@@ -5,7 +5,7 @@ import com.taolife.aichat.param.DocSaveAdminParam;
 import com.taolife.aichat.param.DocumentDetailAdminParam;
 import com.taolife.aichat.param.DocumentPageAdminParam;
 import com.taolife.aichat.param.RemoveDocumentAdminParam;
-import com.taolife.aichat.repository.MilvusDocRepo;
+import com.taolife.aichat.repository.PgVectorDocRepo;
 import com.taolife.aichat.service.IDocAdminService;
 import com.taolife.aichat.service.IEmbeddingService;
 import com.taolife.aichat.vo.DocAdminVO;
@@ -22,7 +22,7 @@ import java.util.UUID;
 
 /**
  * 管理员文档管理服务实现
- * 基于Milvus向量数据库
+ * 基于 PostgreSQL + pgvector
  *
  * @author 文二
  * @date 2026-04-12
@@ -32,7 +32,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class DocAdminServiceImpl implements IDocAdminService {
 
-    private final MilvusDocRepo milvusDocRepo;
+    private final PgVectorDocRepo pgVectorDocRepo;
     private final IEmbeddingService embeddingService;
 
     /**
@@ -43,7 +43,7 @@ public class DocAdminServiceImpl implements IDocAdminService {
      */
     @Override
     public PageResult<DocAdminVO> getDocumentPage(DocumentPageAdminParam param) {
-        PageResult<HealthDocument> docPage = milvusDocRepo.pageQuery(
+        PageResult<HealthDocument> docPage = pgVectorDocRepo.pageQuery(
                 param.getPageNo(), param.getPageSize(), param.getCategory(), param.getKeyword());
 
         PageResult<DocAdminVO> result = new PageResult<>();
@@ -63,7 +63,7 @@ public class DocAdminServiceImpl implements IDocAdminService {
      */
     @Override
     public DocAdminVO getDocumentDetail(DocumentDetailAdminParam param) {
-        HealthDocument doc = milvusDocRepo.queryById(param.getId());
+        HealthDocument doc = pgVectorDocRepo.queryById(param.getId());
         if (doc == null) {
             throw new BusinessException(ExceptionCode.DATA_NOT_FOUND, "文档不存在");
         }
@@ -95,7 +95,7 @@ public class DocAdminServiceImpl implements IDocAdminService {
                 + (doc.getContent() != null ? doc.getContent() : "");
         doc.setEmbedding(embeddingService.embed(docText));
 
-        milvusDocRepo.insert(doc);
+        pgVectorDocRepo.insert(doc);
     }
 
     /**
@@ -109,7 +109,7 @@ public class DocAdminServiceImpl implements IDocAdminService {
         if (param.getId() == null) {
             throw new BusinessException(ExceptionCode.PARAM_ERROR, "缺少ID参数");
         }
-        HealthDocument existing = milvusDocRepo.queryById(param.getId());
+        HealthDocument existing = pgVectorDocRepo.queryById(param.getId());
         if (existing == null) {
             throw new BusinessException(ExceptionCode.DATA_NOT_FOUND, "文档不存在");
         }
@@ -128,7 +128,7 @@ public class DocAdminServiceImpl implements IDocAdminService {
                 + (existing.getContent() != null ? existing.getContent() : "");
         existing.setEmbedding(embeddingService.embed(docText));
 
-        milvusDocRepo.update(existing);
+        pgVectorDocRepo.update(existing);
     }
 
     /**
@@ -139,7 +139,7 @@ public class DocAdminServiceImpl implements IDocAdminService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void removeDocument(RemoveDocumentAdminParam param) {
-        milvusDocRepo.deleteById(param.getId());
+        pgVectorDocRepo.deleteById(param.getId());
     }
 
     /**

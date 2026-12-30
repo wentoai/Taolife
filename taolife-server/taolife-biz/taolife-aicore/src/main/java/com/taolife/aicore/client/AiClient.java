@@ -32,11 +32,11 @@ public interface AiClient {
     Flux<StreamChunk> chatCompletionsStream(ChatCompletionRequest request, ChatConfigVO config);
 
     /**
-     * 非流式Embedding
+     * 文本向量化
      *
-     * @param input  输入文本或文本列表
+     * @param input  输入文本
      * @param config Embedding配置
-     * @return 嵌入向量结果（原始JSON字符串，由调用方解析）
+     * @return 嵌入向量
      */
-    String embeddings(Object input, EmbeddingConfigVO config);
+    float[] embed(String input, EmbeddingConfigVO config);
 }

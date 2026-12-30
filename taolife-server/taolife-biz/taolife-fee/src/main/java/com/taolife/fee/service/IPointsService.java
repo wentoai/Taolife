@@ -70,4 +70,12 @@ public interface IPointsService {
      * @return 今日积分
      */
     Integer getTodayPoints(String accountId, LocalDate today);
+
+    /**
+     * 锁定账号行以串行化积分变更
+     * 必须在事务中调用，用于兑换等需要先校验再扣减的复合场景
+     *
+     * @param accountId 账号ID
+     */
+    void lockAccountForPointsUpdate(String accountId);
 }

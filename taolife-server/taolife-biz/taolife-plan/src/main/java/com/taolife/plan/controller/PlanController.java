@@ -98,8 +98,9 @@ public class PlanController {
      */
     @GetMapping("/getGenerationStatus")
     public ExceptionResult<GenerationStatusVO> getGenerationStatus(@RequestParam("taskId") String taskId) {
-        log.info("查询生成任务状态，taskId: {}", taskId);
-        GenerationStatusVO vo = planGenerationService.getGenerationStatus(taskId);
+        String accountId = UserContext.getAccountId();
+        log.info("查询生成任务状态，accountId: {}, taskId: {}", accountId, taskId);
+        GenerationStatusVO vo = planGenerationService.getGenerationStatus(taskId, accountId);
         return ExceptionResult.success(vo);
     }
 

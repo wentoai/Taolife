@@ -68,4 +68,14 @@ public class ChatConfigVO {
      * 模型ID（用于并发计数）
      */
     private String modelId;
+
+    /**
+     * 请求超时时间（毫秒）
+     */
+    private Integer timeoutMs;
+
+    /**
+     * 最大重试次数
+     */
+    private Integer maxRetries;
 }

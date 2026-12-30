@@ -29,14 +29,16 @@ import com.taolife.plan.mapper.LifestylePlanMapper;
 import com.taolife.plan.mapper.MeridianPlanMapper;
 import com.taolife.plan.mapper.UserPlanMapper;
 import com.taolife.plan.mapper.PlanTaskMapper;
-import com.taolife.identity.mapper.UserPreferenceMapper;
+import com.taolife.identity.service.IUserPreferenceService;
+import com.taolife.plan.config.PlanGenerationProperties;
 import com.taolife.plan.service.IPlanGenerationService;
 import com.taolife.plan.service.IPlanCycleReportService;
 import com.taolife.plan.service.IPlanContentMarkerService;
+import com.taolife.plan.service.PlanGenerationTaskStore;
 import com.taolife.plan.enums.PlanGenerationMessage;
 import com.taolife.plan.vo.GeneratePlanVO;
 import com.taolife.plan.vo.GenerationStatusVO;
-import lombok.RequiredArgsConstructor;
+import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -51,9 +53,10 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.Future;
@@ -68,12 +71,11 @@ import java.util.concurrent.TimeoutException;
  */
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class PlanGenerationServiceImpl implements IPlanGenerationService {
 
     private final UserPlanMapper userPlanMapper;
     private final PlanTaskMapper planTaskMapper;
-    private final UserPreferenceMapper userPreferenceMapper;
+    private final IUserPreferenceService userPreferenceService;
     private final FoodPlanMapper foodPlanMapper;
     private final ExercisePlanMapper exercisePlanMapper;
     private final AcupointPlanMapper acupointPlanMapper;
@@ -85,9 +87,70 @@ public class PlanGenerationServiceImpl implements IPlanGenerationService {
     private final IAiConfigService aiConfigService;
     private final IPlanCycleReportService planCycleReportService;
     private final IPlanContentMarkerService planContentMarkerService;
+    private final PlanGenerationTaskStore taskStore;
+    private final PlanGenerationProperties generationProperties;
 
     private final UUIDKeyGeneratorUtil uuidKeyGeneratorUtil = new UUIDKeyGeneratorUtil();
-    private final ConcurrentHashMap<String, GenerationStatusVO> taskStatusMap = new ConcurrentHashMap<>();
+
+    /** 方案生成任务执行器（虚拟线程） */
+    private final ExecutorService generationExecutor = Executors.newVirtualThreadPerTaskExecutor();
+
+    /** 单实例方案生成并发上限，防止 AI 调用与虚拟线程无界增长 */
+    private final Semaphore concurrencyLimiter;
+
+    /**
+     * 构造方案生成服务并初始化并发限流信号量
+     */
+    public PlanGenerationServiceImpl(UserPlanMapper userPlanMapper,
+                                     PlanTaskMapper planTaskMapper,
+                                     IUserPreferenceService userPreferenceService,
+                                     FoodPlanMapper foodPlanMapper,
+                                     ExercisePlanMapper exercisePlanMapper,
+                                     AcupointPlanMapper acupointPlanMapper,
+                                     MeridianPlanMapper meridianPlanMapper,
+                                     LifestylePlanMapper lifestylePlanMapper,
+                                     IFitnessService constitutionService,
+                                     AiClient aiClient,
+                                     IDocSearchService docSearchService,
+                                     IAiConfigService aiConfigService,
+                                     IPlanCycleReportService planCycleReportService,
+                                     IPlanContentMarkerService planContentMarkerService,
+                                     PlanGenerationTaskStore taskStore,
+                                     PlanGenerationProperties generationProperties) {
+        this.userPlanMapper = userPlanMapper;
+        this.planTaskMapper = planTaskMapper;
+        this.userPreferenceService = userPreferenceService;
+        this.foodPlanMapper = foodPlanMapper;
+        this.exercisePlanMapper = exercisePlanMapper;
+        this.acupointPlanMapper = acupointPlanMapper;
+        this.meridianPlanMapper = meridianPlanMapper;
+        this.lifestylePlanMapper = lifestylePlanMapper;
+        this.constitutionService = constitutionService;
+        this.aiClient = aiClient;
+        this.docSearchService = docSearchService;
+        this.aiConfigService = aiConfigService;
+        this.planCycleReportService = planCycleReportService;
+        this.planContentMarkerService = planContentMarkerService;
+        this.taskStore = taskStore;
+        this.generationProperties = generationProperties;
+        this.concurrencyLimiter = new Semaphore(Math.max(1, generationProperties.getMaxConcurrentTasks()));
+    }
+
+    /**
+     * 释放方案生成线程池资源
+     */
+    @PreDestroy
+    public void shutdown() {
+        generationExecutor.shutdown();
+        try {
+            if (!generationExecutor.awaitTermination(10, TimeUnit.SECONDS)) {
+                generationExecutor.shutdownNow();
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            generationExecutor.shutdownNow();
+        }
+    }
 
     /**
      * 提交方案生成任务
@@ -111,22 +174,30 @@ public class PlanGenerationServiceImpl implements IPlanGenerationService {
             throw new BusinessException(ExceptionCode.PLAN_GENERATION_FAILED, "获取体质信息失败，请稍后重试");
         }
 
-        // 前置校验2：不能有正在进行的生成任务（防重复提交）
-        boolean hasRunningTask = taskStatusMap.values().stream()
-            .anyMatch(vo -> vo.getStatus() != null && (vo.getStatus() == 1 || vo.getStatus() == 2));
-        if (hasRunningTask) {
+        // 前置校验2：单用户防重复提交（Redis 用户级锁，多实例共享）
+        String taskId = (String) uuidKeyGeneratorUtil.generate(null, "id");
+        if (!taskStore.tryAcquireRunningLock(accountId, taskId)) {
             throw new BusinessException(ExceptionCode.PLAN_GENERATING, "方案生成中，请稍候");
         }
 
-        // 生成任务ID
-        String taskId = (String) uuidKeyGeneratorUtil.generate(null, "id");
+        // 前置校验3：实例级并发上限，避免任务无界堆积
+        if (!concurrencyLimiter.tryAcquire()) {
+            taskStore.releaseRunningLock(accountId, taskId);
+            throw new BusinessException(ExceptionCode.PLAN_GENERATING, "当前生成任务较多，请稍后再试");
+        }
 
-        // 创建初始状态
-        GenerationStatusVO statusVO = new GenerationStatusVO();
-        statusVO.setTaskId(taskId);
-        statusVO.setStatus(1); // pending
-        statusVO.setProgress(0);
-        taskStatusMap.put(taskId, statusVO);
+        try {
+            // 创建初始状态并持久化到 Redis
+            GenerationStatusVO statusVO = new GenerationStatusVO();
+            statusVO.setTaskId(taskId);
+            statusVO.setStatus(1); // pending
+            statusVO.setProgress(0);
+            taskStore.create(taskId, accountId, statusVO);
+        } catch (Exception e) {
+            concurrencyLimiter.release();
+            taskStore.releaseRunningLock(accountId, taskId);
+            throw new BusinessException(ExceptionCode.PLAN_GENERATION_FAILED, "创建生成任务失败，请稍后重试");
+        }
 
         // 保存当前上下文（异步线程需要继承主线程的用户和安全上下文）
         UserContext currentUserContext = UserContext.get();
@@ -135,21 +206,31 @@ public class PlanGenerationServiceImpl implements IPlanGenerationService {
         // 限制周期范围
         int validCycleDays = Math.max(3, Math.min(cycleDays, 30));
 
-        // 提交异步任务（虚拟线程）
-        Thread.ofVirtual().start(() -> {
-            UserContext.set(currentUserContext);
-            SecurityContextHolder.setContext(securityContext);
-            try {
-                generatePlan(taskId, accountId, validCycleDays);
-            } catch (Exception e) {
-                log.error("方案生成失败, taskId: {}", taskId, e);
-                String errorMsg = "方案生成失败，请稍后重试";
-                updateStatus(taskId, 4, 0, null, errorMsg);
-            } finally {
-                UserContext.clear();
-                SecurityContextHolder.clearContext();
-            }
-        });
+        // 提交异步任务（虚拟线程，带并发上限）
+        try {
+            generationExecutor.submit(() -> {
+                UserContext.set(currentUserContext);
+                SecurityContextHolder.setContext(securityContext);
+                try {
+                    generatePlan(taskId, accountId, validCycleDays);
+                } catch (Exception e) {
+                    log.error("方案生成失败, taskId: {}", taskId, e);
+                    String errorMsg = "方案生成失败，请稍后重试";
+                    updateStatus(taskId, 4, 0, null, errorMsg);
+                } finally {
+                    UserContext.clear();
+                    SecurityContextHolder.clearContext();
+                    taskStore.releaseRunningLock(accountId, taskId);
+                    concurrencyLimiter.release();
+                }
+            });
+        } catch (Exception e) {
+            log.error("提交方案生成任务失败, taskId: {}", taskId, e);
+            updateStatus(taskId, 4, 0, null, "方案生成任务提交失败");
+            taskStore.releaseRunningLock(accountId, taskId);
+            concurrencyLimiter.release();
+            throw new BusinessException(ExceptionCode.PLAN_GENERATION_FAILED, "方案生成任务提交失败，请稍后重试");
+        }
 
         // 构建返回结果
         GeneratePlanVO vo = new GeneratePlanVO();
@@ -161,17 +242,19 @@ public class PlanGenerationServiceImpl implements IPlanGenerationService {
 
     /**
      * 查询方案生成任务状态
+     * 校验任务归属，避免越权查看他人任务
      *
-     * @param taskId 生成任务ID
+     * @param taskId    生成任务ID
+     * @param accountId 当前登录账号ID
      * @return 任务状态VO（含进度和结果）
      */
     @Override
-    public GenerationStatusVO getGenerationStatus(String taskId) {
-        GenerationStatusVO statusVO = taskStatusMap.get(taskId);
-        if (statusVO == null) {
+    public GenerationStatusVO getGenerationStatus(String taskId, String accountId) {
+        PlanGenerationTaskStore.TaskState state = taskStore.get(taskId);
+        if (state == null || !accountId.equals(state.accountId()) || state.status() == null) {
             throw new BusinessException(ExceptionCode.PLAN_GENERATION_TASK_NOT_FOUND, "生成任务不存在");
         }
-        return statusVO;
+        return state.status();
     }
 
     /**
@@ -224,7 +307,7 @@ public class PlanGenerationServiceImpl implements IPlanGenerationService {
         // 3. 查询用户偏好
         String preferenceDetail = "";
         try {
-            UserPreference preference = userPreferenceMapper.selectByAccountId(accountId);
+            UserPreference preference = userPreferenceService.getUserPreference(accountId);
             if (preference != null) {
                 StringBuilder sb = new StringBuilder();
                 sb.append("用户偏好信息：");
@@ -791,14 +874,8 @@ public class PlanGenerationServiceImpl implements IPlanGenerationService {
      * 更新任务状态
      */
     private void updateStatus(String taskId, int status, int progress, String result, String errorMessage) {
-        GenerationStatusVO statusVO = taskStatusMap.get(taskId);
-        if (statusVO != null) {
-            statusVO.setStatus(status);
-            statusVO.setProgress(progress);
-            statusVO.setMessage(PlanGenerationMessage.getMessage(progress));
-            if (result != null) statusVO.setResult(result);
-            if (errorMessage != null) statusVO.setErrorMessage(errorMessage);
-        }
+        taskStore.updateProgress(taskId, status, progress,
+                PlanGenerationMessage.getMessage(progress), result, errorMessage);
     }
 
     /**

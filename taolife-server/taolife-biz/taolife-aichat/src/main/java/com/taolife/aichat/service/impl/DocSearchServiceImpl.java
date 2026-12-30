@@ -1,7 +1,7 @@
 package com.taolife.aichat.service.impl;
 
 import com.taolife.aichat.entity.HealthDocument;
-import com.taolife.aichat.repository.MilvusDocRepo;
+import com.taolife.aichat.repository.PgVectorDocRepo;
 import com.taolife.aichat.service.IDocSearchService;
 import com.taolife.aichat.service.IEmbeddingService;
 import lombok.RequiredArgsConstructor;
@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  * 文档检索服务实现
- * 基于Milvus向量检索
+ * 基于 PostgreSQL + pgvector 向量检索
  *
  * @author 文二
  * @date 2026-03-26
@@ -23,11 +23,11 @@ import java.util.List;
 public class DocSearchServiceImpl implements IDocSearchService {
 
     private final IEmbeddingService embeddingService;
-    private final MilvusDocRepo milvusDocRepo;
+    private final PgVectorDocRepo pgVectorDocRepo;
 
     /**
      * 向量检索文档（无分类过滤）
-     * 将查询文本向量化后，在Milvus中进行相似度检索，返回最相关的文档
+     * 将查询文本向量化后，在 PostgreSQL 中进行向量相似度检索，返回最相关的文档
      *
      * @param query 查询文本
      * @param topK 返回的最相似文档数量
@@ -40,7 +40,7 @@ public class DocSearchServiceImpl implements IDocSearchService {
 
     /**
      * 向量检索文档（按分类过滤）
-     * 将查询文本向量化后，在Milvus中按指定分类进行相似度检索
+     * 将查询文本向量化后，在 PostgreSQL 中按指定分类进行向量相似度检索
      *
      * @param query 查询文本
      * @param topK 返回的最相似文档数量
@@ -52,7 +52,7 @@ public class DocSearchServiceImpl implements IDocSearchService {
         log.info("开始向量检索，查询: {}, topK: {}, category: {}", query, topK, category);
         try {
             float[] queryVector = embeddingService.embed(query);
-            List<HealthDocument> results = milvusDocRepo.vectorSearch(queryVector, topK, category);
+            List<HealthDocument> results = pgVectorDocRepo.vectorSearch(queryVector, topK, category);
             log.info("向量检索完成，结果数: {}", results.size());
             return results;
         } catch (Exception e) {

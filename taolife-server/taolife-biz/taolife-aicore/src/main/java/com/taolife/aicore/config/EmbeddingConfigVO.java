@@ -42,4 +42,14 @@ public class EmbeddingConfigVO {
      * 厂商编码
      */
     private String vendorCode;
+
+    /**
+     * 请求超时时间（毫秒）
+     */
+    private Integer timeoutMs;
+
+    /**
+     * 最大重试次数
+     */
+    private Integer maxRetries;
 }

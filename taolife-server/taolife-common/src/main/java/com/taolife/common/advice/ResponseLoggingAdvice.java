@@ -89,7 +89,11 @@ public class ResponseLoggingAdvice implements ResponseBodyAdvice<Object> {
             // 对于流式响应（SseEmitter），不记录body内容
             if (!body.getClass().getName().contains("SseEmitter")) {
                 try {
-                    logMessage.append(", 响应体: ").append(objectMapper.writeValueAsString(body));
+                    String json = objectMapper.writeValueAsString(body);
+                    if (json.length() > MAX_LOG_RESPONSE_LENGTH) {
+                        json = json.substring(0, MAX_LOG_RESPONSE_LENGTH) + "...(truncated)";
+                    }
+                    logMessage.append(", 响应体: ").append(json);
                 } catch (JacksonException e) {
                     log.warn("序列化响应体失败", e);
                 }
@@ -101,4 +105,7 @@ public class ResponseLoggingAdvice implements ResponseBodyAdvice<Object> {
         log.info(logMessage.toString());
         return body;
     }
+
+    /** 单条响应体日志最大长度，避免大响应刷爆日志 */
+    private static final int MAX_LOG_RESPONSE_LENGTH = 2000;
 }

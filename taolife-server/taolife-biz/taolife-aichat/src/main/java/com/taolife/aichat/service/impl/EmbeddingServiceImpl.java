@@ -2,19 +2,15 @@ package com.taolife.aichat.service.impl;
 
 import com.taolife.aichat.service.IAiConfigService;
 import com.taolife.aichat.service.IEmbeddingService;
+import com.taolife.aicore.client.AiClient;
 import com.taolife.aicore.config.EmbeddingConfigVO;
-import com.taolife.common.model.EmbeddingApiRequest;
-import com.taolife.common.model.EmbeddingApiResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import org.springframework.web.reactive.function.client.WebClient;
-
-import java.time.Duration;
 
 /**
  * 向量化服务实现
- * 接入Qwen3-Embedding-8B向量模型
+ * 通过 AiClient（Spring AI）调用 OpenAI 兼容的 Embedding 模型
  *
  * @author 文二
  * @date 2026-03-26
@@ -25,51 +21,35 @@ import java.time.Duration;
 public class EmbeddingServiceImpl implements IEmbeddingService {
 
     private final IAiConfigService aiConfigService;
-    private final WebClient.Builder webClientBuilder;
+    private final AiClient aiClient;
 
     /**
      * 文本向量化
-     * 调用Qwen3-Embedding-8B向量模型API，将输入文本转换为向量表示
+     * 调用配置的 Embedding 模型，将输入文本转换为向量表示
      *
      * @param text 待向量化的文本
      * @return 浮点数向量数组，向量维度由配置决定（默认1024）
      */
     @Override
     public float[] embed(String text) {
+        int dimensions = 1024;
         try {
             EmbeddingConfigVO config = aiConfigService.getEmbeddingConfig();
-
-            // 构建请求
-            EmbeddingApiRequest request = new EmbeddingApiRequest();
-            request.setModel(config.getModel());
-            request.setInput(text);
-            request.setEncodingFormat("float");
-
-            // 调用向量模型API
-            WebClient webClient = webClientBuilder.build();
-            EmbeddingApiResponse response = webClient.post()
-                    .uri(config.getFullUrl())
-                    .header("Authorization", "Bearer " + config.getEncryptedApiKey())
-                    .header("Content-Type", "application/json")
-                    .bodyValue(request)
-                    .retrieve()
-                    .bodyToMono(EmbeddingApiResponse.class)
-                    .block(Duration.ofMillis(30000)); // 默认30秒超时
-
-            if (response != null && response.getData() != null && !response.getData().isEmpty()) {
-                log.info("文本向量化成功，文本长度: {}, 向量维度: {}",
-                        text.length(), response.getData().get(0).getEmbedding().length);
-                return response.getData().get(0).getEmbedding();
+            if (config.getDimensions() != null && config.getDimensions() > 0) {
+                dimensions = config.getDimensions();
             }
 
-            log.error("向量模型API返回空响应");
-            return new float[config.getDimensions() != null ? config.getDimensions() : 1024];
-
+            float[] vector = aiClient.embed(text, config);
+            if (vector != null && vector.length > 0) {
+                log.info("文本向量化成功，文本长度: {}, 向量维度: {}", text.length(), vector.length);
+                return vector;
+            }
+            log.error("向量模型API返回空向量，返回零向量兜底，维度: {}", dimensions);
         } catch (Exception e) {
-            log.error("文本向量化失败: {}", text, e);
-            EmbeddingConfigVO config = aiConfigService.getEmbeddingConfig();
-            return new float[config.getDimensions() != null ? config.getDimensions() : 1024];
+            // 不记录原文内容，避免健康隐私数据落盘
+            log.error("文本向量化失败，文本长度: {}，返回零向量兜底", text != null ? text.length() : 0, e);
         }
+        return new float[dimensions];
     }
 
     /**

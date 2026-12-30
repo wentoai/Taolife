@@ -24,10 +24,11 @@ public interface IPlanGenerationService {
 
     /**
      * 获取方案生成状态
-     * 根据任务ID查询方案生成的进度和结果
+     * 根据任务ID查询方案生成的进度和结果（校验任务归属）
      *
-     * @param taskId 任务ID
+     * @param taskId    任务ID
+     * @param accountId 当前登录账号ID
      * @return 生成状态VO
      */
-    GenerationStatusVO getGenerationStatus(String taskId);
+    GenerationStatusVO getGenerationStatus(String taskId, String accountId);
 }

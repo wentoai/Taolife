@@ -47,8 +47,9 @@ public class OrderController {
      */
     @GetMapping("/getOrderStatus")
     public ExceptionResult<PayOrderVO> getOrderStatus(@RequestParam("orderNo") String orderNo) {
-        log.info("查询订单状态，orderNo：{}", orderNo);
-        return ExceptionResult.success(paymentService.getOrderStatus(orderNo));
+        String accountId = UserContext.getAccountId();
+        log.info("查询订单状态，accountId：{}，orderNo：{}", accountId, orderNo);
+        return ExceptionResult.success(paymentService.getOrderStatus(accountId, orderNo));
     }
 
     /**
@@ -59,7 +60,8 @@ public class OrderController {
      */
     @GetMapping("/getOrderById")
     public ExceptionResult<PayOrderVO> getOrderById(@RequestParam String id) {
-        return ExceptionResult.success(paymentService.getOrderById(id));
+        String accountId = UserContext.getAccountId();
+        return ExceptionResult.success(paymentService.getOrderById(accountId, id));
     }
 
     /**
@@ -86,7 +88,9 @@ public class OrderController {
      */
     @PostMapping("/cancelOrder")
     public ExceptionResult<Void> cancelOrder(@RequestParam String orderNo) {
-        paymentService.cancelOrder(orderNo);
+        String accountId = UserContext.getAccountId();
+        log.info("取消订单，accountId：{}，orderNo：{}", accountId, orderNo);
+        paymentService.cancelOrder(accountId, orderNo);
         return ExceptionResult.success();
     }
 }

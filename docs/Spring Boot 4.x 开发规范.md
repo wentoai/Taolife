@@ -13,7 +13,7 @@
 | Spring Framework | 7.x | 核心框架 |
 | Spring Security | 7.x | 安全框架 |
 | MyBatis-Flex | 最新版 | ORM框架 |
-| MySQL | 8.x | 数据库 |
+| PostgreSQL | 18.x | 数据库（含 pgvector 向量扩展） |
 | Redis | 7.x | 缓存 |
 
 ### 1.2 Java 版本要求

@@ -72,7 +72,7 @@ TaoLife/
 |------|------|
 | 身份认证 | 微信登录、账号管理、RBAC 权限控制、用户偏好 |
 | 养生知识库 | 药食同源食材库、运动养生、经络穴位、二十四节气、养生文章、中医体质辨识 |
-| AI 智能问答 | 多模型支持（OpenAI / DeepSeek / 智谱）、RAG 文档检索（Milvus）、Prompt 模板、敏感词过滤 |
+| AI 智能问答 | 多模型支持（OpenAI / DeepSeek / 智谱）、RAG 文档检索（PostgreSQL + pgvector）、Prompt 模板、敏感词过滤 |
 | 个性化调理方案 | 五维度方案（饮食 / 运动 / 穴位 / 经络 / 生活起居）、每日任务、方案广场、周期报告 |
 | 会员体系 | 会员套餐、微信支付、积分商城、每日签到、成长等级、广告变现 |
 
@@ -86,9 +86,8 @@ TaoLife/
 | Spring Boot | 4.0.6 | 应用框架 |
 | Spring Security | 7.x | 安全认证 |
 | MyBatis-Flex | 1.11.6 | ORM 框架 |
-| MySQL | 9.6.0 | 关系型数据库 |
+| PostgreSQL | 18.x | 关系型数据库（含 pgvector 向量扩展） |
 | Redis | — | 缓存 / 会话 / 限流 |
-| Milvus | 2.6.17 | 向量数据库（AI 文档检索） |
 | 腾讯云 COS | 5.6.265 | 对象存储 |
 | JWT (jjwt) | 0.13.0 | Token 认证 |
 | MapStruct | 1.6.3 | 对象映射 |
@@ -139,9 +138,8 @@ taolife-server/
 
 - JDK 25+
 - Maven 3.9+
-- MySQL 8.0+
+- PostgreSQL 18+（需安装 pgvector 扩展）
 - Redis 6.0+
-- Milvus 2.x（AI 文档检索，可选）
 - Node.js 20+
 - pnpm 9+
 - 微信开发者工具（小程序调试）
@@ -149,13 +147,18 @@ taolife-server/
 ### 数据库初始化
 
 ```sql
--- 1. 创建数据库
-CREATE DATABASE taolife_dev DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+-- 1. 创建数据库（需使用已安装 pgvector 扩展的 PostgreSQL 18+，或使用 pgvector/pgvector:pg18 镜像）
+CREATE DATABASE taolife_dev;
+\c taolife_dev
+CREATE EXTENSION IF NOT EXISTS vector;
 ```
 
 ```bash
-# 2. 导入表结构 + 初始化数据
-mysql -u root -p taolife_dev < db/taolife_dev_init.sql
+# 2. 启动应用时 Flyway 会自动执行 V1~V4 迁移（建表、索引、pgvector 表、初始化数据）
+# 也可手动按顺序执行：
+for f in taolife-server/taolife-app/src/main/resources/db/migration/V*.sql; do
+  psql -U postgres -d taolife_dev -f "$f"
+done
 ```
 
 <details>
@@ -378,7 +381,7 @@ AI 模块采用五层配置结构，通过管理后台（AI 管理）进行配�
 
 ### 知识库 (RAG)
 
-AI 问答支持基于 Milvus 向量数据库的 RAG 检索增强，通过管理后台的「文档管理」上传养生知识文档，系统自动向量化并用于 AI 回答时的上下文引用。
+AI 问答支持基于 PostgreSQL + pgvector 的 RAG 检索增强，通过管理后台的「文档管理」上传养生知识文档，系统自动向量化并用于 AI 回答时的上下文引用。
 
 ## API 加密
 

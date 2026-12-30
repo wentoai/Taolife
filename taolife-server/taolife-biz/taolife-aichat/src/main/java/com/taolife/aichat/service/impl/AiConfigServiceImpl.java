@@ -209,6 +209,8 @@ public class AiConfigServiceImpl implements IAiConfigService {
         config.setProviderId(provider.getId());
         config.setVendorCode(provider.getProviderCode());
         config.setModelId(model.getId());
+        config.setTimeoutMs(endpoint.getTimeoutMs());
+        config.setMaxRetries(endpoint.getRetryTimes());
         return config;
     }
 
@@ -251,6 +253,8 @@ public class AiConfigServiceImpl implements IAiConfigService {
         config.setProviderId(provider.getId());
         config.setVendorCode(provider.getProviderCode());
         config.setModelId(aiModel.getId());
+        config.setTimeoutMs(endpoint.getTimeoutMs());
+        config.setMaxRetries(endpoint.getRetryTimes());
         return config;
     }
 
@@ -316,6 +320,8 @@ public class AiConfigServiceImpl implements IAiConfigService {
         config.setEncryptedApiKey(AesEncryptionUtil.decrypt(provider.getApiKey()));
         config.setProviderId(provider.getId());
         config.setVendorCode(provider.getProviderCode());
+        config.setTimeoutMs(endpoint.getTimeoutMs());
+        config.setMaxRetries(endpoint.getRetryTimes());
         return config;
     }
 

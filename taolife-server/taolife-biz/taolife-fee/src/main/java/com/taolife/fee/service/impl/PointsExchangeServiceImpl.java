@@ -70,6 +70,9 @@ public class PointsExchangeServiceImpl implements IPointsExchangeService {
             throw new BusinessException(ExceptionCode.POINTS_GOODS_NOT_FOUND);
         }
 
+        // 先锁定账号行，保证限购校验与积分扣减在同一串行区间内，避免并发绕过限购/透支
+        pointsService.lockAccountForPointsUpdate(accountId);
+
         // 检查总限购
         if (goods.getTotalLimit() != null && goods.getTotalLimit() > 0) {
             long totalCount = pointsExchangeRecordMapper.countByAccountIdAndGoodsId(accountId, goods.getId());

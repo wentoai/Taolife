@@ -3,8 +3,11 @@ package com.taolife.fee.service.impl;
 import com.mybatisflex.core.paginate.Page;
 import com.wechat.pay.java.core.RSAAutoCertificateConfig;
 import com.wechat.pay.java.core.cipher.Signer;
+import com.wechat.pay.java.core.notification.NotificationParser;
+import com.wechat.pay.java.core.notification.RequestParam;
 import com.wechat.pay.java.service.payments.jsapi.JsapiService;
 import com.wechat.pay.java.service.payments.jsapi.model.*;
+import com.wechat.pay.java.service.payments.model.Transaction;
 import com.taolife.common.exception.BusinessException;
 import com.taolife.common.exception.ExceptionCode;
 import com.taolife.common.properties.WxPayProperties;
@@ -30,11 +33,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -63,6 +66,8 @@ public class PaymentServiceImpl implements IPaymentService {
     private WxPayProperties wxPayProperties;
     @Autowired(required = false)
     private RSAAutoCertificateConfig rsaCertConfig;
+    @Autowired(required = false)
+    private NotificationParser notificationParser;
     private static final String ORDER_NO_PREFIX = "TFO";
     private static final int ORDER_EXPIRE_MINUTES = 30;
 
@@ -118,6 +123,9 @@ public class PaymentServiceImpl implements IPaymentService {
                 request.setMchid(wxPayProperties.getMchId());
                 request.setDescription(plan.getPlanName());
                 request.setOutTradeNo(orderNo);
+                if (StringUtils.hasText(wxPayProperties.getNotifyUrl())) {
+                    request.setNotifyUrl(wxPayProperties.getNotifyUrl());
+                }
                 request.setTimeExpire(LocalDateTime.now().plusMinutes(ORDER_EXPIRE_MINUTES)
                         .format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
                 request.setAttach(accountId);
@@ -126,7 +134,10 @@ public class PaymentServiceImpl implements IPaymentService {
                 amount.setCurrency("CNY");
                 request.setAmount(amount);
                 Payer payer = new Payer();
-                payer.setOpenid(param.getWxOpenid());
+                // 优先使用账号绑定的 openid，避免客户端伪造他人 openid 发起支付
+                String openid = StringUtils.hasText(account.getOpenid())
+                        ? account.getOpenid() : param.getWxOpenid();
+                payer.setOpenid(openid);
                 request.setPayer(payer);
 
                 PrepayResponse response = jsapiService.prepay(request);
@@ -168,71 +179,132 @@ public class PaymentServiceImpl implements IPaymentService {
 
     /**
      * 处理微信支付回调
-     * 更新订单状态、更新用户会员信息（含续费延长逻辑）、发放开通会员成长值
+     * 使用微信支付 SDK 完成验签与报文解密，校验商户号/AppID/金额后，
+     * 通过条件更新原子完成订单状态流转，再发放会员权益与成长值
      *
-     * @param params 微信回调参数（含订单号、交易号、交易状态等）
+     * @param serialNumber 微信支付平台证书序列号（Wechatpay-Serial）
+     * @param nonce        回调随机串（Wechatpay-Nonce）
+     * @param signature    回调签名（Wechatpay-Signature）
+     * @param timestamp    回调时间戳（Wechatpay-Timestamp）
+     * @param body         回调原始请求体
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void handleWxPayCallback(Map<String, String> params) {
-        String orderNo = params.get("out_trade_no");
-        String transactionId = params.get("transaction_id");
-        String tradeState = params.get("trade_state");
-
-        PayOrder order = payOrderMapper.selectByOrderNo(orderNo);
-        if (order == null) {
-            log.warn("微信支付回调订单不存在: {}", orderNo);
-            throw new BusinessException(ExceptionCode.ORDER_NOT_FOUND);
+    public void handleWxPayCallback(String serialNumber, String nonce, String signature, String timestamp, String body) {
+        if (notificationParser == null || wxPayProperties == null) {
+            log.error("微信支付回调到达，但微信支付未启用或配置缺失");
+            throw new BusinessException(ExceptionCode.PAY_CALLBACK_VERIFY_FAILED, "微信支付未启用");
+        }
+        if (!StringUtils.hasText(serialNumber) || !StringUtils.hasText(nonce)
+                || !StringUtils.hasText(signature) || !StringUtils.hasText(timestamp)
+                || !StringUtils.hasText(body)) {
+            log.warn("微信支付回调缺少必要的签名头或请求体");
+            throw new BusinessException(ExceptionCode.PAY_CALLBACK_VERIFY_FAILED, "回调签名参数缺失");
         }
 
-        // 防止重复处理（微信可能多次回调）
-        if (order.getStatus() == OrderStatusEnum.PAID.getCode()) {
-            log.info("订单已处理，忽略重复回调: {}", orderNo);
+        // 1. 验签并解密回调报文（失败直接抛出，不进入任何业务处理）
+        Transaction transaction;
+        try {
+            RequestParam requestParam = new RequestParam.Builder()
+                    .serialNumber(serialNumber)
+                    .nonce(nonce)
+                    .signature(signature)
+                    .timestamp(timestamp)
+                    .body(body)
+                    .build();
+            transaction = notificationParser.parse(requestParam, Transaction.class);
+        } catch (Exception e) {
+            log.error("微信支付回调验签/解密失败", e);
+            throw new BusinessException(ExceptionCode.PAY_CALLBACK_VERIFY_FAILED);
+        }
+        if (transaction == null || !StringUtils.hasText(transaction.getOutTradeNo())) {
+            log.error("微信支付回调报文解析结果为空");
+            throw new BusinessException(ExceptionCode.PAY_CALLBACK_VERIFY_FAILED, "回调报文无效");
+        }
+
+        // 2. 校验商户号与 AppID，防止串商户回调
+        if (StringUtils.hasText(transaction.getMchid())
+                && !transaction.getMchid().equals(wxPayProperties.getMchId())) {
+            log.error("微信支付回调商户号不匹配: expected={}, actual={}",
+                    wxPayProperties.getMchId(), transaction.getMchid());
+            throw new BusinessException(ExceptionCode.PAY_CALLBACK_VERIFY_FAILED, "商户号不匹配");
+        }
+        if (StringUtils.hasText(transaction.getAppid()) && StringUtils.hasText(wxPayProperties.getAppId())
+                && !transaction.getAppid().equals(wxPayProperties.getAppId())) {
+            log.error("微信支付回调AppID不匹配: expected={}, actual={}",
+                    wxPayProperties.getAppId(), transaction.getAppid());
+            throw new BusinessException(ExceptionCode.PAY_CALLBACK_VERIFY_FAILED, "AppID不匹配");
+        }
+
+        // 3. 仅处理支付成功事件，其他状态直接应答成功避免无意义重试
+        if (transaction.getTradeState() != Transaction.TradeStateEnum.SUCCESS) {
+            log.warn("微信支付回调非成功状态，忽略处理: orderNo={}, state={}",
+                    transaction.getOutTradeNo(), transaction.getTradeState());
             return;
         }
 
-        if ("SUCCESS".equals(tradeState)) {
-            order.setStatus(OrderStatusEnum.PAID.getCode());
-            order.setWxTransactionId(transactionId);
-            order.setPaidTime(LocalDateTime.now());
-            payOrderMapper.update(order);
-
-            // 更新用户会员信息（含续费逻辑：在原到期时间上延长）
-            accountService.updateMemberInfo(
-                    order.getAccountId(),
-                    order.getMemberLevel(),
-                    calculateExpireTime(order.getAccountId(), order.getMemberLevel(), order.getDurationDays())
-            );
-
-            // 清除会员状态缓存
-            redisTemplate.delete("taolife:member:status:" + order.getAccountId());
-
-            // 开通/续费会员一次性成长值（从套餐配置读取）
-            MemberPlan plan = memberPlanMapper.selectByPlanCode(order.getPlanCode());
-            if (plan != null && plan.getSubGrowthBonus() != null && plan.getSubGrowthBonus() > 0) {
-                memberGrowthService.addGrowth(order.getAccountId(), plan.getSubGrowthBonus(),
-                        GrowthSourceEnum.SUBSCRIPTION.getValue(), "member_purchase",
-                        order.getId(), "开通会员奖励成长值");
-            }
-
-            log.info("订单支付成功: {}, 会员等级: {}", orderNo, order.getMemberLevel());
-        } else {
-            order.setStatus(OrderStatusEnum.CLOSED.getCode());
-            payOrderMapper.update(order);
-            log.info("订单支付失败: {}, 状态: {}", orderNo, tradeState);
+        String orderNo = transaction.getOutTradeNo();
+        PayOrder order = payOrderMapper.selectByOrderNo(orderNo);
+        if (order == null) {
+            log.error("微信支付回调订单不存在: {}", orderNo);
+            throw new BusinessException(ExceptionCode.ORDER_NOT_FOUND);
         }
+
+        // 4. 校验实付金额与订单金额一致
+        Integer paidAmount = transaction.getAmount() != null ? transaction.getAmount().getTotal() : null;
+        if (paidAmount == null || !paidAmount.equals(order.getPayAmount())) {
+            log.error("微信支付回调金额不一致: orderNo={}, expected={}, actual={}",
+                    orderNo, order.getPayAmount(), paidAmount);
+            throw new BusinessException(ExceptionCode.PAY_CALLBACK_VERIFY_FAILED, "支付金额不一致");
+        }
+
+        // 5. 原子状态流转：仅待支付/已取消/已关闭订单可流转为已支付
+        LocalDateTime now = LocalDateTime.now();
+        int rows = payOrderMapper.markPaid(orderNo, transaction.getTransactionId(), now, paidAmount);
+        if (rows == 0) {
+            PayOrder latest = payOrderMapper.selectByOrderNo(orderNo);
+            if (latest != null && OrderStatusEnum.PAID.getCode().equals(latest.getStatus())) {
+                log.info("订单已处理，忽略重复回调: {}", orderNo);
+                return;
+            }
+            log.error("订单状态不允许支付确认: orderNo={}, status={}",
+                    orderNo, latest != null ? latest.getStatus() : null);
+            throw new BusinessException(ExceptionCode.ORDER_STATUS_INVALID, "订单状态不允许支付确认");
+        }
+
+        // 6. 发放会员权益（含续费逻辑：在原到期时间上延长）
+        accountService.updateMemberInfo(
+                order.getAccountId(),
+                order.getMemberLevel(),
+                calculateExpireTime(order.getAccountId(), order.getMemberLevel(), order.getDurationDays())
+        );
+
+        // 清除会员状态缓存
+        redisTemplate.delete("taolife:member:status:" + order.getAccountId());
+
+        // 开通/续费会员一次性成长值（从套餐配置读取）
+        MemberPlan plan = memberPlanMapper.selectByPlanCode(order.getPlanCode());
+        if (plan != null && plan.getSubGrowthBonus() != null && plan.getSubGrowthBonus() > 0) {
+            memberGrowthService.addGrowth(order.getAccountId(), plan.getSubGrowthBonus(),
+                    GrowthSourceEnum.SUBSCRIPTION.getValue(), "member_purchase",
+                    order.getId(), "开通会员奖励成长值");
+        }
+
+        meterRegistry.counter("biz.order.paid", "planCode", String.valueOf(order.getPlanCode())).increment();
+        log.info("订单支付成功: {}, 会员等级: {}", orderNo, order.getMemberLevel());
     }
 
     /**
      * 按订单编号查询订单状态
      *
-     * @param orderNo 订单编号
+     * @param accountId 当前登录账号ID
+     * @param orderNo   订单编号
      * @return 订单信息
      */
     @Override
-    public PayOrderVO getOrderStatus(String orderNo) {
+    public PayOrderVO getOrderStatus(String accountId, String orderNo) {
         PayOrder order = payOrderMapper.selectByOrderNo(orderNo);
-        if (order == null) {
+        if (order == null || !order.getAccountId().equals(accountId)) {
             throw new BusinessException(ExceptionCode.ORDER_NOT_FOUND);
         }
         return convertToVO(order);
@@ -258,36 +330,36 @@ public class PaymentServiceImpl implements IPaymentService {
     /**
      * 按 ID 查询订单
      *
-     * @param id 订单ID
+     * @param accountId 当前登录账号ID
+     * @param id        订单ID
      * @return 订单信息
      */
     @Override
-    public PayOrderVO getOrderById(String id) {
+    public PayOrderVO getOrderById(String accountId, String id) {
         PayOrder order = payOrderMapper.selectOneById(id);
-        if (order == null) {
+        if (order == null || !order.getAccountId().equals(accountId)) {
             throw new BusinessException(ExceptionCode.ORDER_NOT_FOUND);
         }
         return convertToVO(order);
     }
 
     /**
-     * 取消订单（仅待支付状态的订单可取消）
+     * 取消订单（仅本人待支付状态的订单可取消）
      *
-     * @param orderNo 订单编号
+     * @param accountId 当前登录账号ID
+     * @param orderNo   订单编号
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void cancelOrder(String orderNo) {
-        PayOrder order = payOrderMapper.selectByOrderNo(orderNo);
-        if (order == null) {
-            throw new BusinessException(ExceptionCode.ORDER_NOT_FOUND);
-        }
-        if (order.getStatus() != OrderStatusEnum.PENDING.getCode()) {
+    public void cancelOrder(String accountId, String orderNo) {
+        int rows = payOrderMapper.cancelPendingOrder(orderNo, accountId);
+        if (rows == 0) {
+            PayOrder order = payOrderMapper.selectByOrderNo(orderNo);
+            if (order == null || !order.getAccountId().equals(accountId)) {
+                throw new BusinessException(ExceptionCode.ORDER_NOT_FOUND);
+            }
             throw new BusinessException(ExceptionCode.ORDER_STATUS_INVALID, "订单状态不允许取消");
         }
-        order.setStatus(OrderStatusEnum.CANCELLED.getCode());
-        order.setUpdateTime(LocalDateTime.now());
-        payOrderMapper.update(order);
     }
 
     private String generateOrderNo() {

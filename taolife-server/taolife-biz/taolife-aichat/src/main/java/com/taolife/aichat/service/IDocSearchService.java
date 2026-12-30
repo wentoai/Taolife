@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * 文档检索服务接口
- * 基于Milvus向量检索
+ * 基于 PostgreSQL + pgvector 向量检索
  *
  * @author 文二
  * @date 2026-03-26
