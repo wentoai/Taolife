@@ -1,12 +1,11 @@
 package com.taolife.aichat.service;
 
+import com.taolife.aichat.param.AiRemoveParam;
 import com.taolife.aichat.param.AiSceneConfigPageParam;
 import com.taolife.aichat.param.AiSceneConfigSaveParam;
-import com.taolife.aichat.param.AiRemoveParam;
 import com.taolife.aichat.param.AiStatusParam;
 import com.taolife.aichat.vo.AiSceneConfigVO;
 import com.taolife.common.utils.PageResult;
-
 import java.util.List;
 
 /**

@@ -1,16 +1,16 @@
 package com.taolife.identity.controller;
 
+import com.taolife.common.exception.ExceptionResult;
+import com.taolife.common.utils.PageResult;
 import com.taolife.identity.param.AccountPageAdminParam;
 import com.taolife.identity.param.ModifyAccountStatusAdminParam;
 import com.taolife.identity.param.ModifyMemberLevelAdminParam;
-import com.taolife.identity.vo.AccountDetailAdminVO;
-import com.taolife.identity.vo.AccountAdminVO;
-import org.springframework.security.access.prepost.PreAuthorize;
-import com.taolife.common.exception.ExceptionResult;
-import com.taolife.common.utils.PageResult;
 import com.taolife.identity.service.IAccountAdminService;
+import com.taolife.identity.vo.AccountAdminVO;
+import com.taolife.identity.vo.AccountDetailAdminVO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -33,27 +33,21 @@ public class AccountAdminController {
 
     private final IAccountAdminService adminAccountService;
 
-    /**
-     * 分页查询账号列表
-     */
+    /** 分页查询账号列表 */
     @GetMapping("/getAccountPage")
     public ExceptionResult<PageResult<AccountAdminVO>> getAccountPage(AccountPageAdminParam param) {
         log.info("分页查询账号列表，参数：{}", param);
         return ExceptionResult.success(adminAccountService.getAccountPage(param));
     }
 
-    /**
-     * 获取账号详情
-     */
+    /** 获取账号详情 */
     @GetMapping("/getAccountDetail")
     public ExceptionResult<AccountDetailAdminVO> getAccountDetail(@RequestParam String id) {
         log.info("获取账号详情，id：{}", id);
         return ExceptionResult.success(adminAccountService.getAccountDetail(id));
     }
 
-    /**
-     * 修改账号状态
-     */
+    /** 修改账号状态 */
     @PostMapping("/modifyAccountStatus")
     public ExceptionResult<Void> modifyAccountStatus(@RequestBody ModifyAccountStatusAdminParam param) {
         log.info("修改账号状态，id：{}，isDisabled：{}", param.getId(), param.getIsDisabled());
@@ -61,9 +55,7 @@ public class AccountAdminController {
         return ExceptionResult.success();
     }
 
-    /**
-     * 修改会员等级
-     */
+    /** 修改会员等级 */
     @PostMapping("/modifyMemberLevel")
     public ExceptionResult<Void> modifyMemberLevel(@RequestBody ModifyMemberLevelAdminParam param) {
         log.info("修改会员等级，id：{}，memberLevel：{}", param.getId(), param.getMemberLevel());

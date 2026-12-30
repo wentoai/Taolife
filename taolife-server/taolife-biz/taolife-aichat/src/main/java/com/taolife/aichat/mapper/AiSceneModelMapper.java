@@ -3,9 +3,8 @@ package com.taolife.aichat.mapper;
 import com.mybatisflex.core.BaseMapper;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.taolife.aichat.entity.AiSceneModel;
-import org.apache.ibatis.annotations.Mapper;
-
 import java.util.List;
+import org.apache.ibatis.annotations.Mapper;
 
 /**
  * AI 场景模型绑定 Mapper 接口

@@ -8,12 +8,8 @@ import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
- * 安全响应头配置
- * 为所有 HTTP 响应添加安全相关的响应头，防止常见的 Web 攻击：
- * - X-Content-Type-Options: 防止 MIME 类型嗅探
- * - X-Frame-Options: 防止点击劫持
- * - X-XSS-Protection: 禁用浏览器内置 XSS 过滤器（已废弃，设为 0 避免误判）
- * - Referrer-Policy: 控制 Referer 头的发送策略
+ * 安全响应头配置 为所有 HTTP 响应添加安全相关的响应头，防止常见的 Web 攻击： - X-Content-Type-Options: 防止 MIME 类型嗅探 - X-Frame-Options: 防止点击劫持 -
+ * X-XSS-Protection: 禁用浏览器内置 XSS 过滤器（已废弃，设为 0 避免误判） - Referrer-Policy: 控制 Referer 头的发送策略
  */
 @Configuration
 public class SecurityHeadersConfig implements WebMvcConfigurer {

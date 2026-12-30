@@ -7,15 +7,19 @@ import com.taolife.aichat.param.AiStatusParam;
 import com.taolife.aichat.service.IAiConfigService;
 import com.taolife.aichat.service.IAiPromptTemplateService;
 import com.taolife.aichat.vo.AiPromptTemplateVO;
-import org.springframework.security.access.prepost.PreAuthorize;
 import com.taolife.common.exception.ExceptionResult;
 import com.taolife.common.utils.PageResult;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.Map;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 管理员AI提示词模板管理控制器
@@ -138,11 +142,12 @@ public class AiPromptTemplateAdminController {
      * 渲染提示词模板
      *
      * @param templateCode 模板编码
-     * @param variables    模板变量
+     * @param variables 模板变量
      * @return 渲染后的文本
      */
     @PostMapping("/render")
-    public ExceptionResult<String> renderTemplate(@RequestParam String templateCode, @RequestBody Map<String, Object> variables) {
+    public ExceptionResult<String> renderTemplate(
+            @RequestParam String templateCode, @RequestBody Map<String, Object> variables) {
         return ExceptionResult.success(aiPromptTemplateService.renderTemplate(templateCode, variables));
     }
 }

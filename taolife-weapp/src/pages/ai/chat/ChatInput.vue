@@ -23,26 +23,21 @@
             v-for="action in effectiveLeftActions"
             :key="action.name"
             class="action-tag"
-            :class="[
-              { 'action-tag-active': activeActions.includes(action.name) }
-            ]"
+            :class="[{ 'action-tag-active': activeActions.includes(action.name) }]"
             @click="handleActionClick(action)"
           >
             <view :class="action.iconClass" class="action-tag-icon" />
             <text class="action-tag-text">{{ action.label }}</text>
           </view>
         </view>
-  
+
         <!-- 右侧主操作按钮 -->
         <view class="action-right">
           <view
             v-for="action in effectiveRightActions"
             :key="action.name"
             class="action-btn"
-            :class="[
-              action.className,
-              { 'disabled': action.disabled && action.disabled() }
-            ]"
+            :class="[action.className, { disabled: action.disabled && action.disabled() }]"
             @click="handleActionClick(action)"
           >
             <view :class="action.iconClass" class="action-icon"></view>
@@ -57,7 +52,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed } from 'vue'
 
 /**
  * 聊天输入框组件
@@ -69,50 +64,53 @@ import { computed } from 'vue';
  */
 interface ActionConfig {
   /** 按钮名称 */
-  name: string;
+  name: string
   /** 图标类名 */
-  iconClass: string;
+  iconClass: string
   /** 显示标签 */
-  label: string;
+  label: string
   /** 额外类名 */
-  className?: string;
+  className?: string
   /** 是否禁用（函数） */
-  disabled?: () => boolean;
+  disabled?: () => boolean
   /** 是否显示（函数） */
-  show?: () => boolean;
+  show?: () => boolean
   /** 点击事件名 */
-  eventName: string;
+  eventName: string
 }
 
 /**
  * 组件属性
  */
-const props = withDefaults(defineProps<{
-  /** 输入框值 */
-  modelValue: string;
-  /** 占位符文本 */
-  placeholder?: string;
-  /** 是否禁用 */
-  disabled?: boolean;
-  /** 是否正在加载 */
-  isLoading?: boolean;
-  /** 最大输入长度 */
-  maxLength?: number;
-  /** 左侧操作按钮名称数组 */
-  leftActions?: string[];
-  /** 右侧操作按钮名称数组 */
-  rightActions?: string[];
-  /** 已激活的操作名称数组 */
-  activeActions?: string[];
-}>(), {
-  placeholder: '请输入您的问题...',
-  disabled: false,
-  isLoading: false,
-  maxLength: 2000,
-  leftActions: () => ['add'],
-  rightActions: () => [],
-  activeActions: () => [],
-});
+const props = withDefaults(
+  defineProps<{
+    /** 输入框值 */
+    modelValue: string
+    /** 占位符文本 */
+    placeholder?: string
+    /** 是否禁用 */
+    disabled?: boolean
+    /** 是否正在加载 */
+    isLoading?: boolean
+    /** 最大输入长度 */
+    maxLength?: number
+    /** 左侧操作按钮名称数组 */
+    leftActions?: string[]
+    /** 右侧操作按钮名称数组 */
+    rightActions?: string[]
+    /** 已激活的操作名称数组 */
+    activeActions?: string[]
+  }>(),
+  {
+    placeholder: '请输入您的问题...',
+    disabled: false,
+    isLoading: false,
+    maxLength: 2000,
+    leftActions: () => ['add'],
+    rightActions: () => [],
+    activeActions: () => [],
+  },
+)
 
 /**
  * 所有可用的操作按钮配置
@@ -149,55 +147,52 @@ const allActions: Record<string, ActionConfig> = {
     className: 'stop-btn',
     eventName: 'stop',
   },
-};
+}
 
 /**
  * 根据名称数组获取左侧按钮配置
  */
 const effectiveLeftActions = computed<ActionConfig[]>(() => {
-  return props.leftActions
-    .map(name => allActions[name])
-    .filter(Boolean);
-});
+  return props.leftActions.map((name) => allActions[name]).filter(Boolean)
+})
 
 /**
  * 根据名称数组或默认配置获取右侧按钮配置
  */
 const effectiveRightActions = computed<ActionConfig[]>(() => {
   if (props.rightActions && props.rightActions.length > 0) {
-    return props.rightActions
-      .map(name => allActions[name])
-      .filter(Boolean);
+    return props.rightActions.map((name) => allActions[name]).filter(Boolean)
   }
   // 默认根据加载状态显示发送或停止按钮
-  return props.isLoading ? [allActions.stop] : [allActions.send];
-});
+  return props.isLoading ? [allActions.stop] : [allActions.send]
+})
 
 /**
  * 组件事件
  */
 const emit = defineEmits<{
   /** 更新值 */
-  (e: 'update:modelValue', value: string): void;
+  (e: 'update:modelValue', value: string): void
   /** 聚焦事件 */
-  (e: 'focus'): void;
+  (e: 'focus'): void
   /** 动态操作事件 */
-  (e: string): void;
-}>();
+  (e: string): void
+}>()
 
 /**
  * 处理输入
  */
-const handleInput = (e: any) => {
-  emit('update:modelValue', e.detail.value);
-};
+const handleInput = (e: Event) => {
+  const detail = (e as unknown as { detail: { value: string } }).detail
+  emit('update:modelValue', detail.value)
+}
 
 /**
  * 处理聚焦
  */
-const handleFocus = (e: any) => {
-  emit('focus');
-};
+const handleFocus = () => {
+  emit('focus')
+}
 
 /**
  * 处理操作按钮点击
@@ -205,11 +200,11 @@ const handleFocus = (e: any) => {
 const handleActionClick = (action: ActionConfig) => {
   // 检查是否禁用
   if (action.disabled && action.disabled()) {
-    return;
+    return
   }
   // 发送对应的事件
-  emit(action.eventName);
-};
+  emit(action.eventName)
+}
 </script>
 
 <style lang="scss">

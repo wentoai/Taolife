@@ -2,7 +2,6 @@ package com.taolife.wisdom.service;
 
 import com.taolife.wisdom.vo.SolarTermDetailVO;
 import com.taolife.wisdom.vo.SolarTermListVO;
-
 import java.util.List;
 
 /**

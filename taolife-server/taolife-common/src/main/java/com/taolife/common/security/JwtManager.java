@@ -1,17 +1,19 @@
 package com.taolife.common.security;
 
+import com.taolife.common.properties.SecurityProperties;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
+import java.text.SimpleDateFormat;
 import java.util.Collection;
+import java.util.Date;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
-import java.util.Date;
-
-import com.taolife.common.properties.SecurityProperties;
-
-import java.text.SimpleDateFormat;
-
-import org.springframework.data.redis.core.StringRedisTemplate;
+import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.GrantedAuthority;
@@ -20,16 +22,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 
-import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.ExpiredJwtException;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.security.Keys;
-import lombok.extern.slf4j.Slf4j;
-
-/**
- * JWT管理器
- * 统一处理JWT token的生成、验证和转换（支持双Token机制）
- */
+/** JWT管理器 统一处理JWT token的生成、验证和转换（支持双Token机制） */
 @Slf4j
 public class JwtManager {
     private String JWT_BLACKLIST_PREFIX;
@@ -39,14 +32,13 @@ public class JwtManager {
     private final JwtGrantedAuthoritiesConverter defaultConverter = new JwtGrantedAuthoritiesConverter();
     private final StringRedisTemplate redisTemplate;
     private final String secretKey;
-    private final long accessExpireTime;   // AccessToken过期时间（毫秒）
-    private final long refreshExpireTime;  // RefreshToken过期时间（毫秒）
+    private final long accessExpireTime; // AccessToken过期时间（毫秒）
+    private final long refreshExpireTime; // RefreshToken过期时间（毫秒）
 
     /**
-     * 构造函数
-     * 通过 SecurityProperties 读取配置中的过期时间
+     * 构造函数 通过 SecurityProperties 读取配置中的过期时间
      *
-     * @param redisTemplate      Redis模板
+     * @param redisTemplate Redis模板
      * @param securityProperties 安全配置属性
      */
     public JwtManager(StringRedisTemplate redisTemplate, SecurityProperties securityProperties) {
@@ -64,7 +56,7 @@ public class JwtManager {
      * 生成访问令牌
      *
      * @param userId 用户ID
-     * @param roles  用户角色列表
+     * @param roles 用户角色列表
      * @return JWT令牌
      */
     public String generateAccessToken(String userId, List<String> roles) {
@@ -75,7 +67,7 @@ public class JwtManager {
      * 生成刷新令牌
      *
      * @param userId 用户ID
-     * @param roles  用户角色列表
+     * @param roles 用户角色列表
      * @return JWT刷新令牌
      */
     public String generateRefreshToken(String userId, List<String> roles) {
@@ -99,21 +91,21 @@ public class JwtManager {
         String redisKey = redisPrefix + userId;
         redisTemplate.opsForValue().set(redisKey, token, expireMs, TimeUnit.MILLISECONDS);
 
-        log.debug("生成令牌: userId={}, redisPrefix={}, tokenId={}, expireMs={}ms",
-                userId, redisPrefix, extractTokenIdFromJjwt(token), expireMs);
+        log.debug(
+                "生成令牌: userId={}, redisPrefix={}, tokenId={}, expireMs={}ms",
+                userId,
+                redisPrefix,
+                extractTokenIdFromJjwt(token),
+                expireMs);
         return token;
     }
 
-    /**
-     * 验证访问令牌
-     */
+    /** 验证访问令牌 */
     public boolean validateToken(String token) {
         return validateTokenWithPrefix(token, ACCESS_TOKEN_PREFIX);
     }
 
-    /**
-     * 验证刷新令牌
-     */
+    /** 验证刷新令牌 */
     public boolean validateRefreshToken(String token) {
         return validateTokenWithPrefix(token, REFRESH_TOKEN_PREFIX);
     }
@@ -145,8 +137,10 @@ public class JwtManager {
             log.debug("JWT令牌验证成功 - TokenID: {}", tokenId);
             return true;
         } catch (ExpiredJwtException e) {
-            log.warn("JWT令牌已过期：过期时间={}, 当前时间={}",
-                    new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS").format(e.getClaims().getExpiration()),
+            log.warn(
+                    "JWT令牌已过期：过期时间={}, 当前时间={}",
+                    new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS")
+                            .format(e.getClaims().getExpiration()),
                     new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS").format(new Date()));
             return false;
         } catch (Exception e) {
@@ -155,9 +149,7 @@ public class JwtManager {
         }
     }
 
-    /**
-     * 检查令牌是否已过期
-     */
+    /** 检查令牌是否已过期 */
     public boolean isTokenExpired(String token) {
         try {
             Claims claims = Jwts.parser()
@@ -173,9 +165,7 @@ public class JwtManager {
         }
     }
 
-    /**
-     * 从令牌中提取用户ID
-     */
+    /** 从令牌中提取用户ID */
     public String getUserIdFromToken(String token) {
         try {
             Claims claims = Jwts.parser()
@@ -185,8 +175,10 @@ public class JwtManager {
                     .getPayload();
             return claims.getSubject();
         } catch (ExpiredJwtException e) {
-            log.warn("JWT令牌已过期，无法提取用户ID：过期时间={}, 当前时间={}",
-                    new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS").format(e.getClaims().getExpiration()),
+            log.warn(
+                    "JWT令牌已过期，无法提取用户ID：过期时间={}, 当前时间={}",
+                    new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS")
+                            .format(e.getClaims().getExpiration()),
                     new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS").format(new Date()));
             return null;
         } catch (Exception e) {
@@ -195,9 +187,7 @@ public class JwtManager {
         }
     }
 
-    /**
-     * 从令牌中提取角色信息
-     */
+    /** 从令牌中提取角色信息 */
     public List<String> getRolesFromToken(String token) {
         try {
             Claims claims = Jwts.parser()
@@ -224,9 +214,7 @@ public class JwtManager {
         }
     }
 
-    /**
-     * 将Spring Security JWT对象转换为认证令牌
-     */
+    /** 将Spring Security JWT对象转换为认证令牌 */
     public AbstractAuthenticationToken convert(@NonNull Jwt jwt) {
         if (jwt == null) {
             log.error("JWT对象为null，无法进行认证转换");
@@ -252,9 +240,7 @@ public class JwtManager {
 
             Collection<GrantedAuthority> authorities;
             if (roles != null && !roles.isEmpty()) {
-                authorities = roles.stream()
-                        .map(SimpleGrantedAuthority::new)
-                        .collect(Collectors.toList());
+                authorities = roles.stream().map(SimpleGrantedAuthority::new).collect(Collectors.toList());
             } else {
                 authorities = List.of();
             }
@@ -278,27 +264,21 @@ public class JwtManager {
         }
     }
 
-    /**
-     * 将token加入黑名单
-     */
+    /** 将token加入黑名单 */
     public void addToBlacklist(String tokenId, long expireIn) {
         String key = JWT_BLACKLIST_PREFIX + tokenId;
         redisTemplate.opsForValue().set(key, "1", expireIn, TimeUnit.SECONDS);
         log.info("将令牌加入黑名单 - TokenID: {}, 过期时间: {}秒", tokenId, expireIn);
     }
 
-    /**
-     * 检查token是否在黑名单中
-     */
+    /** 检查token是否在黑名单中 */
     public boolean isBlacklisted(String tokenId) {
         boolean isBlacklisted = Boolean.TRUE.equals(redisTemplate.hasKey(JWT_BLACKLIST_PREFIX + tokenId));
         log.debug("检查令牌是否在黑名单 - TokenID: {}, 结果: {}", tokenId, isBlacklisted);
         return isBlacklisted;
     }
 
-    /**
-     * 从令牌中提取令牌ID
-     */
+    /** 从令牌中提取令牌ID */
     public String extractTokenIdFromJjwt(String token) {
         try {
             Claims claims = Jwts.parser()
@@ -316,9 +296,7 @@ public class JwtManager {
         }
     }
 
-    /**
-     * 从令牌中创建 UserContext 对象
-     */
+    /** 从令牌中创建 UserContext 对象 */
     public UserContext createUserContextFromToken(String token) {
         try {
             if (!validateToken(token)) {
@@ -340,9 +318,7 @@ public class JwtManager {
         }
     }
 
-    /**
-     * 检查登录状态
-     */
+    /** 检查登录状态 */
     public boolean isLoggedIn(String accessToken) {
         try {
             return validateToken(accessToken);
@@ -373,9 +349,7 @@ public class JwtManager {
         log.debug("删除用户刷新令牌: userId={}", userId);
     }
 
-    /**
-     * 检查Redis白名单（token是否与存储的匹配）
-     */
+    /** 检查Redis白名单（token是否与存储的匹配） */
     public boolean validateTokenInRedis(String userId, String token) {
         return validateTokenInRedis(userId, token, ACCESS_TOKEN_PREFIX);
     }

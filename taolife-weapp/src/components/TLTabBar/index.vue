@@ -36,7 +36,7 @@ const tabs = [
   { pagePath: '/pages/wisdom/food/index', text: '食材', icon: 'i-solar:tea-cup-outline' },
   { pagePath: '/pages/ai/chat/index', text: '', icon: 'i-solar:incognito-outline' },
   { pagePath: '/pages/plan/index', text: '方案', icon: 'i-solar:notebook-minimalistic-outline' },
-  { pagePath: '/pages/identity/user/index', text: '我的', icon: 'i-solar:user-outline' }
+  { pagePath: '/pages/identity/user/index', text: '我的', icon: 'i-solar:user-outline' },
 ]
 
 const handleTabClick = (index: number) => {
@@ -141,7 +141,8 @@ const handleTabClick = (index: number) => {
 }
 
 @keyframes breath {
-  0%, 100% {
+  0%,
+  100% {
     box-shadow: 0 8rpx 24rpx rgba(45, 90, 39, 0.3);
   }
   50% {
@@ -150,7 +151,8 @@ const handleTabClick = (index: number) => {
 }
 
 @keyframes wave-flow-1 {
-  0%, 100% {
+  0%,
+  100% {
     transform: translate(-12%, -12%) rotate(0deg);
   }
   33% {
@@ -162,7 +164,8 @@ const handleTabClick = (index: number) => {
 }
 
 @keyframes wave-flow-2 {
-  0%, 100% {
+  0%,
+  100% {
     transform: translate(8%, 5%) rotate(0deg);
   }
   50% {
@@ -191,4 +194,3 @@ const handleTabClick = (index: number) => {
   background: $tf-surface;
 }
 </style>
-

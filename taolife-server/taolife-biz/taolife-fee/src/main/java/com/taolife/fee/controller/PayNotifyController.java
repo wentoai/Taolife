@@ -3,6 +3,7 @@ package com.taolife.fee.controller;
 import com.taolife.common.annotation.AuthSkip;
 import com.taolife.common.exception.BusinessException;
 import com.taolife.fee.service.IPaymentService;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -13,11 +14,8 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.Map;
-
 /**
- * 支付回调控制器
- * 处理第三方支付平台的异步通知
+ * 支付回调控制器 处理第三方支付平台的异步通知
  *
  * @author 文二
  * @date 2026-04-19
@@ -31,15 +29,13 @@ public class PayNotifyController {
     private final IPaymentService paymentService;
 
     /**
-     * 处理微信支付异步通知
-     * 微信支付回调不携带用户登录态，通过平台证书验签保证来源可信；
-     * 验签失败返回 4xx/5xx 触发微信重试，处理成功返回微信要求的 SUCCESS 报文
+     * 处理微信支付异步通知 微信支付回调不携带用户登录态，通过平台证书验签保证来源可信； 验签失败返回 4xx/5xx 触发微信重试，处理成功返回微信要求的 SUCCESS 报文
      *
      * @param serialNumber 微信支付平台证书序列号
-     * @param nonce        回调随机串
-     * @param signature    回调签名
-     * @param timestamp    回调时间戳
-     * @param body         回调原始报文
+     * @param nonce 回调随机串
+     * @param signature 回调签名
+     * @param timestamp 回调时间戳
+     * @param body 回调原始报文
      * @return 微信支付标准应答报文
      */
     @PostMapping("/wxNotify")

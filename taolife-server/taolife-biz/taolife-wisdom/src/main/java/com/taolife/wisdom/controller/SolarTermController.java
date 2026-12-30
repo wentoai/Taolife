@@ -1,20 +1,21 @@
 package com.taolife.wisdom.controller;
 
+import com.taolife.common.exception.ExceptionResult;
 import com.taolife.wisdom.service.ISolarTermService;
 import com.taolife.wisdom.vo.SolarTermDetailVO;
 import com.taolife.wisdom.vo.SolarTermListVO;
-import com.taolife.common.exception.ExceptionResult;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 节气控制器
- * 负责处理节气知识相关的HTTP请求
+ * 节气控制器 负责处理节气知识相关的HTTP请求
  *
  * @author 文二
  * @date 2026-04-20
@@ -48,8 +49,7 @@ public class SolarTermController {
      * @return 节气详情
      */
     @GetMapping("/getSolarTermDetail")
-    public ExceptionResult<SolarTermDetailVO> getSolarTermDetail(
-            @RequestParam("id") @NonNull String id) {
+    public ExceptionResult<SolarTermDetailVO> getSolarTermDetail(@RequestParam("id") @NonNull String id) {
         log.info("获取节气详情，id: {}", id);
         SolarTermDetailVO result = solarTermService.getSolarTermDetail(id);
         log.info("获取成功，节气：{}", result.getTermName());

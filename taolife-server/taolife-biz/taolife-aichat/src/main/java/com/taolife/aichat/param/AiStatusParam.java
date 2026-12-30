@@ -11,13 +11,9 @@ import lombok.Data;
 @Data
 public class AiStatusParam {
 
-    /**
-     * ID
-     */
+    /** ID */
     private String id;
 
-    /**
-     * 状态：0-禁用，1-启用
-     */
+    /** 状态：0-禁用，1-启用 */
     private Integer status;
 }

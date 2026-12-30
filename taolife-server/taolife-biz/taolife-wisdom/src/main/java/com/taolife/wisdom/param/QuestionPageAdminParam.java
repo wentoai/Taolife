@@ -11,18 +11,12 @@ import lombok.Data;
 @Data
 public class QuestionPageAdminParam {
 
-    /**
-     * 页码
-     */
+    /** 页码 */
     private Integer pageNo;
 
-    /**
-     * 每页数量
-     */
+    /** 每页数量 */
     private Integer pageSize;
 
-    /**
-     * 所属模式：1-简易模式，2-精细模式
-     */
+    /** 所属模式：1-简易模式，2-精细模式 */
     private Integer questionMode;
 }

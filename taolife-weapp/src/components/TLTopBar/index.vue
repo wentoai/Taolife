@@ -1,5 +1,8 @@
 <template>
-  <view class="top-bar" :style="{ paddingTop: capsulePosition.top + 'px', paddingBottom: 18 + 'px', height: navbarHeight + 'px' }">
+  <view
+    class="top-bar"
+    :style="{ paddingTop: capsulePosition.top + 'px', paddingBottom: 18 + 'px', height: navbarHeight + 'px' }"
+  >
     <view class="top-bar-container" :style="{ height: capsulePosition.height + 'px' }">
       <!-- 搜索模式：Logo + 搜索框都在左侧 -->
       <template v-if="showSearch">
@@ -49,8 +52,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue';
-import { getCapsulePosition, getNavbarHeight } from '@/utils/capsule';
+import { ref, onMounted, computed } from 'vue'
+import { getCapsulePosition, getNavbarHeight } from '@/utils/capsule'
 
 /**
  * 组件属性
@@ -58,17 +61,17 @@ import { getCapsulePosition, getNavbarHeight } from '@/utils/capsule';
 withDefaults(
   defineProps<{
     /** 页面标题 */
-    title?: string;
+    title?: string
     /** 是否显示返回按钮 */
-    showBack?: boolean;
+    showBack?: boolean
     /** 是否显示 Logo */
-    showLogo?: boolean;
+    showLogo?: boolean
     /** 是否显示搜索框 */
-    showSearch?: boolean;
+    showSearch?: boolean
     /** 搜索框占位文字 */
-    searchPlaceholder?: string;
+    searchPlaceholder?: string
     /** 搜索框值（受控） */
-    searchValue?: string;
+    searchValue?: string
   }>(),
   {
     title: '',
@@ -77,35 +80,35 @@ withDefaults(
     showSearch: false,
     searchPlaceholder: '搜索',
     searchValue: '',
-  }
-);
+  },
+)
 
 /**
  * 组件事件
  */
 const emit = defineEmits<{
-  (e: 'back'): void;
-  (e: 'search', keyword: string): void;
-  (e: 'searchInput', keyword: string): void;
-  (e: 'searchClick'): void;
-}>();
+  (e: 'back'): void
+  (e: 'search', keyword: string): void
+  (e: 'searchInput', keyword: string): void
+  (e: 'searchClick'): void
+}>()
 
 // 胶囊位置信息
-const capsulePosition = ref(getCapsulePosition());
+const capsulePosition = ref(getCapsulePosition())
 
 // 导航栏高度
-const navbarHeight = computed(() => getNavbarHeight());
+const navbarHeight = computed(() => getNavbarHeight())
 
 /**
  * 处理返回点击
  */
 const handleBack = () => {
   // 获取当前页面栈
-  const pages = getCurrentPages();
-  
+  const pages = getCurrentPages()
+
   // 如果页面栈长度大于1，说明不是第一页，可以返回
   if (pages.length > 1) {
-    uni.navigateBack();
+    uni.navigateBack()
   } else {
     // 如果是第一页，可以选择跳转到首页或提示用户
     uni.switchTab({
@@ -114,24 +117,30 @@ const handleBack = () => {
         // 如果跳转失败，尝试使用 navigateTo
         uni.navigateTo({
           url: '/pages/index/index',
-        });
+        })
       },
-    });
+    })
   }
-  
-  emit('back');
-};
 
-const handleSearchClick = () => emit('searchClick');
+  emit('back')
+}
 
-const handleSearchInput = (e: any) => emit('searchInput', e.detail?.value ?? '');
+const handleSearchClick = () => emit('searchClick')
 
-const handleSearchConfirm = (e: any) => emit('search', e.detail?.value ?? '');
+const handleSearchInput = (e: Event) => {
+  const detail = (e as unknown as { detail?: { value?: string } }).detail
+  emit('searchInput', detail?.value ?? '')
+}
+
+const handleSearchConfirm = (e: Event) => {
+  const detail = (e as unknown as { detail?: { value?: string } }).detail
+  emit('search', detail?.value ?? '')
+}
 
 // 页面加载时更新胶囊位置
 onMounted(() => {
-  capsulePosition.value = getCapsulePosition();
-});
+  capsulePosition.value = getCapsulePosition()
+})
 </script>
 
 <style lang="scss">

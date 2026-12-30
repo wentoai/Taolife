@@ -2,7 +2,7 @@
 import type { DataTableColumns } from 'naive-ui'
 import { useBoolean } from '@/hooks'
 import { getAiProviderPage, modifyAiProviderStatus, removeAiProvider } from '@/service/api/ai'
-import { NButton, NInput, NPopconfirm, NSpace, NSwitch, NTag } from 'naive-ui'
+import { NButton, NInput, NPopconfirm, NSpace, NSwitch } from 'naive-ui'
 import TableModal from './components/TableModal.vue'
 
 const modalRef = ref()
@@ -169,7 +169,7 @@ function changePage(page: number, size: number) {
             <n-select
               v-model:value="model.providerType"
               :options="[
-                { label: '全部', value: null },
+                { label: '全部', value: null as any },
                 { label: '聊天', value: 'chat' },
                 { label: '向量', value: 'embedding' },
                 { label: '图像', value: 'image' },

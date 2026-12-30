@@ -55,6 +55,7 @@
 import { ref, onMounted } from 'vue'
 import TLTopBar from '@/components/TLTopBar/index.vue'
 import { usePageLayout } from '@/composables/usePageLayout'
+import { getErrorMessage } from '@/utils/error'
 import { getPointsGoodsList, exchangePoints, getPointsSummary } from '@/api/fee/points'
 import type { PointsGoodsVO, PointsSummaryVO } from '@/types/biz/fee/points'
 
@@ -72,14 +73,18 @@ const loadGoods = async () => {
   try {
     const data = await getPointsGoodsList()
     goodsList.value = data ?? []
-  } catch { /* ignore */ }
+  } catch {
+    /* ignore */
+  }
 }
 
 const loadSummary = async () => {
   try {
     const data = await getPointsSummary()
     summary.value = data ?? summary.value
-  } catch { /* ignore */ }
+  } catch {
+    /* ignore */
+  }
 }
 
 const handleExchange = async (item: PointsGoodsVO) => {
@@ -89,8 +94,8 @@ const handleExchange = async (item: PointsGoodsVO) => {
     await exchangePoints(item.goodsCode)
     uni.showToast({ title: '兑换成功', icon: 'success' })
     await loadSummary()
-  } catch (err: any) {
-    uni.showToast({ title: err?.data?.msg ?? '兑换失败', icon: 'none' })
+  } catch (err) {
+    uni.showToast({ title: getErrorMessage(err, '兑换失败'), icon: 'none' })
   } finally {
     exchanging.value = false
   }

@@ -1,38 +1,31 @@
 package com.taolife.common.utils;
 
-import java.net.URL;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
-
-import com.taolife.common.properties.CosProperties;
 import com.qcloud.cos.COSClient;
 import com.qcloud.cos.ClientConfig;
 import com.qcloud.cos.auth.BasicSessionCredentials;
 import com.qcloud.cos.auth.COSCredentials;
 import com.qcloud.cos.http.HttpMethodName;
 import com.qcloud.cos.region.Region;
-
+import com.taolife.common.properties.CosProperties;
+import java.net.URL;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 
-/**
- * COS直传签名工具类
- */
+/** COS直传签名工具类 */
 @Slf4j
 public class CosSignUtil {
 
-    /**
-     * 获取COS直传签名
-     */
-    public static CosSignResult getCosSign(CosProperties cosProperties, String cosKey, String sessionToken) throws Exception {
+    /** 获取COS直传签名 */
+    public static CosSignResult getCosSign(CosProperties cosProperties, String cosKey, String sessionToken)
+            throws Exception {
         log.debug("获取COS直传签名, cosKey: {}", cosKey);
 
         try {
             // 使用临时凭证创建COS客户端
             COSCredentials cred = new BasicSessionCredentials(
-                    cosProperties.getSecretId(),
-                    cosProperties.getSecretKey(),
-                    sessionToken);
+                    cosProperties.getSecretId(), cosProperties.getSecretKey(), sessionToken);
             ClientConfig clientConfig = new ClientConfig();
             clientConfig.setRegion(new Region(cosProperties.getRegion()));
             COSClient cosClient = new COSClient(cred, clientConfig);
@@ -46,12 +39,7 @@ public class CosSignUtil {
             params.put("x-cos-security-token", sessionToken);
 
             URL url = cosClient.generatePresignedUrl(
-                    cosProperties.getBucketName(),
-                    cosKey,
-                    expiredTime,
-                    HttpMethodName.PUT,
-                    headers,
-                    params);
+                    cosProperties.getBucketName(), cosKey, expiredTime, HttpMethodName.PUT, headers, params);
 
             // 解析签名信息
             String host = "https://" + url.getHost();
@@ -74,9 +62,7 @@ public class CosSignUtil {
         }
     }
 
-    /**
-     * COS签名结果类
-     */
+    /** COS签名结果类 */
     public static class CosSignResult {
         /** COS域名 */
         private String cosHost;

@@ -16,12 +16,12 @@ public interface IMemberGrowthService {
     /**
      * 增加成长值
      *
-     * @param accountId    账号ID
-     * @param growth       成长值增量
-     * @param source       来源枚举值
+     * @param accountId 账号ID
+     * @param growth 成长值增量
+     * @param source 来源枚举值
      * @param businessType 业务类型
-     * @param businessId   业务记录ID
-     * @param remark       备注
+     * @param businessId 业务记录ID
+     * @param remark 备注
      */
     void addGrowth(String accountId, int growth, int source, String businessType, String businessId, String remark);
 
@@ -43,8 +43,8 @@ public interface IMemberGrowthService {
     /**
      * 分页查询成长值记录
      *
-     * @param pageNo    页码
-     * @param pageSize  每页条数
+     * @param pageNo 页码
+     * @param pageSize 每页条数
      * @param accountId 账号ID（可选）
      * @return 成长值记录分页结果
      */
@@ -54,8 +54,8 @@ public interface IMemberGrowthService {
      * 管理员手动调整成长值
      *
      * @param accountId 账号ID
-     * @param growth    调整值（正数增加，负数减少）
-     * @param remark    备注
+     * @param growth 调整值（正数增加，负数减少）
+     * @param remark 备注
      */
     void adjustGrowth(String accountId, int growth, String remark);
 

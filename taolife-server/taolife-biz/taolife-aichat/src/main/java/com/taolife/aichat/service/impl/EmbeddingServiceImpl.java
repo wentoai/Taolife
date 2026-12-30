@@ -9,8 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 /**
- * 向量化服务实现
- * 通过 AiClient（Spring AI）调用 OpenAI 兼容的 Embedding 模型
+ * 向量化服务实现 通过 AiClient（Spring AI）调用 OpenAI 兼容的 Embedding 模型
  *
  * @author 文二
  * @date 2026-03-26
@@ -24,8 +23,7 @@ public class EmbeddingServiceImpl implements IEmbeddingService {
     private final AiClient aiClient;
 
     /**
-     * 文本向量化
-     * 调用配置的 Embedding 模型，将输入文本转换为向量表示
+     * 文本向量化 调用配置的 Embedding 模型，将输入文本转换为向量表示
      *
      * @param text 待向量化的文本
      * @return 浮点数向量数组，向量维度由配置决定（默认1024）
@@ -53,8 +51,7 @@ public class EmbeddingServiceImpl implements IEmbeddingService {
     }
 
     /**
-     * 批量文本向量化
-     * 遍历文本数组，逐条调用单文本向量化方法
+     * 批量文本向量化 遍历文本数组，逐条调用单文本向量化方法
      *
      * @param texts 待向量化的文本数组
      * @return 浮点数向量二维数组，每个文本对应一个向量
@@ -69,8 +66,7 @@ public class EmbeddingServiceImpl implements IEmbeddingService {
     }
 
     /**
-     * 计算余弦相似度
-     * 计算两个向量之间的余弦相似度，值范围[-1, 1]
+     * 计算余弦相似度 计算两个向量之间的余弦相似度，值范围[-1, 1]
      *
      * @param vec1 向量1
      * @param vec2 向量2

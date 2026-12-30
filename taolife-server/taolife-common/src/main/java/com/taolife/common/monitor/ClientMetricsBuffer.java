@@ -1,17 +1,15 @@
 package com.taolife.common.monitor;
 
 import com.taolife.common.monitor.vo.ClientMetricsAggVO;
-import org.springframework.stereotype.Component;
-
 import java.time.Instant;
-import java.util.*;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ConcurrentLinkedDeque;
 import java.util.stream.Collectors;
+import org.springframework.stereotype.Component;
 
-/**
- * 客户端指标环形缓冲区
- * 存储 Admin 前端 Web Vitals 和小程序性能数据
- */
+/** 客户端指标环形缓冲区 存储 Admin 前端 Web Vitals 和小程序性能数据 */
 @Component
 public class ClientMetricsBuffer {
 
@@ -19,20 +17,16 @@ public class ClientMetricsBuffer {
 
     private final ConcurrentLinkedDeque<ClientMetricEntry> buffer = new ConcurrentLinkedDeque<>();
 
-    /**
-     * 写入一条客户端指标
-     */
-    public void add(String source, String type, String name, double value,
-                    String rating, Map<String, String> tags) {
-        buffer.addLast(new ClientMetricEntry(source, type, name, value, rating, tags, Instant.now().toEpochMilli()));
+    /** 写入一条客户端指标 */
+    public void add(String source, String type, String name, double value, String rating, Map<String, String> tags) {
+        buffer.addLast(new ClientMetricEntry(
+                source, type, name, value, rating, tags, Instant.now().toEpochMilli()));
         while (buffer.size() > MAX_RECORDS) {
             buffer.removeFirst();
         }
     }
 
-    /**
-     * 按 source 聚合指标，计算百分位数
-     */
+    /** 按 source 聚合指标，计算百分位数 */
     public ClientMetricsAggVO aggregate(String source, String type, int limit) {
         List<ClientMetricEntry> entries = buffer.stream()
                 .filter(e -> e.source.equals(source))
@@ -44,15 +38,12 @@ public class ClientMetricsBuffer {
         vo.setSampleCount(entries.size());
 
         // 按 name 分组计算百分位数
-        Map<String, List<ClientMetricEntry>> byName = entries.stream()
-                .collect(Collectors.groupingBy(e -> e.name));
+        Map<String, List<ClientMetricEntry>> byName = entries.stream().collect(Collectors.groupingBy(e -> e.name));
 
         Map<String, ClientMetricsAggVO.PercentileValue> metrics = new LinkedHashMap<>();
         for (var entry : byName.entrySet()) {
-            List<Double> values = entry.getValue().stream()
-                    .map(e -> e.value)
-                    .sorted()
-                    .collect(Collectors.toList());
+            List<Double> values =
+                    entry.getValue().stream().map(e -> e.value).sorted().collect(Collectors.toList());
             if (!values.isEmpty()) {
                 ClientMetricsAggVO.PercentileValue pv = new ClientMetricsAggVO.PercentileValue();
                 pv.setP50(percentile(values, 50));
@@ -97,8 +88,14 @@ public class ClientMetricsBuffer {
         public final Map<String, String> tags;
         public final long timestamp;
 
-        public ClientMetricEntry(String source, String type, String name, double value,
-                                 String rating, Map<String, String> tags, long timestamp) {
+        public ClientMetricEntry(
+                String source,
+                String type,
+                String name,
+                double value,
+                String rating,
+                Map<String, String> tags,
+                long timestamp) {
             this.source = source;
             this.type = type;
             this.name = name;

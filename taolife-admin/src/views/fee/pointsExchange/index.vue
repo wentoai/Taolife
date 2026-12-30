@@ -96,7 +96,15 @@ onMounted(() => {
             />
           </n-form-item>
           <n-flex class="ml-auto">
-            <NButton type="primary" @click="() => { currentPage = 1; getList() }">
+            <NButton
+              type="primary"
+              @click="
+                () => {
+                  currentPage = 1
+                  getList()
+                }
+              "
+            >
               <template #icon>
                 <icon-park-outline-search />
               </template>
@@ -115,7 +123,12 @@ onMounted(() => {
 
     <n-card>
       <NSpace vertical>
-        <n-data-table :columns="columns" :data="listData" :loading="loading" :row-key="(row: Entity.PointsExchangeAdminVO) => row.id ?? ''" />
+        <n-data-table
+          :columns="columns"
+          :data="listData"
+          :loading="loading"
+          :row-key="(row: Entity.PointsExchangeAdminVO) => row.id ?? ''"
+        />
         <Pagination :count="count" @change="changePage" />
       </NSpace>
     </n-card>

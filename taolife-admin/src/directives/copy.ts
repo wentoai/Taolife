@@ -1,9 +1,7 @@
 import type { App, Directive } from 'vue'
 import { $t } from '@/utils'
 
-interface CopyHTMLElement extends HTMLElement {
-  _copyText: string
-}
+const copyTextMap = new WeakMap<HTMLElement, string>()
 
 export function install(app: App) {
   const { isSupported, copy } = useClipboard()
@@ -22,18 +20,19 @@ export function install(app: App) {
     return true
   }
 
-  function copyHandler(this: any) {
+  function copyHandler(this: HTMLElement) {
     if (!clipboardEnable()) return
-    copy(this._copyText)
+    copy(copyTextMap.get(this) ?? '')
     window.$message.success($t('components.copyText.message'))
   }
 
-  function updataClipboard(el: CopyHTMLElement, text: string) {
-    el._copyText = text
+  function updataClipboard(el: HTMLElement, text: string) {
+    copyTextMap.set(el, text)
+    el.removeEventListener('click', copyHandler)
     el.addEventListener('click', copyHandler)
   }
 
-  const copyDirective: Directive<CopyHTMLElement, string> = {
+  const copyDirective: Directive<HTMLElement, string> = {
     mounted(el, binding) {
       updataClipboard(el, binding.value)
     },

@@ -1,18 +1,5 @@
 package com.taolife.aichat.repository;
 
-import com.mybatisflex.core.paginate.Page;
-import com.mybatisflex.core.row.Row;
-import com.taolife.aichat.entity.HealthDocument;
-import com.taolife.aichat.mapper.HealthDocumentMapper;
-import com.taolife.common.utils.PageResult;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
-
-import java.sql.Timestamp;
-import java.time.LocalDateTime;
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
@@ -21,9 +8,19 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/**
- * pgvector 文档仓库单元测试
- */
+import com.mybatisflex.core.paginate.Page;
+import com.mybatisflex.core.row.Row;
+import com.taolife.aichat.entity.HealthDocument;
+import com.taolife.aichat.mapper.HealthDocumentMapper;
+import com.taolife.common.utils.PageResult;
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
+import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+
+/** pgvector 文档仓库单元测试 */
 class PgVectorDocRepoTest {
 
     private HealthDocumentMapper mapper;
@@ -41,7 +38,7 @@ class PgVectorDocRepoTest {
         doc.setDocId("doc-1");
         doc.setTitle("标题");
         doc.setContent("内容");
-        doc.setEmbedding(new float[]{0.1f, 0.2f});
+        doc.setEmbedding(new float[] {0.1f, 0.2f});
 
         repo.insert(doc);
 
@@ -69,7 +66,7 @@ class PgVectorDocRepoTest {
 
         when(mapper.vectorSearch(any(float[].class), eq(5), eq("food"))).thenReturn(List.of(row));
 
-        List<HealthDocument> results = repo.vectorSearch(new float[]{0.1f, 0.2f}, 5, "food");
+        List<HealthDocument> results = repo.vectorSearch(new float[] {0.1f, 0.2f}, 5, "food");
 
         assertEquals(1, results.size());
         HealthDocument doc = results.get(0);

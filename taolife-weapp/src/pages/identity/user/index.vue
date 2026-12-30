@@ -1,16 +1,10 @@
 <template>
   <view class="page-container">
-
     <!-- 自定义 tabbar -->
     <TLTabBar :current="4" />
 
     <!-- 加载失败 -->
-    <TLReload
-      v-if="loadFailed"
-      title="加载失败"
-      description="无法获取用户信息"
-      @reload="loadData"
-    />
+    <TLReload v-if="loadFailed" title="加载失败" description="无法获取用户信息" @reload="loadData" />
 
     <!-- 正在加载 -->
     <view v-else-if="isLoading" class="loading-state" :style="{ paddingTop: capsulePosition.bottom + 12 + 'px' }">
@@ -19,7 +13,6 @@
 
     <!-- 主内容区 -->
     <view v-else>
-
       <!-- Hero 全宽背景（从页面顶部开始） -->
       <view class="profile-hero" :style="{ paddingTop: capsulePosition.bottom + 12 + 'px' }">
         <view class="profile-bg-icon i-solar:hand-stars-outline" />
@@ -27,7 +20,11 @@
           <!-- 左侧：头像 + 昵称 -->
           <view class="profile-left">
             <view class="avatar-wrapper">
-              <image class="profile-avatar" :src="isLoggedIn ? (userInfo.avatar || defaultAvatar) : defaultAvatar" mode="aspectFill" />
+              <image
+                class="profile-avatar"
+                :src="isLoggedIn ? userInfo.avatar || defaultAvatar : defaultAvatar"
+                mode="aspectFill"
+              />
               <view v-if="userInfo.memberLevel > 0" class="member-badge">
                 <text class="member-badge-text">VIP</text>
               </view>
@@ -38,7 +35,9 @@
                 {{ userInfo.memberLevel > 0 ? memberDesc : '开通会员享更多权益' }}
               </text>
               <text v-else class="profile-desc">登录后查看个人信息</text>
-              <text v-if="isLoggedIn && userInfo.availablePoints > 0" class="profile-points">{{ userInfo.availablePoints }}积分</text>
+              <text v-if="isLoggedIn && userInfo.availablePoints > 0" class="profile-points"
+                >{{ userInfo.availablePoints }}积分</text
+              >
             </view>
           </view>
           <!-- 右侧：箭头 -->
@@ -67,12 +66,7 @@
       <!-- 功能菜单 -->
       <view class="menu-section">
         <view class="menu-grid">
-          <view
-            v-for="item in allMenuItems"
-            :key="item.id"
-            class="menu-grid-item"
-            @click="handleMenuClick(item)"
-          >
+          <view v-for="item in allMenuItems" :key="item.id" class="menu-grid-item" @click="handleMenuClick(item)">
             <view class="menu-grid-icon">
               <text :class="item.icon" :style="{ color: item.iconColor }" />
             </view>
@@ -81,7 +75,6 @@
           </view>
         </view>
       </view>
-
     </view>
   </view>
 </template>
@@ -140,8 +133,18 @@ const memberDesc = computed(() => {
   return name
 })
 
+interface MenuItem {
+  id: number
+  name: string
+  icon: string
+  iconColor: string
+  route: string
+  extra?: string
+  requireLogin: boolean
+}
+
 // 菜单数据
-const allMenuItems = computed(() => [
+const allMenuItems = computed<MenuItem[]>(() => [
   {
     id: 1,
     name: '会员中心',
@@ -230,7 +233,7 @@ const handleProfileClick = () => {
     return
   }
   uni.navigateTo({
-    url: '/pages/identity/user/ProfileEdit'
+    url: '/pages/identity/user/ProfileEdit',
   })
 }
 
@@ -244,7 +247,7 @@ const goToPage = (route: string) => {
 }
 
 // 点击菜单项
-const handleMenuClick = async (item: any) => {
+const handleMenuClick = async (item: MenuItem) => {
   if (item.requireLogin && !isLoggedIn.value) {
     await wxLogin()
     await loadData()
@@ -292,7 +295,13 @@ onMounted(async () => {
 .profile-hero {
   position: relative;
   width: 100%;
-  background: linear-gradient(180deg, rgba(5, 150, 105, 0.12) 0%, rgba(5, 150, 105, 0.06) 60%, rgba(5, 150, 105, 0.02) 85%, transparent 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(5, 150, 105, 0.12) 0%,
+    rgba(5, 150, 105, 0.06) 60%,
+    rgba(5, 150, 105, 0.02) 85%,
+    transparent 100%
+  );
   padding-bottom: $tf-space-10;
   overflow: hidden;
 }
@@ -339,7 +348,7 @@ onMounted(async () => {
   position: absolute;
   bottom: -4rpx;
   right: -8rpx;
-  background: linear-gradient(135deg, #F59E0B, #D97706);
+  background: linear-gradient(135deg, #f59e0b, #d97706);
   border-radius: 16rpx;
   padding: 0 10rpx;
   border: 2rpx solid rgba(255, 255, 255, 0.3);

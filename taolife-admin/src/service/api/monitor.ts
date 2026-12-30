@@ -9,7 +9,7 @@ export function fetchMonitorMetrics() {
 
 /** 获取客户端指标聚合 */
 export function fetchClientMetrics(source: string, type?: string, limit = 20) {
-  const params: Record<string, any> = { source, limit }
+  const params: { source: string; limit: number; type?: string } = { source, limit }
   if (type) params.type = type
   return request.Get<Service.ResponseResult<Entity.ClientMetricsAgg>>('/api/admin/monitor/client-metrics', { params })
 }

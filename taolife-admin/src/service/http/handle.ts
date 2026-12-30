@@ -1,6 +1,4 @@
-import { fetchUpdateToken } from '@/service'
 import { useAuthStore } from '@/store'
-import { local } from '@/utils'
 import { ERROR_NO_TIP_STATUS, ERROR_STATUS } from './config'
 
 type ErrorStatus = keyof typeof ERROR_STATUS
@@ -10,7 +8,7 @@ type ErrorStatus = keyof typeof ERROR_STATUS
  * @param {Response} response
  * @return {*}
  */
-export function handleResponseError(response: Response) {
+export function handleResponseError(response: Response, silent = false) {
   const error: Service.RequestError = {
     errorType: 'Response Error',
     code: 0,
@@ -21,7 +19,7 @@ export function handleResponseError(response: Response) {
   const message = ERROR_STATUS[errorCode] || ERROR_STATUS.default
   Object.assign(error, { code: errorCode, message })
 
-  showError(error)
+  if (!silent) showError(error)
 
   return error
 }
@@ -30,18 +28,23 @@ export function handleResponseError(response: Response) {
  * @description:
  * @param {Record} data 接口返回的后台数据
  * @param {Service} config 后台字段配置
+ * @param {boolean} silent 是否静默处理（不弹出错误提示）
  * @return {*}
  */
-export function handleBusinessError(data: Record<string, any>, config: Required<Service.BackendConfig>) {
+export function handleBusinessError(
+  data: Record<string, unknown>,
+  config: Required<Service.BackendConfig>,
+  silent = false,
+) {
   const { codeKey, msgKey } = config
   const error: Service.RequestError = {
     errorType: 'Business Error',
-    code: data[codeKey],
-    message: data[msgKey],
+    code: data[codeKey] as Service.RequestCode,
+    message: String(data[msgKey] ?? ''),
     data: data.data,
   }
 
-  showError(error)
+  if (!silent) showError(error)
 
   return error
 }
@@ -52,7 +55,7 @@ export function handleBusinessError(data: Record<string, any>, config: Required<
  * @param {boolean} isSuccess
  * @return {*} result
  */
-export function handleServiceResult(data: any, isSuccess: boolean = true) {
+export function handleServiceResult<T extends object>(data: T, isSuccess: boolean = true) {
   const result = {
     isSuccess,
     errorType: null,
@@ -63,31 +66,16 @@ export function handleServiceResult(data: any, isSuccess: boolean = true) {
 
 /**
  * @description: 处理接口token刷新
+ * 刷新令牌由 HttpOnly Cookie 携带，刷新成功后仅更新内存中的访问令牌
  * @return {*}
  */
-export async function handleRefreshToken() {
+export async function handleRefreshToken(): Promise<boolean> {
   const authStore = useAuthStore()
-  const isAutoRefresh = import.meta.env.VITE_AUTO_REFRESH_TOKEN === 'Y'
-  if (!isAutoRefresh) {
-    await authStore.logout()
-    return
+  const success = await authStore.refreshAccessToken()
+  if (!success) {
+    await authStore.clearSession()
   }
-
-  // 使用refreshToken刷新
-  const refreshToken = local.get('tf_refresh_token')
-  if (!refreshToken) {
-    await authStore.logout()
-    return
-  }
-
-  const { isSuccess, data } = await fetchUpdateToken(refreshToken)
-  if (isSuccess && data) {
-    local.set('tf_access_token', data.accessToken)
-    local.set('tf_refresh_token', data.refreshToken)
-  } else {
-    // 刷新失败，退出
-    await authStore.logout()
-  }
+  return success
 }
 
 export function showError(error: Service.RequestError) {

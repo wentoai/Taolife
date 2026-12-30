@@ -1,16 +1,24 @@
 package com.taolife.aichat.controller;
 
-import com.taolife.aichat.param.*;
 import com.taolife.aichat.param.ImportAdminParam;
+import com.taolife.aichat.param.ModifySensitiveWordStatusAdminParam;
+import com.taolife.aichat.param.RemoveSensitiveWordAdminParam;
+import com.taolife.aichat.param.SensitiveWordDetailAdminParam;
+import com.taolife.aichat.param.SensitiveWordPageAdminParam;
+import com.taolife.aichat.param.SensitiveWordSaveAdminParam;
 import com.taolife.aichat.service.ISensitiveWordAdminService;
-import com.taolife.aichat.vo.SensitiveWordAdminVO;
 import com.taolife.aichat.vo.ImportResultVO;
-import org.springframework.security.access.prepost.PreAuthorize;
+import com.taolife.aichat.vo.SensitiveWordAdminVO;
 import com.taolife.common.exception.ExceptionResult;
 import com.taolife.common.utils.PageResult;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 管理员敏感词管理控制器

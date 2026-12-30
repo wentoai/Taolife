@@ -5,6 +5,7 @@ import com.taolife.common.exception.ExceptionCode;
 import com.taolife.identity.entity.SysAgreement;
 import com.taolife.identity.mapper.SysAgreementMapper;
 import com.taolife.identity.service.ISysAgreementService;
+import com.taolife.identity.util.AgreementHtmlSanitizer;
 import com.taolife.identity.vo.SysAgreementVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -22,8 +23,7 @@ public class SysAgreementServiceImpl implements ISysAgreementService {
     private final SysAgreementMapper agreementMapper;
 
     /**
-     * 根据编码获取协议
-     * 通过协议编码查询公开的协议内容
+     * 根据编码获取协议 通过协议编码查询公开的协议内容
      *
      * @param code 协议编码
      * @return 协议内容VO
@@ -36,7 +36,7 @@ public class SysAgreementServiceImpl implements ISysAgreementService {
         }
         SysAgreementVO vo = new SysAgreementVO();
         vo.setTitle(entity.getTitle());
-        vo.setContent(entity.getContent());
+        vo.setContent(AgreementHtmlSanitizer.clean(entity.getContent()));
         vo.setVersion(entity.getVersion());
         return vo;
     }

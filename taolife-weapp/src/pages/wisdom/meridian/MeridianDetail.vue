@@ -1,6 +1,5 @@
 <template>
   <view class="page-container">
-
     <!-- 加载失败时显示 -->
     <TLReload v-if="loadFailed" @reload="handleReload" />
 
@@ -18,17 +17,17 @@
           </view>
           <view class="meridian-category-tag">{{ meridianDetail?.categoryName }}</view>
         </view>
-        
+
         <view class="section">
           <text class="section-title">经络描述</text>
           <text class="section-content">{{ meridianDetail?.description }}</text>
         </view>
-        
+
         <view class="section">
           <text class="section-title">循行路线</text>
           <text class="section-content">{{ meridianDetail?.pathDescription }}</text>
         </view>
-        
+
         <view class="section">
           <text class="section-title">主治病症</text>
           <text class="section-content">{{ meridianDetail?.mainIndications }}</text>
@@ -41,7 +40,7 @@
           <text class="section-title">穴位列表</text>
           <text class="section-count">共 {{ acupointList.length }} 个穴位</text>
         </view>
-        
+
         <view class="acupoint-list">
           <view
             v-for="item in acupointList"
@@ -62,7 +61,7 @@
             <view class="acupoint-arrow">›</view>
           </view>
         </view>
-        
+
         <!-- 空状态 -->
         <TLEmpty
           v-if="!acupointLoading && acupointList.length === 0"
@@ -82,28 +81,24 @@
         <text>加载穴位中...</text>
       </view>
     </view>
-    
+
     <!-- 底部导航栏 -->
-    <TLNavBar
-      ref="navBarRef"
-      :title="meridianDetail?.name || '经络详情'"
-    />
+    <TLNavBar ref="navBarRef" :title="meridianDetail?.name || '经络详情'" />
   </view>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
-import { onLoad } from '@dcloudio/uni-app';
-import TLNavBar from '@/components/TLNavBar/index.vue';
-import TLReload from '@/components/TLReload/index.vue';
-import TLEmpty from '@/components/TLEmpty/index.vue';
-import { getMeridianDetail, getAcupointPage } from '@/api/wisdom/meridian';
-import { usePageLayout } from '@/composables/usePageLayout';
-import { useDetailLoader } from '@/composables/useDetailLoader';
-import type { MeridianDetail, AcupointListItem } from '@/types/biz/wisdom/meridian';
+import { ref, onMounted } from 'vue'
+import { onLoad } from '@dcloudio/uni-app'
+import TLNavBar from '@/components/TLNavBar/index.vue'
+import TLReload from '@/components/TLReload/index.vue'
+import TLEmpty from '@/components/TLEmpty/index.vue'
+import { getMeridianDetail, getAcupointPage } from '@/api/wisdom/meridian'
+import { usePageLayout } from '@/composables/usePageLayout'
+import { useDetailLoader } from '@/composables/useDetailLoader'
+import type { MeridianDetail, AcupointListItem } from '@/types/biz/wisdom/meridian'
 
-
-const { navBarRef, capsulePosition } = usePageLayout();
+const { navBarRef, capsulePosition } = usePageLayout()
 
 let id = ''
 
@@ -111,67 +106,69 @@ onLoad((options) => {
   id = options?.id || ''
 })
 
-const { data: meridianDetail, loadFailed, load: _loadDetail } = useDetailLoader<MeridianDetail>(
-  () => getMeridianDetail(id)
-);
+const {
+  data: meridianDetail,
+  loadFailed,
+  load: _loadDetail,
+} = useDetailLoader<MeridianDetail>(() => getMeridianDetail(id))
 
 // 穴位列表
-const acupointList = ref<AcupointListItem[]>([]);
+const acupointList = ref<AcupointListItem[]>([])
 
 // 加载状态
-const acupointLoading = ref(false);
+const acupointLoading = ref(false)
 
 /**
  * 获取经络详情
  */
 const fetchMeridianDetail = async () => {
-  if (!id) return;
-  await _loadDetail();
+  if (!id) return
+  await _loadDetail()
   if (meridianDetail.value) {
-    fetchAcupointList(meridianDetail.value.code);
+    fetchAcupointList(meridianDetail.value.code)
   }
-};
+}
 
 /**
  * 重新加载
  */
 const handleReload = () => {
-  fetchMeridianDetail();
-};
+  fetchMeridianDetail()
+}
 
 /**
  * 获取穴位列表
  */
 const fetchAcupointList = async (meridianCode: string) => {
-  acupointLoading.value = true;
-  
+  acupointLoading.value = true
+
   try {
     const result = await getAcupointPage({
       meridianCode,
       pageNo: 1,
-      pageSize: 100
-    });
-    acupointList.value = result.list || [];
-  } catch (error: any) {
-    console.error('获取穴位列表失败:', error);
+      pageSize: 100,
+    })
+    acupointList.value = result.list || []
+  } catch (error) {
+    console.error('获取穴位列表失败:', error)
   } finally {
-    acupointLoading.value = false;
+    acupointLoading.value = false
   }
-};
+}
 
 /**
  * 跳转到穴位详情页
  */
-const goToAcupointDetail = (id: string) => {
+const goToAcupointDetail = (acupointId: string) => {
   uni.navigateTo({
-    url: `/pages/wisdom/meridian/AcupointDetail?id=${id}`
-  });
-};
+    url: `/pages/wisdom/meridian/AcupointDetail?id=${acupointId}`,
+  })
+}
 
 // 页面加载
 onMounted(() => {
-  fetchMeridianDetail();
-});
+  fetchMeridianDetail()
+})
 </script>
 
 <style lang="scss">
@@ -186,7 +183,7 @@ onMounted(() => {
 
 // 经络信息卡片
 .meridian-card {
-  background: #FFFFFF;
+  background: #ffffff;
   margin: 24rpx;
   border-radius: 24rpx;
   padding: 32rpx;
@@ -284,7 +281,7 @@ onMounted(() => {
 }
 
 .acupoint-list {
-  background: #FFFFFF;
+  background: #ffffff;
   border-radius: 24rpx;
   overflow: hidden;
   // box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
@@ -346,15 +343,15 @@ onMounted(() => {
 
 .acupoint-marker {
   font-size: 20rpx;
-  color: #D97706;
+  color: #d97706;
   padding: 4rpx 12rpx;
-  background: #FEF3C7;
+  background: #fef3c7;
   border-radius: 8rpx;
 }
 
 .marker-3 .acupoint-marker {
-  color: #E11D48;
-  background: #FFE4E6;
+  color: #e11d48;
+  background: #ffe4e6;
 }
 
 .acupoint-arrow {

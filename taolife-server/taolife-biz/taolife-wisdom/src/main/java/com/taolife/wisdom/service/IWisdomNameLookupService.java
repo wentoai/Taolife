@@ -1,8 +1,7 @@
 package com.taolife.wisdom.service;
 
 /**
- * 养生知识名称查询服务接口
- * 供其他业务模块按名称查询食材/穴位/经络 ID，避免跨模块直接访问 Mapper
+ * 养生知识名称查询服务接口 供其他业务模块按名称查询食材/穴位/经络 ID，避免跨模块直接访问 Mapper
  *
  * @author 文二
  */

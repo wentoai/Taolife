@@ -1,8 +1,6 @@
 package com.taolife.common.utils;
 
-/**
- * 分页工具类
- */
+/** 分页工具类 */
 public class PageUtils {
 
     /**

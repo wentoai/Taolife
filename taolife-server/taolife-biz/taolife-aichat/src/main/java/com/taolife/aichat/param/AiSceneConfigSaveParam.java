@@ -11,48 +11,30 @@ import lombok.Data;
 @Data
 public class AiSceneConfigSaveParam {
 
-    /**
-     * ID（修改时传入）
-     */
+    /** ID（修改时传入） */
     private String id;
 
-    /**
-     * 场景编码
-     */
+    /** 场景编码 */
     private String sceneCode;
 
-    /**
-     * 场景名称
-     */
+    /** 场景名称 */
     private String sceneName;
 
-    /**
-     * 模型实例ID
-     */
+    /** 模型实例ID */
     private String modelInstanceId;
 
-    /**
-     * 提示词模板ID
-     */
+    /** 提示词模板ID */
     private String promptTemplateId;
 
-    /**
-     * 该场景覆盖的模型参数
-     */
+    /** 该场景覆盖的模型参数 */
     private String parametersJson;
 
-    /**
-     * 额外配置JSON
-     */
+    /** 额外配置JSON */
     private String extraConfigJson;
 
-    /**
-     * 是否启用：0-否，1-是
-     */
+    /** 是否启用：0-否，1-是 */
     private Integer isEnabled;
 
-    /**
-     * 描述
-     */
+    /** 描述 */
     private String description;
 }

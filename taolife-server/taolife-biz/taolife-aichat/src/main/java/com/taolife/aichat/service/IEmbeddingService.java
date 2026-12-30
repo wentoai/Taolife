@@ -1,8 +1,7 @@
 package com.taolife.aichat.service;
 
 /**
- * 向量化服务接口
- * 负责将文本转换为向量表示
+ * 向量化服务接口 负责将文本转换为向量表示
  *
  * @author 文二
  * @date 2026-03-26

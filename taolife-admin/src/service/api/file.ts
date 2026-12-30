@@ -29,6 +29,6 @@ export interface CosCredentialVO {
  */
 export function getCosCredential(fileName: string) {
   return request.Get<Service.ResponseResult<CosCredentialVO>>('/api/common/cos/credential', {
-    params: { fileName }
+    params: { fileName },
   })
 }

@@ -13,19 +13,17 @@ import com.taolife.wisdom.param.FoodSaveParam;
 import com.taolife.wisdom.service.IFoodService;
 import com.taolife.wisdom.vo.FoodDetailVO;
 import com.taolife.wisdom.vo.FoodListVO;
+import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.List;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.stream.Collectors;
-import java.time.LocalDateTime;
-
 /**
- * 食材服务实现类
- * 实现食材管理的具体业务逻辑
+ * 食材服务实现类 实现食材管理的具体业务逻辑
  *
  * @author 文二
  * @date 2026-03-20
@@ -38,8 +36,7 @@ public class FoodServiceImpl implements IFoodService {
     private final FoodMapper foodMapper;
 
     /**
-     * 获取食材列表
-     * 根据条件分页获取食材数据
+     * 获取食材列表 根据条件分页获取食材数据
      *
      * @param param 查询参数
      * @return 分页结果
@@ -52,9 +49,7 @@ public class FoodServiceImpl implements IFoodService {
         // 转换为VO列表
         List<FoodListVO> voList;
         if (page.getRecords() != null) {
-            voList = page.getRecords().stream()
-                .map(this::convertToListVO)
-                .collect(Collectors.toList());
+            voList = page.getRecords().stream().map(this::convertToListVO).collect(Collectors.toList());
         } else {
             voList = Collections.emptyList();
         }
@@ -63,8 +58,7 @@ public class FoodServiceImpl implements IFoodService {
     }
 
     /**
-     * 获取食材详情
-     * 根据食材ID查询食材详情，如果食材不存在则抛出业务异常
+     * 获取食材详情 根据食材ID查询食材详情，如果食材不存在则抛出业务异常
      *
      * @param id 食材ID
      * @return 食材详情
@@ -83,8 +77,7 @@ public class FoodServiceImpl implements IFoodService {
     }
 
     /**
-     * 创建食材
-     * 创建一条新的食材记录
+     * 创建食材 创建一条新的食材记录
      *
      * @param param 食材创建参数
      */
@@ -119,10 +112,9 @@ public class FoodServiceImpl implements IFoodService {
     }
 
     /**
-     * 修改食材信息
-     * 根据食材ID修改食材信息，仅更新非空字段
+     * 修改食材信息 根据食材ID修改食材信息，仅更新非空字段
      *
-     * @param id    食材ID
+     * @param id 食材ID
      * @param param 食材修改参数
      */
     @Override
@@ -178,8 +170,7 @@ public class FoodServiceImpl implements IFoodService {
     }
 
     /**
-     * 删除食材（逻辑删除）
-     * 将食材标记为已删除状态
+     * 删除食材（逻辑删除） 将食材标记为已删除状态
      *
      * @param id 食材ID
      */
@@ -198,10 +189,9 @@ public class FoodServiceImpl implements IFoodService {
     }
 
     /**
-     * 修改食材状态
-     * 启用或禁用食材
+     * 修改食材状态 启用或禁用食材
      *
-     * @param id         食材ID
+     * @param id 食材ID
      * @param isDisabled 禁用标记（0：启用，1：禁用）
      */
     @Override

@@ -1,16 +1,10 @@
 <template>
   <view class="page-container">
-
     <!-- 顶部导航栏 -->
     <TLTopBar title="体质辨识" />
 
     <!-- 加载失败组件 -->
-    <TLReload
-      v-if="loadFailed"
-      title="加载失败"
-      description="无法获取体质测评信息，请稍后重试"
-      @reload="checkStatus"
-    />
+    <TLReload v-if="loadFailed" title="加载失败" description="无法获取体质测评信息，请稍后重试" @reload="checkStatus" />
 
     <!-- 正在加载 -->
     <view v-if="isLoading && !loadFailed" class="loading-state">
@@ -19,7 +13,6 @@
 
     <!-- 主内容区 -->
     <view v-if="!isLoading && !loadFailed" class="content-area" :style="{ paddingTop: contentPaddingTop + 'px' }">
-
       <!-- 模式选择页 -->
       <view v-if="currentPage === 'mode'" class="mode-selection">
         <view class="page-header">
@@ -29,7 +22,9 @@
 
         <view class="intro-card">
           <text class="intro-title">什么是体质？</text>
-          <text class="intro-text">体质是人体在先天禀赋和后天调养基础上形成的相对稳定的生理特性和病理倾向。中医将体质分为九种类型，不同体质有不同的养生方法。</text>
+          <text class="intro-text"
+            >体质是人体在先天禀赋和后天调养基础上形成的相对稳定的生理特性和病理倾向。中医将体质分为九种类型，不同体质有不同的养生方法。</text
+          >
         </view>
 
         <view class="mode-cards">
@@ -78,30 +73,21 @@
               @click="selectAnswer(option)"
             >
               <text class="option-label">{{ option.optionText }}</text>
-              <text v-if="answers[currentQuestionIndex]?.optionValue === option.optionValue" class="option-check">✓</text>
+              <text v-if="answers[currentQuestionIndex]?.optionValue === option.optionValue" class="option-check"
+                >✓</text
+              >
             </view>
           </view>
         </view>
 
         <!-- 底部操作 -->
         <view class="action-bar">
-          <button
-            v-if="currentQuestionIndex > 0"
-            class="btn-prev"
-            @click="prevQuestion"
-          >
-            上一题
-          </button>
-          <button
-            v-if="answers[currentQuestionIndex]"
-            class="btn-next"
-            @click="nextOrSubmit"
-          >
+          <button v-if="currentQuestionIndex > 0" class="btn-prev" @click="prevQuestion">上一题</button>
+          <button v-if="answers[currentQuestionIndex]" class="btn-next" @click="nextOrSubmit">
             {{ isLastQuestion ? '提交' : '下一题' }}
           </button>
         </view>
       </view>
-
     </view>
   </view>
 </template>
@@ -114,11 +100,9 @@ import TLReload from '@/components/TLReload/index.vue'
 import TLLoading from '@/components/TLLoading/index.vue'
 import { onPullDownRefresh } from '@dcloudio/uni-app'
 import { usePageLayout } from '@/composables/usePageLayout'
+import { getErrorMessage } from '@/utils/error'
 import { enAuth } from '@/utils/authManager'
-import {
-  getQuestionList,
-  submitAssessment
-} from '@/api/wisdom/constitution'
+import { getQuestionList, submitAssessment } from '@/api/wisdom/constitution'
 import type { ConstitutionQuestion, ConstitutionOption, AnswerItem } from '@/types/biz/ai/constitution'
 
 /**
@@ -146,15 +130,15 @@ const assessmentModes: AssessmentMode[] = [
     name: '简易模式',
     desc: '约18题，快速了解体质',
     time: '1-2分钟',
-    iconClass: 'i-solar:bolt-outline'
+    iconClass: 'i-solar:bolt-outline',
   },
   {
     value: 2,
     name: '精细模式',
     desc: '约90题，全面精准分析',
     time: '5-10分钟',
-    iconClass: 'i-solar:clipboard-text-outline'
-  }
+    iconClass: 'i-solar:clipboard-text-outline',
+  },
 ]
 
 // 页面布局
@@ -176,7 +160,6 @@ const answers = ref<(AnswerItem | null)[]>([])
 
 // 加载状态
 const isLoading = ref(true)
-
 
 // 加载失败状态
 const loadFailed = ref(false)
@@ -235,17 +218,17 @@ const startAssessment = async (mode: number) => {
     questions.value = data || []
 
     // 初始化答案数组
-    answers.value = new Array(questions.value.length).fill(null)
+    answers.value = Array.from({ length: questions.value.length }, () => null)
     currentQuestionIndex.value = 0
 
     currentPage.value = 'assessment'
 
     uni.hideLoading()
-  } catch (e: any) {
+  } catch (e) {
     uni.hideLoading()
     uni.showToast({
-      title: e?.msg || '加载题目失败',
-      icon: 'none'
+      title: getErrorMessage(e, '加载题目失败'),
+      icon: 'none',
     })
   } finally {
     isLoading.value = false
@@ -254,9 +237,10 @@ const startAssessment = async (mode: number) => {
 
 // 选择答案
 const selectAnswer = (option: ConstitutionOption) => {
+  if (!currentQuestion.value) return
   answers.value[currentQuestionIndex.value] = {
-    questionId: currentQuestion.value!.id,
-    optionValue: option.optionValue
+    questionId: currentQuestion.value.id,
+    optionValue: option.optionValue,
   }
 }
 
@@ -273,7 +257,7 @@ const nextOrSubmit = async () => {
   if (!answers.value[currentQuestionIndex.value]) {
     uni.showToast({
       title: '请选择一个答案',
-      icon: 'none'
+      icon: 'none',
     })
     return
   }
@@ -295,7 +279,7 @@ const submitResult = async () => {
   if (validAnswers.length !== questions.value.length) {
     uni.showToast({
       title: '请完成所有题目',
-      icon: 'none'
+      icon: 'none',
     })
     return
   }
@@ -304,23 +288,22 @@ const submitResult = async () => {
     uni.showLoading({ title: '分析中...', mask: true })
 
     await submitAssessment(assessmentMode.value, {
-      answers: validAnswers
+      answers: validAnswers,
     })
 
     // 提交成功，返回 index 页面查看结果
     uni.hideLoading()
     uni.redirectTo({
-      url: '/pages/wisdom/constitution/index'
+      url: '/pages/wisdom/constitution/index',
     })
-  } catch (e: any) {
+  } catch (e) {
     uni.hideLoading()
     uni.showToast({
-      title: e?.msg || '提交失败',
-      icon: 'none'
+      title: getErrorMessage(e, '提交失败'),
+      icon: 'none',
     })
   }
 }
-
 </script>
 
 <style lang="scss">
@@ -358,7 +341,7 @@ const submitResult = async () => {
 }
 
 .intro-card {
-  background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%);
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
   border-radius: 24rpx;
   padding: 32rpx;
   margin-bottom: 32rpx;
@@ -367,7 +350,7 @@ const submitResult = async () => {
 .intro-title {
   display: block;
   font-size: 28rpx;
-  color: #065F46;
+  color: #065f46;
   font-weight: bold;
   margin-bottom: 16rpx;
 }
@@ -511,7 +494,8 @@ const submitResult = async () => {
   margin-top: 32rpx;
 }
 
-.btn-prev, .btn-next {
+.btn-prev,
+.btn-next {
   flex: 1;
   height: 88rpx;
   line-height: 88rpx;
@@ -527,7 +511,7 @@ const submitResult = async () => {
 }
 
 .btn-next {
-  background: linear-gradient(135deg, #10B981 0%, $tf-brand 100%);
+  background: linear-gradient(135deg, #10b981 0%, $tf-brand 100%);
   color: $tf-surface;
 }
 
@@ -538,5 +522,4 @@ const submitResult = async () => {
   justify-content: center;
   min-height: 600rpx;
 }
-
 </style>

@@ -1,8 +1,14 @@
 package com.taolife.wisdom.service;
 
-import com.taolife.wisdom.param.*;
-import com.taolife.wisdom.vo.FitnessQuestionAdminVO;
 import com.taolife.common.utils.PageResult;
+import com.taolife.wisdom.param.FitnessQuestionSaveAdminParam;
+import com.taolife.wisdom.param.ModifyQuestionStatusAdminParam;
+import com.taolife.wisdom.param.OptionSaveAdminParam;
+import com.taolife.wisdom.param.QuestionDetailAdminParam;
+import com.taolife.wisdom.param.QuestionPageAdminParam;
+import com.taolife.wisdom.param.RemoveOptionAdminParam;
+import com.taolife.wisdom.param.RemoveQuestionAdminParam;
+import com.taolife.wisdom.vo.FitnessQuestionAdminVO;
 
 /**
  * 管理员体质问卷服务接口

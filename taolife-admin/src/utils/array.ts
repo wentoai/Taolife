@@ -3,21 +3,21 @@
  * @param arr - 原始数组，其中每个元素包含id和pid属性，pid表示父级id。
  * @returns 返回转换后的树形结构数组。
  */
-export function arrayToTree(arr: any[]) {
+export function arrayToTree<T extends { id?: string; pid?: string; children?: unknown[] }>(arr: T[]): T[] {
   // 初始化结果数组
-  const res: any = []
+  const res: T[] = []
   // 使用Map存储数组元素，以id为键，元素本身为值
-  const map = new Map()
+  const map = new Map<string, T>()
 
   // 遍历数组，将每个元素以id为键存储到Map中
   arr.forEach((item) => {
-    map.set(item.id, item)
+    if (item.id) map.set(item.id, item)
   })
 
   // 再次遍历数组，根据pid将元素组织成树形结构
   arr.forEach((item) => {
     // 获取当前元素的父级元素
-    const parent = item.pid && map.get(item.pid)
+    const parent = item.pid ? map.get(item.pid) : undefined
     // 如果有父级元素
     if (parent) {
       // 如果父级元素已有子元素，则将当前元素追加到子元素数组中

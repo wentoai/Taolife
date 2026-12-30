@@ -8,12 +8,11 @@ import com.taolife.wisdom.entity.AcupointCombo;
 import com.taolife.wisdom.mapper.AcupointComboMapper;
 import com.taolife.wisdom.param.AcupointComboSaveParam;
 import com.taolife.wisdom.service.IAcupointComboService;
+import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
 
 /**
  * 穴位配伍服务实现类
@@ -31,14 +30,15 @@ public class AcupointComboServiceImpl implements IAcupointComboService {
     /**
      * 分页查询穴位配伍列表（管理后台）
      *
-     * @param pageNo   页码
+     * @param pageNo 页码
      * @param pageSize 每页条数
      * @param category 分类（可选）
-     * @param keyword  关键词（可选）
+     * @param keyword 关键词（可选）
      * @return 分页结果
      */
     @Override
-    public PageResult<AcupointCombo> getAcupointCombinePage(Integer pageNo, Integer pageSize, Integer category, String keyword) {
+    public PageResult<AcupointCombo> getAcupointCombinePage(
+            Integer pageNo, Integer pageSize, Integer category, String keyword) {
         Page<AcupointCombo> page = acupointComboMapper.selectAdminPage(new Page<>(pageNo, pageSize), category, keyword);
         return new PageResult<>(page.getRecords(), pageNo, pageSize, page.getTotalRow());
     }
@@ -101,7 +101,7 @@ public class AcupointComboServiceImpl implements IAcupointComboService {
     /**
      * 修改穴位配伍信息
      *
-     * @param id    穴位配伍ID
+     * @param id 穴位配伍ID
      * @param param 修改参数
      */
     @Override
@@ -192,7 +192,7 @@ public class AcupointComboServiceImpl implements IAcupointComboService {
     /**
      * 修改穴位配伍状态（启用/禁用）
      *
-     * @param id         穴位配伍ID
+     * @param id 穴位配伍ID
      * @param isDisabled 禁用标记（0：启用，1：禁用）
      */
     @Override

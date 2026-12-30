@@ -1,4 +1,5 @@
 <script setup lang="tsx">
+import type { FormRules } from 'naive-ui'
 import { useBoolean } from '@/hooks'
 import { getAccountDetail, modifyMemberLevel } from '@/service'
 
@@ -22,7 +23,7 @@ const formData = ref({
   memberExpireTime: null as string | null,
 })
 
-const rules = {
+const rules: FormRules = {
   memberLevel: { required: true, type: 'number', message: '请选择会员等级', trigger: 'change' },
 }
 
@@ -51,9 +52,10 @@ async function submit() {
     await modifyMemberLevel({
       id: currentId.value,
       memberLevel: formData.value.memberLevel,
-      memberExpireTime: formData.value.memberLevel === 0 || formData.value.memberLevel === 3
-        ? undefined
-        : formData.value.memberExpireTime,
+      memberExpireTime:
+        formData.value.memberLevel === 0 || formData.value.memberLevel === 3
+          ? undefined
+          : formData.value.memberExpireTime || undefined,
     })
     window.$message.success('修改成功')
     closeModal()
@@ -85,8 +87,9 @@ defineExpose({ openModal: open })
         path="memberExpireTime"
       >
         <n-date-picker
-          v-model:value="formData.memberExpireTime"
+          v-model:formatted-value="formData.memberExpireTime"
           type="datetime"
+          value-format="yyyy-MM-dd HH:mm:ss"
           clearable
           placeholder="请选择到期时间"
           style="width: 100%"

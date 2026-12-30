@@ -106,7 +106,11 @@ const rules = {
     >
       <n-grid :cols="2" :x-gap="18">
         <n-form-item-grid-item :span="1" label="标识" path="code">
-          <n-input v-model:value="formModel.code" placeholder="如 about / agreement / privacy" :disabled="modalType === 'edit'" />
+          <n-input
+            v-model:value="formModel.code"
+            placeholder="如 about / agreement / privacy"
+            :disabled="modalType === 'edit'"
+          />
         </n-form-item-grid-item>
         <n-form-item-grid-item :span="1" label="标题" path="title">
           <n-input v-model:value="formModel.title" placeholder="请输入标题" />

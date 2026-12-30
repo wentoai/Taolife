@@ -4,9 +4,8 @@ import com.mybatisflex.core.BaseMapper;
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.taolife.aichat.entity.AiProvider;
-import org.apache.ibatis.annotations.Mapper;
-
 import java.util.List;
+import org.apache.ibatis.annotations.Mapper;
 
 /**
  * AI模型厂商配置Mapper接口
@@ -24,9 +23,8 @@ public interface AiProviderMapper extends BaseMapper<AiProvider> {
      * @return 厂商列表
      */
     default List<AiProvider> selectByProviderType(String providerType) {
-        QueryWrapper wrapper = QueryWrapper.create()
-            .where(AiProvider::getStatus).eq(1)
-            .orderBy(AiProvider::getPriority, false);
+        QueryWrapper wrapper =
+                QueryWrapper.create().where(AiProvider::getStatus).eq(1).orderBy(AiProvider::getPriority, false);
 
         if (providerType != null && !providerType.trim().isEmpty()) {
             wrapper.where(AiProvider::getProviderType).eq(providerType);
@@ -42,13 +40,14 @@ public interface AiProviderMapper extends BaseMapper<AiProvider> {
      * @return 默认厂商
      */
     default AiProvider selectDefaultByType(String providerType) {
-        return selectOneByQuery(
-            QueryWrapper.create()
-                .where(AiProvider::getProviderType).eq(providerType)
-                .and(AiProvider::getIsDefault).eq(1)
-                .and(AiProvider::getStatus).eq(1)
-                .limit(1)
-        );
+        return selectOneByQuery(QueryWrapper.create()
+                .where(AiProvider::getProviderType)
+                .eq(providerType)
+                .and(AiProvider::getIsDefault)
+                .eq(1)
+                .and(AiProvider::getStatus)
+                .eq(1)
+                .limit(1));
     }
 
     /**
@@ -58,23 +57,29 @@ public interface AiProviderMapper extends BaseMapper<AiProvider> {
      */
     default void resetDefaultByType(String providerType) {
         updateByQuery(
-            new AiProvider() {{ setIsDefault(0); }},
-            QueryWrapper.create()
-                .where(AiProvider::getProviderType).eq(providerType)
-                .and(AiProvider::getIsDefault).eq(1)
-        );
+                new AiProvider() {
+                    {
+                        setIsDefault(0);
+                    }
+                },
+                QueryWrapper.create()
+                        .where(AiProvider::getProviderType)
+                        .eq(providerType)
+                        .and(AiProvider::getIsDefault)
+                        .eq(1));
     }
 
     /**
      * 分页查询厂商列表
      *
-     * @param pageNo        页码
-     * @param pageSize      每页大小
-     * @param providerType  厂商类型（可选）
-     * @param keyword       关键词（可选）
+     * @param pageNo 页码
+     * @param pageSize 每页大小
+     * @param providerType 厂商类型（可选）
+     * @param keyword 关键词（可选）
      * @return 分页结果
      */
-    default Page<AiProvider> selectPageByTypeAndKeyword(Integer pageNo, Integer pageSize, String providerType, String keyword) {
+    default Page<AiProvider> selectPageByTypeAndKeyword(
+            Integer pageNo, Integer pageSize, String providerType, String keyword) {
         QueryWrapper wrapper = QueryWrapper.create();
 
         if (providerType != null && !providerType.trim().isEmpty()) {

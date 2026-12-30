@@ -7,12 +7,11 @@ import com.taolife.fee.mapper.PointsExchangeRecordMapper;
 import com.taolife.fee.param.PointsExchangePageParam;
 import com.taolife.fee.service.IPointsExchangeAdminService;
 import com.taolife.fee.vo.PointsExchangeAdminVO;
+import java.util.List;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * 积分兑换记录管理端服务实现
@@ -40,9 +39,8 @@ public class PointsExchangeAdminServiceImpl implements IPointsExchangeAdminServi
                 param.getPageNo(), param.getPageSize(),
                 param.getAccountId(), param.getStatus());
         // 转换实体为VO
-        List<PointsExchangeAdminVO> list = page.getRecords().stream()
-                .map(this::convertToAdminVO)
-                .collect(Collectors.toList());
+        List<PointsExchangeAdminVO> list =
+                page.getRecords().stream().map(this::convertToAdminVO).collect(Collectors.toList());
         return new PageResult<>(list, param.getPageNo(), param.getPageSize(), page.getTotalRow());
     }
 

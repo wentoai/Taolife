@@ -1,5 +1,5 @@
 <script setup lang="tsx">
-import type { DataTableColumns } from 'naive-ui'
+import type { DataTableColumns, FormInst } from 'naive-ui'
 import { useBoolean } from '@/hooks'
 import { createQuestion, getQuestionDetail, modifyQuestionInfo, createOption, modifyOptionInfo, removeOption } from '@/service/api/wisdom'
 import { NButton, NDataTable, NForm, NFormItem, NInput, NInputNumber, NSpace, NPopconfirm, NGrid, NDrawer, NDrawerContent } from 'naive-ui'
@@ -11,10 +11,10 @@ const { bool: drawerVisible, setTrue: openDrawer, setFalse: closeDrawer } = useB
 const { bool: submitLoading, setTrue: startLoading, setFalse: endLoading } = useBoolean(false)
 const drawerType = ref<'add' | 'edit'>('add')
 const currentData = ref<Entity.QuestionVO | null>(null)
-const formRef = ref()
+const formRef = ref<FormInst | null>(null)
 
 const formData = ref({
-  questionNo: 0, questionText: '', questionTextSecondary: '',
+  id: '', questionNo: 0, questionText: '', questionTextSecondary: '',
   category: '', dimension: '', answerType: 1 as number, isRequired: 1 as number,
   questionMode: 1 as number, weight: 1, reverseScore: 0 as number,
   isConsistencyCheck: 0 as number, sortOrder: 0, isDisabled: 0 as number,
@@ -24,7 +24,7 @@ const formData = ref({
 const options = ref<Entity.OptionVO[]>([])
 const editingOptionId = ref<string | null>(null)
 const optionForm = ref({
-  optionNo: 0, optionText: '', optionValue: 1, targetTypeCode: '', reverseValue: 0, sortOrder: 0,
+  id: '', questionId: '', optionNo: 0, optionText: '', optionValue: 1, targetTypeCode: '', reverseValue: 0, sortOrder: 0,
 })
 
 const optionColumns: DataTableColumns<Entity.OptionVO> = [
@@ -70,14 +70,14 @@ function open(type: 'add' | 'edit', data?: Entity.QuestionVO) {
   } else {
     currentData.value = null
     formData.value = {
-      questionNo: 0, questionText: '', questionTextSecondary: '', category: '',
+      id: '', questionNo: 0, questionText: '', questionTextSecondary: '', category: '',
       dimension: '', answerType: 1, isRequired: 1, questionMode: 1, weight: 1,
       reverseScore: 0, isConsistencyCheck: 0, sortOrder: 0, isDisabled: 0,
     }
     options.value = []
   }
   editingOptionId.value = null
-  optionForm.value = { optionNo: 0, optionText: '', optionValue: 1, targetTypeCode: '', reverseValue: 0, sortOrder: 0 }
+  optionForm.value = { id: '', questionId: '', optionNo: 0, optionText: '', optionValue: 1, targetTypeCode: '', reverseValue: 0, sortOrder: 0 }
   openDrawer()
 }
 
@@ -94,6 +94,7 @@ function handleEditOption(option: Entity.OptionVO) {
   editingOptionId.value = option.id
   optionForm.value = {
     id: option.id,
+    questionId: currentData.value?.id ?? '',
     optionNo: option.optionNo || 0,
     optionText: option.optionText,
     optionValue: option.optionValue || 1,
@@ -110,10 +111,10 @@ async function handleAddOption() {
   }
   startLoading()
   try {
-    await createOption({ questionId: currentData.value.id, ...optionForm.value })
+    await createOption({ ...optionForm.value, questionId: currentData.value.id })
     window.$message.success('添加成功')
     editingOptionId.value = null
-    optionForm.value = { optionNo: 0, optionText: '', optionValue: 1, targetTypeCode: '', reverseValue: 0, sortOrder: 0 }
+    optionForm.value = { id: '', questionId: '', optionNo: 0, optionText: '', optionValue: 1, targetTypeCode: '', reverseValue: 0, sortOrder: 0 }
     await loadOptions(currentData.value.id)
   } finally {
     endLoading()
@@ -124,10 +125,10 @@ async function handleUpdateOption() {
   if (!editingOptionId.value || !currentData.value?.id) return
   startLoading()
   try {
-    await modifyOptionInfo(optionForm.value)
+    await modifyOptionInfo({ ...optionForm.value, questionId: currentData.value.id })
     window.$message.success('修改成功')
     editingOptionId.value = null
-    optionForm.value = { optionNo: 0, optionText: '', optionValue: 1, targetTypeCode: '', reverseValue: 0, sortOrder: 0 }
+    optionForm.value = { id: '', questionId: '', optionNo: 0, optionText: '', optionValue: 1, targetTypeCode: '', reverseValue: 0, sortOrder: 0 }
     await loadOptions(currentData.value.id)
   } finally {
     endLoading()
@@ -143,17 +144,16 @@ async function handleDeleteOption(id: string) {
 
 function handleCancelEdit() {
   editingOptionId.value = null
-  optionForm.value = { optionNo: 0, optionText: '', optionValue: 1, targetTypeCode: '', reverseValue: 0, sortOrder: 0 }
+  optionForm.value = { id: '', questionId: '', optionNo: 0, optionText: '', optionValue: 1, targetTypeCode: '', reverseValue: 0, sortOrder: 0 }
 }
 
 async function handleSubmit() {
-  formRef.value?.validate(async (errors: any) => {
+  formRef.value?.validate(async (errors) => {
     if (errors) return
     startLoading()
     try {
       if (drawerType.value === 'add') {
-        const result = await createQuestion(formData.value)
-        await loadOptions(result.data)
+        await createQuestion(formData.value)
         window.$message.success('创建成功')
       } else {
         await modifyQuestionInfo(formData.value)
@@ -173,12 +173,7 @@ function handleClose() {
 </script>
 
 <template>
-  <NDrawer
-    v-model:show="drawerVisible"
-    :width="900"
-    :mask-closable="false"
-    @close="handleClose"
-  >
+  <NDrawer v-model:show="drawerVisible" :width="900" :mask-closable="false" @close="handleClose">
     <NDrawerContent :title="drawerType === 'add' ? `新建${props.modalName}` : `编辑${props.modalName}`" closable>
       <n-form ref="formRef" :model="formData" label-placement="left" label-width="90">
         <n-grid :cols="3" :x-gap="12">
@@ -186,22 +181,34 @@ function handleClose() {
             <n-input-number v-model:value="formData.questionNo" :min="0" style="width: 100%" />
           </n-form-item-gi>
           <n-form-item-gi label="模式" path="questionMode">
-            <n-select v-model:value="formData.questionMode" :options="[
-              { label: '简易模式', value: 1 },
-              { label: '精细模式', value: 2 },
-            ]" style="width: 100%" />
+            <n-select
+              v-model:value="formData.questionMode"
+              :options="[
+                { label: '简易模式', value: 1 },
+                { label: '精细模式', value: 2 },
+              ]"
+              style="width: 100%"
+            />
           </n-form-item-gi>
           <n-form-item-gi label="题型" path="answerType">
-            <n-select v-model:value="formData.answerType" :options="[
-              { label: '单选', value: 1 },
-              { label: '多选', value: 2 },
-            ]" style="width: 100%" />
+            <n-select
+              v-model:value="formData.answerType"
+              :options="[
+                { label: '单选', value: 1 },
+                { label: '多选', value: 2 },
+              ]"
+              style="width: 100%"
+            />
           </n-form-item-gi>
           <n-form-item-gi label="必答" path="isRequired">
-            <n-select v-model:value="formData.isRequired" :options="[
-              { label: '是', value: 1 },
-              { label: '否', value: 0 },
-            ]" style="width: 100%" />
+            <n-select
+              v-model:value="formData.isRequired"
+              :options="[
+                { label: '是', value: 1 },
+                { label: '否', value: 0 },
+              ]"
+              style="width: 100%"
+            />
           </n-form-item-gi>
           <n-form-item-gi label="分类" path="category">
             <n-input v-model:value="formData.category" placeholder="分类" />
@@ -211,10 +218,20 @@ function handleClose() {
           </n-form-item-gi>
         </n-grid>
         <n-form-item label="题目内容" path="questionText">
-          <n-input v-model:value="formData.questionText" type="textarea" placeholder="题目内容" :autosize="{ minRows: 2, maxRows: 4 }" />
+          <n-input
+            v-model:value="formData.questionText"
+            type="textarea"
+            placeholder="题目内容"
+            :autosize="{ minRows: 2, maxRows: 4 }"
+          />
         </n-form-item>
         <n-form-item label="补充说明" path="questionTextSecondary">
-          <n-input v-model:value="formData.questionTextSecondary" type="textarea" placeholder="补充说明" :autosize="{ minRows: 1, maxRows: 3 }" />
+          <n-input
+            v-model:value="formData.questionTextSecondary"
+            type="textarea"
+            placeholder="补充说明"
+            :autosize="{ minRows: 1, maxRows: 3 }"
+          />
         </n-form-item>
 
         <!-- 选项管理区域 -->
@@ -246,8 +263,8 @@ function handleClose() {
             </n-form-item>
             <n-form-item label=" " class="option-form-item">
               <n-space>
-                <NButton type="primary" size="small" :loading="submitLoading" onClick={handleUpdateOption}>保存</NButton>
-                <NButton size="small" onClick={handleCancelEdit}>取消</NButton>
+                <NButton type="primary" size="small" :loading="submitLoading" @click="handleUpdateOption">保存</NButton>
+                <NButton size="small" @click="handleCancelEdit">取消</NButton>
               </n-space>
             </n-form-item>
           </n-form>
@@ -270,17 +287,21 @@ function handleClose() {
               <n-input-number v-model:value="optionForm.sortOrder" :min="0" style="width: 80px" />
             </n-form-item>
             <n-form-item label=" " class="option-form-item">
-              <NButton type="primary" size="small" :loading="submitLoading" onClick={handleAddOption}>添加</NButton>
+              <NButton type="primary" size="small" :loading="submitLoading" @click="handleAddOption">添加</NButton>
             </n-form-item>
           </n-form>
         </div>
 
-        <n-empty v-if="options.length === 0 && !editingOptionId" description="暂无选项，请添加" style="margin-top: 16px" />
+        <n-empty
+          v-if="options.length === 0 && !editingOptionId"
+          description="暂无选项，请添加"
+          style="margin-top: 16px"
+        />
       </n-form>
 
       <template #footer>
         <n-space justify="end">
-          <NButton type="primary" :loading="submitLoading" onClick={handleSubmit}>确定</NButton>
+          <NButton type="primary" :loading="submitLoading" @click="handleSubmit">确定</NButton>
         </n-space>
       </template>
     </NDrawerContent>

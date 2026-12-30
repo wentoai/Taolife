@@ -1,5 +1,7 @@
 package com.taolife.identity.service.impl;
 
+import com.taolife.common.exception.BusinessException;
+import com.taolife.common.exception.ExceptionCode;
 import com.taolife.identity.entity.Account;
 import com.taolife.identity.mapper.AccountMapper;
 import com.taolife.identity.mapper.UserFollowMapper;
@@ -9,14 +11,11 @@ import com.taolife.identity.param.UserInfoParam;
 import com.taolife.identity.service.IAccountService;
 import com.taolife.identity.vo.AccountCancelCheckVO;
 import com.taolife.identity.vo.UserInfoVO;
-import com.taolife.common.exception.BusinessException;
-import com.taolife.common.exception.ExceptionCode;
+import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
 
 /**
  * 账号服务实现类
@@ -34,8 +33,7 @@ public class AccountServiceImpl implements IAccountService {
     private final UserFollowMapper followMapper;
 
     /**
-     * 获取用户信息
-     * 根据账号ID查询完整的用户信息
+     * 获取用户信息 根据账号ID查询完整的用户信息
      *
      * @param accountId 账号ID
      * @return 用户信息
@@ -66,11 +64,10 @@ public class AccountServiceImpl implements IAccountService {
     }
 
     /**
-     * 修改用户信息
-     * 根据账号ID修改用户基本信息
+     * 修改用户信息 根据账号ID修改用户基本信息
      *
      * @param accountId 账号ID
-     * @param param     用户信息修改参数
+     * @param param 用户信息修改参数
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -84,12 +81,7 @@ public class AccountServiceImpl implements IAccountService {
 
         // 调用Mapper更新用户信息
         int rows = accountMapper.updateUserInfo(
-            accountId,
-            param.getNickname(),
-            param.getAvatarUrl(),
-            param.getGender(),
-            param.getBirthday()
-        );
+                accountId, param.getNickname(), param.getAvatarUrl(), param.getGender(), param.getBirthday());
 
         if (rows <= 0) {
             throw new BusinessException(ExceptionCode.BUSINESS_ERROR, "更新用户信息失败");
@@ -101,7 +93,7 @@ public class AccountServiceImpl implements IAccountService {
     /**
      * 更新用户头像
      *
-     * @param accountId  账号ID
+     * @param accountId 账号ID
      * @param avatarUrl 头像URL
      */
     @Override
@@ -119,9 +111,9 @@ public class AccountServiceImpl implements IAccountService {
     /**
      * 更新会员信息
      *
-     * @param accountId    账号ID
-     * @param memberLevel  会员等级
-     * @param expireTime   过期时间
+     * @param accountId 账号ID
+     * @param memberLevel 会员等级
+     * @param expireTime 过期时间
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -136,8 +128,7 @@ public class AccountServiceImpl implements IAccountService {
     }
 
     /**
-     * 获取注销状态
-     * 查询当前账号的注销申请状态及前置检查结果
+     * 获取注销状态 查询当前账号的注销申请状态及前置检查结果
      *
      * @param accountId 账号ID
      * @return 注销状态信息（含是否可以注销及阻止原因）
@@ -158,11 +149,10 @@ public class AccountServiceImpl implements IAccountService {
     }
 
     /**
-     * 申请注销账号
-     * 提交账号注销申请，设置静默期（7天后自动注销）
+     * 申请注销账号 提交账号注销申请，设置静默期（7天后自动注销）
      *
      * @param accountId 账号ID
-     * @param param     注销参数（可选，包含注销原因）
+     * @param param 注销参数（可选，包含注销原因）
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -191,8 +181,7 @@ public class AccountServiceImpl implements IAccountService {
     }
 
     /**
-     * 撤销注销申请
-     * 取消当前的账号注销申请（仅在静默期内可撤销）
+     * 撤销注销申请 取消当前的账号注销申请（仅在静默期内可撤销）
      *
      * @param accountId 账号ID
      */
@@ -205,7 +194,8 @@ public class AccountServiceImpl implements IAccountService {
             throw new BusinessException(ExceptionCode.BUSINESS_ERROR, "当前无注销申请");
         }
 
-        if (account.getCancellationSchedule() != null && LocalDateTime.now().isAfter(account.getCancellationSchedule())) {
+        if (account.getCancellationSchedule() != null
+                && LocalDateTime.now().isAfter(account.getCancellationSchedule())) {
             throw new BusinessException(ExceptionCode.BUSINESS_ERROR, "静默期已过，无法撤回");
         }
 
@@ -218,13 +208,13 @@ public class AccountServiceImpl implements IAccountService {
         log.info("账号注销撤回成功：accountId={}", accountId);
     }
 
-    /**
-     * 注销前置检查，返回不通过原因，通过返回 null
-     */
+    /** 注销前置检查，返回不通过原因，通过返回 null */
     private String checkCancelBlockers(Account account) {
         // 有效会员
-        if (account.getMemberLevel() != null && account.getMemberLevel() > 0
-                && account.getMemberExpireTime() != null && account.getMemberExpireTime().isAfter(LocalDateTime.now())) {
+        if (account.getMemberLevel() != null
+                && account.getMemberLevel() > 0
+                && account.getMemberExpireTime() != null
+                && account.getMemberExpireTime().isAfter(LocalDateTime.now())) {
             return "您有有效的会员权益，请先等待会员到期或联系客服";
         }
         // 已有注销申请

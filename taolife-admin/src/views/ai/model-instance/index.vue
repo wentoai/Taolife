@@ -175,7 +175,7 @@ function changePage(page: number, size: number) {
             <n-select
               v-model:value="model.modelType"
               :options="[
-                { label: '全部', value: null },
+                { label: '全部', value: null as any },
                 { label: '聊天', value: 'chat' },
                 { label: '向量', value: 'embedding' },
               ]"

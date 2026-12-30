@@ -4,15 +4,13 @@ import com.mybatisflex.annotation.Column;
 import com.mybatisflex.annotation.Id;
 import com.mybatisflex.annotation.KeyType;
 import com.mybatisflex.annotation.Table;
-import lombok.Data;
-
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import lombok.Data;
 
 /**
- * 用户偏好/健康档案实体
- * 对应数据库表 tf_user_preference
+ * 用户偏好/健康档案实体 对应数据库表 tf_user_preference
  *
  * @author 文二
  * @date 2026-04-05

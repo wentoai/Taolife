@@ -4,8 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
- * AI提供商类型常量
- * 定义AI模型提供商的类型分类
+ * AI提供商类型常量 定义AI模型提供商的类型分类
  *
  * @author 文二
  * @date 2026-04-14
@@ -14,24 +13,16 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum AiProviderTypeEnum {
 
-    /**
-     * 聊天类型提供商
-     */
+    /** 聊天类型提供商 */
     CHAT("chat", "聊天"),
 
-    /**
-     * 向量嵌入类型提供商
-     */
+    /** 向量嵌入类型提供商 */
     EMBEDDING("embedding", "向量嵌入");
 
-    /**
-     * 类型代码
-     */
+    /** 类型代码 */
     private final String code;
 
-    /**
-     * 类型名称
-     */
+    /** 类型名称 */
     private final String name;
 
     /**

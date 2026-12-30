@@ -5,19 +5,17 @@ import com.taolife.aichat.enums.SensitiveWordTypeEnum;
 import com.taolife.aichat.mapper.SensitiveWordMapper;
 import com.taolife.aichat.service.ISensitiveWordService;
 import jakarta.annotation.PostConstruct;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
 
 /**
- * 敏感词检测服务实现
- * 启动时加载AC自动机到内存，支持分级处理
+ * 敏感词检测服务实现 启动时加载AC自动机到内存，支持分级处理
  *
  * @author 文二
  * @date 2026-03-26
@@ -29,19 +27,13 @@ public class SensitiveWordServiceImpl implements ISensitiveWordService {
 
     private final SensitiveWordMapper sensitiveWordMapper;
 
-    /**
-     * 敏感词库缓存（内存）
-     */
+    /** 敏感词库缓存（内存） */
     private volatile Map<String, SensitiveWord> sensitiveWordCache = new ConcurrentHashMap<>();
 
-    /**
-     * 敏感词模式缓存
-     */
+    /** 敏感词模式缓存 */
     private volatile Pattern sensitiveWordPattern;
 
-    /**
-     * 初始化敏感词库
-     */
+    /** 初始化敏感词库 */
     @Override
     @PostConstruct
     public void initSensitiveWords() {
@@ -78,8 +70,7 @@ public class SensitiveWordServiceImpl implements ISensitiveWordService {
     }
 
     /**
-     * 敏感词检测
-     * 使用内存中的AC自动机模式对输入文本进行敏感词匹配，返回匹配结果及严重程度
+     * 敏感词检测 使用内存中的AC自动机模式对输入文本进行敏感词匹配，返回匹配结果及严重程度
      *
      * @param text 待检测的文本
      * @return 敏感词检测结果（含是否命中、匹配词列表、严重程度和处理方式）
@@ -119,17 +110,13 @@ public class SensitiveWordServiceImpl implements ISensitiveWordService {
         result.setMatchedWords(matchedWords);
 
         // 计算严重程度（取最大值）
-        int maxSeverity = matchedWords.stream()
-            .mapToInt(MatchedWord::getSeverity)
-            .max()
-            .orElse(0);
+        int maxSeverity =
+                matchedWords.stream().mapToInt(MatchedWord::getSeverity).max().orElse(0);
         result.setSeverity(maxSeverity);
 
         // 计算处理方式
-        int actionType = matchedWords.stream()
-            .mapToInt(MatchedWord::getSeverity)
-            .max()
-            .orElse(1);
+        int actionType =
+                matchedWords.stream().mapToInt(MatchedWord::getSeverity).max().orElse(1);
         // 严重程度1-低->警告(3)，2-中->替换(2)，3-高->拒绝(1)
         result.setActionType(4 - actionType);
 
@@ -137,8 +124,7 @@ public class SensitiveWordServiceImpl implements ISensitiveWordService {
     }
 
     /**
-     * 带上下文的敏感词检测
-     * 在基础检测基础上，对医疗诊断类敏感词进行上下文分析，减少误报
+     * 带上下文的敏感词检测 在基础检测基础上，对医疗诊断类敏感词进行上下文分析，减少误报
      *
      * @param text 待检测的文本
      * @param context 上下文信息（可为null）
@@ -171,8 +157,7 @@ public class SensitiveWordServiceImpl implements ISensitiveWordService {
     }
 
     /**
-     * 检查是否包含诊断上下文
-     * 通过诊断相关关键词（如"什么病"、"确诊"等）判断文本是否涉及医疗诊断场景
+     * 检查是否包含诊断上下文 通过诊断相关关键词（如"什么病"、"确诊"等）判断文本是否涉及医疗诊断场景
      *
      * @param text 待检查的文本
      * @return 是否包含诊断上下文
@@ -188,26 +173,25 @@ public class SensitiveWordServiceImpl implements ISensitiveWordService {
     }
 
     /**
-     * 转义正则表达式特殊字符
-     * 将文本中的正则特殊字符（. * + ? [ ] ( ) { } | ^ $ 等）进行转义处理
+     * 转义正则表达式特殊字符 将文本中的正则特殊字符（. * + ? [ ] ( ) { } | ^ $ 等）进行转义处理
      *
      * @param text 原始文本
      * @return 转义后的安全正则表达式文本
      */
     private String escapeRegex(String text) {
         return text.replace("\\", "\\\\")
-            .replace(".", "\\.")
-            .replace("*", "\\*")
-            .replace("+", "\\+")
-            .replace("?", "\\?")
-            .replace("[", "\\[")
-            .replace("]", "\\]")
-            .replace("(", "\\(")
-            .replace(")", "\\)")
-            .replace("{", "\\{")
-            .replace("}", "\\}")
-            .replace("|", "\\|")
-            .replace("^", "\\^")
-            .replace("$", "\\$");
+                .replace(".", "\\.")
+                .replace("*", "\\*")
+                .replace("+", "\\+")
+                .replace("?", "\\?")
+                .replace("[", "\\[")
+                .replace("]", "\\]")
+                .replace("(", "\\(")
+                .replace(")", "\\)")
+                .replace("{", "\\{")
+                .replace("}", "\\}")
+                .replace("|", "\\|")
+                .replace("^", "\\^")
+                .replace("$", "\\$");
     }
 }

@@ -1,19 +1,27 @@
 package com.taolife.common.monitor;
 
-import com.taolife.common.monitor.vo.*;
+import com.taolife.common.monitor.vo.BusinessMetricsVO;
+import com.taolife.common.monitor.vo.ClientMetricsAggVO;
+import com.taolife.common.monitor.vo.DbPoolMetricsVO;
+import com.taolife.common.monitor.vo.HttpMetricsVO;
+import com.taolife.common.monitor.vo.JvmMetricsVO;
+import com.taolife.common.monitor.vo.MonitorMetricsVO;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
+import java.lang.management.ManagementFactory;
+import java.lang.management.MemoryMXBean;
+import java.lang.management.MemoryUsage;
+import java.lang.management.OperatingSystemMXBean;
+import java.lang.management.RuntimeMXBean;
+import java.lang.management.ThreadMXBean;
+import java.time.Instant;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.lang.management.*;
-import java.time.Instant;
-import java.util.*;
-import java.util.concurrent.TimeUnit;
-
-/**
- * 聚合系统指标：JVM、HTTP、DB、业务计数器
- */
+/** 聚合系统指标：JVM、HTTP、DB、业务计数器 */
 @Service
 @RequiredArgsConstructor
 public class MonitorDataService {
@@ -21,9 +29,7 @@ public class MonitorDataService {
     private final MeterRegistry registry;
     private final ClientMetricsBuffer clientBuffer;
 
-    /**
-     * 获取完整监控指标
-     */
+    /** 获取完整监控指标 */
     public MonitorMetricsVO getMetrics() {
         MonitorMetricsVO vo = new MonitorMetricsVO();
         vo.setJvm(getJvmMetrics());
@@ -34,9 +40,7 @@ public class MonitorDataService {
         return vo;
     }
 
-    /**
-     * JVM 运行时指标
-     */
+    /** JVM 运行时指标 */
     public JvmMetricsVO getJvmMetrics() {
         JvmMetricsVO vo = new JvmMetricsVO();
         MemoryMXBean memoryMx = ManagementFactory.getMemoryMXBean();
@@ -62,9 +66,7 @@ public class MonitorDataService {
         return vo;
     }
 
-    /**
-     * 数据库连接池指标
-     */
+    /** 数据库连接池指标 */
     public DbPoolMetricsVO getDbPoolMetrics() {
         DbPoolMetricsVO vo = new DbPoolMetricsVO();
         // 从 Micrometer 的 HikariPool 指标读取
@@ -81,9 +83,7 @@ public class MonitorDataService {
         return vo;
     }
 
-    /**
-     * HTTP 请求指标
-     */
+    /** HTTP 请求指标 */
     public HttpMetricsVO getHttpMetrics() {
         HttpMetricsVO vo = new HttpMetricsVO();
 
@@ -106,9 +106,7 @@ public class MonitorDataService {
         return vo;
     }
 
-    /**
-     * 业务计数器指标
-     */
+    /** 业务计数器指标 */
     public BusinessMetricsVO getBusinessMetrics() {
         BusinessMetricsVO vo = new BusinessMetricsVO();
         vo.setUserRegisterTotal(getBizCounter("biz.user.register"));
@@ -137,27 +135,21 @@ public class MonitorDataService {
         return vo;
     }
 
-    /**
-     * 获取客户端（Admin/小程序）指标聚合
-     */
+    /** 获取客户端（Admin/小程序）指标聚合 */
     public ClientMetricsAggVO getClientMetrics(String source, String type, int limit) {
         return clientBuffer.aggregate(source, type, limit);
     }
 
-    /**
-     * 写入客户端指标
-     */
-    public void reportClientMetric(String source, String type, String name, double value,
-                                   String rating, Map<String, String> tags) {
+    /** 写入客户端指标 */
+    public void reportClientMetric(
+            String source, String type, String name, double value, String rating, Map<String, String> tags) {
         clientBuffer.add(source, type, name, value, rating, tags);
     }
 
     // ---- helpers ----
 
     private Double getGauge(String name) {
-        return registry.find(name).gauge() != null
-                ? registry.find(name).gauge().value()
-                : null;
+        return registry.find(name).gauge() != null ? registry.find(name).gauge().value() : null;
     }
 
     private Double getCounter(String name) {

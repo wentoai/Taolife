@@ -9,7 +9,7 @@ const planSquareId = ref('')
 const { bool: visible, setTrue: show } = useBoolean(false)
 const { bool: loading, setTrue: startLoading, setFalse: endLoading } = useBoolean(false)
 
-const statusMap: Record<number, { label: string, type: string }> = {
+const statusMap: Record<number, { label: string, type: NaiveUI.ThemeColor }> = {
   1: { label: '正常', type: 'success' },
   2: { label: '隐藏', type: 'warning' },
   3: { label: '删除', type: 'error' },
@@ -38,7 +38,7 @@ const columns: DataTableColumns<Entity.PlanComment> = [
     width: 80,
     render: (row) => {
       const item = statusMap[row.status ?? 0] ?? { label: '-', type: 'default' }
-      return <NTag type={item.type as any} size="small">{item.label}</NTag>
+      return <NTag type={item.type} size="small">{item.label}</NTag>
     },
   },
   { title: '创建时间', key: 'createTime', width: 180 },
@@ -50,19 +50,19 @@ const columns: DataTableColumns<Entity.PlanComment> = [
     render: (row) => {
       return (
         <NSpace justify="center">
-          <NPopconfirm onPositiveClick={() => handleDelete(row.id!)}>
+          <NPopconfirm onPositiveClick={() => handleDelete(row.id ?? '')}>
             {{
               default: () => '确认删除该评论？',
               trigger: () => <NButton size="small" type="error">删除</NButton>,
             }}
           </NPopconfirm>
           {row.status === 1 && (
-            <NButton size="small" type="warning" onClick={() => handleModifyStatus(row.id!, 2)}>
+            <NButton size="small" type="warning" onClick={() => handleModifyStatus(row.id ?? '', 2)}>
               隐藏
             </NButton>
           )}
           {row.status === 2 && (
-            <NButton size="small" type="info" onClick={() => handleModifyStatus(row.id!, 1)}>
+            <NButton size="small" type="info" onClick={() => handleModifyStatus(row.id ?? '', 1)}>
               显示
             </NButton>
           )}

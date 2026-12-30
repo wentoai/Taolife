@@ -12,7 +12,6 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum MemberPlanCodeEnum {
-
     MONTHLY(1, "月卡会员", 30),
     YEARLY(2, "年卡会员", 365),
     LIFETIME(3, "终身会员", 0);

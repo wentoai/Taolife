@@ -1,23 +1,27 @@
 package com.taolife.identity.service.impl;
 
-import tools.jackson.core.type.TypeReference;
-import tools.jackson.databind.ObjectMapper;
 import com.taolife.identity.entity.UserPreference;
 import com.taolife.identity.mapper.UserPreferenceMapper;
-import com.taolife.identity.param.*;
+import com.taolife.identity.param.AiPreferenceParam;
+import com.taolife.identity.param.DietaryPreferenceParam;
+import com.taolife.identity.param.ExercisePreferenceParam;
+import com.taolife.identity.param.HealthGoalsParam;
+import com.taolife.identity.param.HealthProfileParam;
+import com.taolife.identity.param.LifestylePreferenceParam;
 import com.taolife.identity.service.IUserPreferenceService;
 import com.taolife.identity.vo.UserPreferenceProfileVO;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * 用户偏好服务实现类
@@ -36,8 +40,7 @@ public class UserPreferenceServiceImpl implements IUserPreferenceService {
     // ──── 基础方法 ────
 
     /**
-     * 获取用户偏好
-     * 根据账号ID查询用户偏好设置
+     * 获取用户偏好 根据账号ID查询用户偏好设置
      *
      * @param accountId 账号ID
      * @return 用户偏好实体
@@ -48,8 +51,7 @@ public class UserPreferenceServiceImpl implements IUserPreferenceService {
     }
 
     /**
-     * 保存用户偏好
-     * 新增或更新用户偏好设置
+     * 保存用户偏好 新增或更新用户偏好设置
      *
      * @param preference 用户偏好实体
      */
@@ -63,8 +65,7 @@ public class UserPreferenceServiceImpl implements IUserPreferenceService {
     // ──── 偏好档案 ────
 
     /**
-     * 获取偏好聚合档案
-     * 查询用户完整的偏好档案信息（身体数据、饮食、运动、生活习惯等）
+     * 获取偏好聚合档案 查询用户完整的偏好档案信息（身体数据、饮食、运动、生活习惯等）
      *
      * @param accountId 账号ID
      * @return 偏好档案VO
@@ -76,11 +77,10 @@ public class UserPreferenceServiceImpl implements IUserPreferenceService {
     }
 
     /**
-     * 更新身体数据
-     * 更新用户的身高、体重、血型、过敏史和病史
+     * 更新身体数据 更新用户的身高、体重、血型、过敏史和病史
      *
      * @param accountId 账号ID
-     * @param param     身体数据参数
+     * @param param 身体数据参数
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -95,11 +95,10 @@ public class UserPreferenceServiceImpl implements IUserPreferenceService {
     }
 
     /**
-     * 更新饮食偏好
-     * 更新用户的饮食偏好、忌口、膳食限制等信息
+     * 更新饮食偏好 更新用户的饮食偏好、忌口、膳食限制等信息
      *
      * @param accountId 账号ID
-     * @param param     饮食偏好参数
+     * @param param 饮食偏好参数
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -129,11 +128,10 @@ public class UserPreferenceServiceImpl implements IUserPreferenceService {
     }
 
     /**
-     * 更新运动偏好
-     * 更新用户的运动类型、强度、时间等偏好
+     * 更新运动偏好 更新用户的运动类型、强度、时间等偏好
      *
      * @param accountId 账号ID
-     * @param param     运动偏好参数
+     * @param param 运动偏好参数
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -147,11 +145,10 @@ public class UserPreferenceServiceImpl implements IUserPreferenceService {
     }
 
     /**
-     * 更新生活习惯
-     * 更新用户的睡眠、压力、烟酒等生活习惯
+     * 更新生活习惯 更新用户的睡眠、压力、烟酒等生活习惯
      *
      * @param accountId 账号ID
-     * @param param     生活习惯参数
+     * @param param 生活习惯参数
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -168,11 +165,10 @@ public class UserPreferenceServiceImpl implements IUserPreferenceService {
     }
 
     /**
-     * 更新健康目标
-     * 更新用户的主要健康目标和具体目标列表
+     * 更新健康目标 更新用户的主要健康目标和具体目标列表
      *
      * @param accountId 账号ID
-     * @param param     健康目标参数
+     * @param param 健康目标参数
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -190,11 +186,10 @@ public class UserPreferenceServiceImpl implements IUserPreferenceService {
     }
 
     /**
-     * 更新AI偏好
-     * 更新用户的AI语气偏好和详细程度设置
+     * 更新AI偏好 更新用户的AI语气偏好和详细程度设置
      *
      * @param accountId 账号ID
-     * @param param     AI偏好参数
+     * @param param AI偏好参数
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -208,11 +203,10 @@ public class UserPreferenceServiceImpl implements IUserPreferenceService {
     // ──── 行为追踪 ────
 
     /**
-     * 记录用户行为
-     * 记录用户的操作行为并更新偏好数据（查看、收藏等）
+     * 记录用户行为 记录用户的操作行为并更新偏好数据（查看、收藏等）
      *
-     * @param accountId      账号ID
-     * @param behaviorType   行为类型（1：查看食材，2：收藏食材，3：查看运动，4：查看穴位）
+     * @param accountId 账号ID
+     * @param behaviorType 行为类型（1：查看食材，2：收藏食材，3：查看运动，4：查看穴位）
      * @param behaviorDetail 行为详情JSON
      */
     @Override
@@ -221,8 +215,7 @@ public class UserPreferenceServiceImpl implements IUserPreferenceService {
         UserPreference preference = getOrCreate(accountId);
 
         preference.setTotalInteractions(
-            (preference.getTotalInteractions() == null ? 0 : preference.getTotalInteractions()) + 1
-        );
+                (preference.getTotalInteractions() == null ? 0 : preference.getTotalInteractions()) + 1);
         preference.setLastLearnTime(LocalDateTime.now());
 
         updatePreferenceByBehavior(preference, behaviorType, behaviorDetail);
@@ -230,8 +223,7 @@ public class UserPreferenceServiceImpl implements IUserPreferenceService {
     }
 
     /**
-     * 更新用户偏好评分
-     * 根据已有行为数据重新计算食材和运动的偏好评分
+     * 更新用户偏好评分 根据已有行为数据重新计算食材和运动的偏好评分
      *
      * @param accountId 账号ID
      */
@@ -398,15 +390,23 @@ public class UserPreferenceServiceImpl implements IUserPreferenceService {
 
     // ──── 行为追踪内部方法 ────
 
-    private void updatePreferenceByBehavior(UserPreference preference, Integer behaviorType,
-                                            String behaviorDetail) {
+    private void updatePreferenceByBehavior(UserPreference preference, Integer behaviorType, String behaviorDetail) {
         try {
             switch (behaviorType) {
-                case 1: updateFoodViewPreference(preference, behaviorDetail); break;
-                case 2: updateFoodCollectPreference(preference, behaviorDetail); break;
-                case 3: updateExerciseViewPreference(preference, behaviorDetail); break;
-                case 4: updateAcupointViewPreference(preference, behaviorDetail); break;
-                default: log.warn("未知的行为类型：{}", behaviorType);
+                case 1:
+                    updateFoodViewPreference(preference, behaviorDetail);
+                    break;
+                case 2:
+                    updateFoodCollectPreference(preference, behaviorDetail);
+                    break;
+                case 3:
+                    updateExerciseViewPreference(preference, behaviorDetail);
+                    break;
+                case 4:
+                    updateAcupointViewPreference(preference, behaviorDetail);
+                    break;
+                default:
+                    log.warn("未知的行为类型：{}", behaviorType);
             }
         } catch (Exception e) {
             log.error("更新偏好失败", e);
@@ -416,12 +416,13 @@ public class UserPreferenceServiceImpl implements IUserPreferenceService {
     private void updateFoodViewPreference(UserPreference preference, String behaviorDetail) {
         try {
             Map<String, Integer> viewCountMap = new HashMap<>();
-            if (preference.getFoodPreferenceScore() != null && !preference.getFoodPreferenceScore().isEmpty()) {
-                viewCountMap = objectMapper.readValue(preference.getFoodPreferenceScore(),
-                    new TypeReference<Map<String, Integer>>() {});
+            if (preference.getFoodPreferenceScore() != null
+                    && !preference.getFoodPreferenceScore().isEmpty()) {
+                viewCountMap = objectMapper.readValue(
+                        preference.getFoodPreferenceScore(), new TypeReference<Map<String, Integer>>() {});
             }
-            Map<String, Object> behaviorMap = objectMapper.readValue(behaviorDetail,
-                new TypeReference<Map<String, Object>>() {});
+            Map<String, Object> behaviorMap =
+                    objectMapper.readValue(behaviorDetail, new TypeReference<Map<String, Object>>() {});
             String foodId = (String) behaviorMap.get("foodId");
             if (foodId != null) {
                 viewCountMap.put(foodId, viewCountMap.getOrDefault(foodId, 0) + 1);
@@ -435,12 +436,13 @@ public class UserPreferenceServiceImpl implements IUserPreferenceService {
     private void updateFoodCollectPreference(UserPreference preference, String behaviorDetail) {
         try {
             List<String> dislikedFoods = new ArrayList<>();
-            if (preference.getDislikedFoods() != null && !preference.getDislikedFoods().isEmpty()) {
-                dislikedFoods = objectMapper.readValue(preference.getDislikedFoods(),
-                    new TypeReference<List<String>>() {});
+            if (preference.getDislikedFoods() != null
+                    && !preference.getDislikedFoods().isEmpty()) {
+                dislikedFoods =
+                        objectMapper.readValue(preference.getDislikedFoods(), new TypeReference<List<String>>() {});
             }
-            Map<String, Object> behaviorMap = objectMapper.readValue(behaviorDetail,
-                new TypeReference<Map<String, Object>>() {});
+            Map<String, Object> behaviorMap =
+                    objectMapper.readValue(behaviorDetail, new TypeReference<Map<String, Object>>() {});
             String foodId = (String) behaviorMap.get("foodId");
             Boolean isCollected = (Boolean) behaviorMap.get("isCollected");
             if (isCollected != null && isCollected && foodId != null) {
@@ -455,12 +457,13 @@ public class UserPreferenceServiceImpl implements IUserPreferenceService {
     private void updateExerciseViewPreference(UserPreference preference, String behaviorDetail) {
         try {
             Map<String, Integer> viewCountMap = new HashMap<>();
-            if (preference.getExercisePreferenceScore() != null && !preference.getExercisePreferenceScore().isEmpty()) {
-                viewCountMap = objectMapper.readValue(preference.getExercisePreferenceScore(),
-                    new TypeReference<Map<String, Integer>>() {});
+            if (preference.getExercisePreferenceScore() != null
+                    && !preference.getExercisePreferenceScore().isEmpty()) {
+                viewCountMap = objectMapper.readValue(
+                        preference.getExercisePreferenceScore(), new TypeReference<Map<String, Integer>>() {});
             }
-            Map<String, Object> behaviorMap = objectMapper.readValue(behaviorDetail,
-                new TypeReference<Map<String, Object>>() {});
+            Map<String, Object> behaviorMap =
+                    objectMapper.readValue(behaviorDetail, new TypeReference<Map<String, Object>>() {});
             String exerciseId = (String) behaviorMap.get("exerciseId");
             if (exerciseId != null) {
                 viewCountMap.put(exerciseId, viewCountMap.getOrDefault(exerciseId, 0) + 1);
@@ -474,12 +477,13 @@ public class UserPreferenceServiceImpl implements IUserPreferenceService {
     private void updateAcupointViewPreference(UserPreference preference, String behaviorDetail) {
         try {
             Map<String, Integer> viewCountMap = new HashMap<>();
-            if (preference.getPreferredAcupoints() != null && !preference.getPreferredAcupoints().isEmpty()) {
-                viewCountMap = objectMapper.readValue(preference.getPreferredAcupoints(),
-                    new TypeReference<Map<String, Integer>>() {});
+            if (preference.getPreferredAcupoints() != null
+                    && !preference.getPreferredAcupoints().isEmpty()) {
+                viewCountMap = objectMapper.readValue(
+                        preference.getPreferredAcupoints(), new TypeReference<Map<String, Integer>>() {});
             }
-            Map<String, Object> behaviorMap = objectMapper.readValue(behaviorDetail,
-                new TypeReference<Map<String, Object>>() {});
+            Map<String, Object> behaviorMap =
+                    objectMapper.readValue(behaviorDetail, new TypeReference<Map<String, Object>>() {});
             String acupointId = (String) behaviorMap.get("acupointId");
             if (acupointId != null) {
                 viewCountMap.put(acupointId, viewCountMap.getOrDefault(acupointId, 0) + 1);
@@ -493,20 +497,23 @@ public class UserPreferenceServiceImpl implements IUserPreferenceService {
     private Map<String, Double> calculateFoodPreferenceScore(UserPreference preference) {
         Map<String, Double> scoreMap = new HashMap<>();
         try {
-            if (preference.getFoodPreferenceScore() != null && !preference.getFoodPreferenceScore().isEmpty()) {
-                scoreMap = objectMapper.readValue(preference.getFoodPreferenceScore(),
-                    new TypeReference<Map<String, Double>>() {});
+            if (preference.getFoodPreferenceScore() != null
+                    && !preference.getFoodPreferenceScore().isEmpty()) {
+                scoreMap = objectMapper.readValue(
+                        preference.getFoodPreferenceScore(), new TypeReference<Map<String, Double>>() {});
             }
-            if (preference.getDislikedFoods() != null && !preference.getDislikedFoods().isEmpty()) {
-                List<String> list = objectMapper.readValue(preference.getDislikedFoods(),
-                    new TypeReference<List<String>>() {});
+            if (preference.getDislikedFoods() != null
+                    && !preference.getDislikedFoods().isEmpty()) {
+                List<String> list =
+                        objectMapper.readValue(preference.getDislikedFoods(), new TypeReference<List<String>>() {});
                 for (String foodId : list) {
                     scoreMap.put(foodId, -1.0);
                 }
             }
-            if (preference.getAllergicFoods() != null && !preference.getAllergicFoods().isEmpty()) {
-                List<String> list = objectMapper.readValue(preference.getAllergicFoods(),
-                    new TypeReference<List<String>>() {});
+            if (preference.getAllergicFoods() != null
+                    && !preference.getAllergicFoods().isEmpty()) {
+                List<String> list =
+                        objectMapper.readValue(preference.getAllergicFoods(), new TypeReference<List<String>>() {});
                 for (String foodId : list) {
                     scoreMap.put(foodId, -2.0);
                 }
@@ -520,9 +527,10 @@ public class UserPreferenceServiceImpl implements IUserPreferenceService {
     private Map<String, Double> calculateExercisePreferenceScore(UserPreference preference) {
         Map<String, Double> scoreMap = new HashMap<>();
         try {
-            if (preference.getExercisePreferenceScore() != null && !preference.getExercisePreferenceScore().isEmpty()) {
-                scoreMap = objectMapper.readValue(preference.getExercisePreferenceScore(),
-                    new TypeReference<Map<String, Double>>() {});
+            if (preference.getExercisePreferenceScore() != null
+                    && !preference.getExercisePreferenceScore().isEmpty()) {
+                scoreMap = objectMapper.readValue(
+                        preference.getExercisePreferenceScore(), new TypeReference<Map<String, Double>>() {});
             }
         } catch (Exception e) {
             log.error("计算运动偏好评分失败", e);

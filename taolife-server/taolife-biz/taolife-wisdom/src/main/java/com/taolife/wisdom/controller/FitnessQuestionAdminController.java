@@ -1,21 +1,24 @@
 package com.taolife.wisdom.controller;
 
+import com.taolife.common.exception.ExceptionResult;
+import com.taolife.common.utils.PageResult;
+import com.taolife.wisdom.param.FitnessQuestionSaveAdminParam;
 import com.taolife.wisdom.param.ModifyQuestionStatusAdminParam;
 import com.taolife.wisdom.param.OptionSaveAdminParam;
 import com.taolife.wisdom.param.QuestionDetailAdminParam;
 import com.taolife.wisdom.param.QuestionPageAdminParam;
-import com.taolife.wisdom.param.FitnessQuestionSaveAdminParam;
 import com.taolife.wisdom.param.RemoveOptionAdminParam;
 import com.taolife.wisdom.param.RemoveQuestionAdminParam;
 import com.taolife.wisdom.service.IFitnessQuestionAdminService;
 import com.taolife.wisdom.vo.FitnessQuestionAdminVO;
 import com.taolife.wisdom.vo.QuestionDetailAdminVO;
-import org.springframework.security.access.prepost.PreAuthorize;
-import com.taolife.common.exception.ExceptionResult;
-import com.taolife.common.utils.PageResult;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 管理员体质问卷管理控制器

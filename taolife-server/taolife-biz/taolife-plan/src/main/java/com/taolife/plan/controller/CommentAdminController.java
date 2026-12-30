@@ -1,12 +1,12 @@
 package com.taolife.plan.controller;
 
-import org.springframework.security.access.prepost.PreAuthorize;
 import com.taolife.common.exception.ExceptionResult;
 import com.taolife.common.utils.PageResult;
 import com.taolife.plan.entity.PlanComment;
 import com.taolife.plan.service.ICommentAdminService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -31,8 +31,8 @@ public class CommentAdminController {
     /**
      * 分页查询方案评论
      *
-     * @param pageNo       页码
-     * @param pageSize     每页条数
+     * @param pageNo 页码
+     * @param pageSize 每页条数
      * @param planSquareId 方案广场ID（可选，按方案筛选）
      * @return 分页结果
      */
@@ -59,16 +59,15 @@ public class CommentAdminController {
     }
 
     /**
-     * 修改评论状态
-     * 审核或管理评论的显示状态
+     * 修改评论状态 审核或管理评论的显示状态
      *
-     * @param id     评论ID
+     * @param id 评论ID
      * @param status 状态值
      * @return 操作结果
      */
     @PostMapping("/modifyCommentStatus")
-    public ExceptionResult<Void> modifyCommentStatus(@RequestParam("id") String id,
-                                                      @RequestParam("status") Integer status) {
+    public ExceptionResult<Void> modifyCommentStatus(
+            @RequestParam("id") String id, @RequestParam("status") Integer status) {
         log.info("修改方案评论状态，id：{}，status：{}", id, status);
         adminCommentService.modifyCommentStatus(id, status);
         return ExceptionResult.success();

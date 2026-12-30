@@ -3,7 +3,6 @@ package com.taolife.identity.service;
 import com.taolife.identity.param.SysRoleSaveParam;
 import com.taolife.identity.vo.SysRoleDetailVO;
 import com.taolife.identity.vo.SysRoleVO;
-
 import java.util.List;
 
 /**
@@ -39,7 +38,7 @@ public interface ISysRoleService {
     /**
      * 修改角色信息
      *
-     * @param id    角色ID
+     * @param id 角色ID
      * @param param 角色保存参数
      */
     void modifySysRoleInfo(String id, SysRoleSaveParam param);
@@ -54,7 +53,7 @@ public interface ISysRoleService {
     /**
      * 修改角色状态
      *
-     * @param id         角色ID
+     * @param id 角色ID
      * @param isDisabled 禁用标记（0：启用，1：禁用）
      */
     void modifySysRoleStatus(String id, Integer isDisabled);
@@ -62,7 +61,7 @@ public interface ISysRoleService {
     /**
      * 修改角色权限
      *
-     * @param id            角色ID
+     * @param id 角色ID
      * @param permissionIds 权限ID列表
      */
     void modifySysRolePermissions(String id, List<String> permissionIds);

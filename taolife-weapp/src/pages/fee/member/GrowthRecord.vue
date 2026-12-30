@@ -137,11 +137,11 @@ onMounted(() => {
   font-weight: 600;
 
   &.positive {
-    color: #67C23A;
+    color: #67c23a;
   }
 
   &.negative {
-    color: #F56C6C;
+    color: #f56c6c;
   }
 }
 

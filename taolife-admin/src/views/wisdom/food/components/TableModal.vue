@@ -36,8 +36,8 @@ const natureOptions = [
 
 const formDefault: Entity.FoodSaveParam = {
   name: '',
-  category: undefined,
-  nature: undefined,
+  category: 0,
+  nature: 0,
   flavor: '',
   meridianEntry: '',
   efficacy: '',
@@ -46,7 +46,7 @@ const formDefault: Entity.FoodSaveParam = {
   usage: '',
   recipes: '',
   imageUrl: '',
-  sortOrder: undefined,
+  sortOrder: 0,
 }
 const formModel = ref<Entity.FoodSaveParam>({ ...formDefault })
 
@@ -75,8 +75,8 @@ async function openModal(type: ModalType = 'add', data?: Entity.Food) {
       if (!data) return
       formModel.value = {
         name: data.name ?? '',
-        category: data.category,
-        nature: data.nature,
+        category: data.category ?? 0,
+        nature: data.nature ?? 0,
         flavor: data.flavor ?? '',
         meridianEntry: data.meridianEntry ?? '',
         efficacy: data.efficacy ?? '',
@@ -85,7 +85,7 @@ async function openModal(type: ModalType = 'add', data?: Entity.Food) {
         usage: data.usage ?? '',
         recipes: data.recipes ?? '',
         imageUrl: data.imageUrl ?? '',
-        sortOrder: data.sortOrder,
+        sortOrder: data.sortOrder ?? 0,
       }
       editingId.value = data.id ?? ''
     },
@@ -93,8 +93,8 @@ async function openModal(type: ModalType = 'add', data?: Entity.Food) {
       if (!data) return
       formModel.value = {
         name: data.name ?? '',
-        category: data.category,
-        nature: data.nature,
+        category: data.category ?? 0,
+        nature: data.nature ?? 0,
         flavor: data.flavor ?? '',
         meridianEntry: data.meridianEntry ?? '',
         efficacy: data.efficacy ?? '',
@@ -103,7 +103,7 @@ async function openModal(type: ModalType = 'add', data?: Entity.Food) {
         usage: data.usage ?? '',
         recipes: data.recipes ?? '',
         imageUrl: data.imageUrl ?? '',
-        sortOrder: data.sortOrder,
+        sortOrder: data.sortOrder ?? 0,
       }
       editingId.value = data.id ?? ''
     },
@@ -210,8 +210,16 @@ const rules = {
               :file-list="formModel.imageUrl ? [{ url: formModel.imageUrl, name: 'food', type: 'image' }] : []"
               file-type="image"
               button-text="上传图片"
-              @success="(url) => { formModel.imageUrl = url }"
-              @remove="() => { formModel.imageUrl = '' }"
+              @success="
+                (url) => {
+                  formModel.imageUrl = url
+                }
+              "
+              @remove="
+                () => {
+                  formModel.imageUrl = ''
+                }
+              "
             />
           </div>
         </n-form-item-grid-item>

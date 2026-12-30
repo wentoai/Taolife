@@ -12,7 +12,6 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum AdTypeEnum {
-
     BANNER(1, "Banner广告"),
     INTERSTITIAL(2, "插屏广告"),
     REWARDED_VIDEO(3, "激励视频广告"),

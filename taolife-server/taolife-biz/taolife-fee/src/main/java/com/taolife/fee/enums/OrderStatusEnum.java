@@ -7,7 +7,6 @@ package com.taolife.fee.enums;
  * @date 2026-04-18
  */
 public enum OrderStatusEnum {
-
     PENDING(0, "待支付"),
     PAID(1, "已支付"),
     CANCELLED(2, "已取消"),

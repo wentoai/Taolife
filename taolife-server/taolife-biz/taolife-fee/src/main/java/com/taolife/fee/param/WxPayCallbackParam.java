@@ -1,8 +1,7 @@
 package com.taolife.fee.param;
 
-import lombok.Data;
-
 import java.io.Serializable;
+import lombok.Data;
 
 /**
  * 微信支付回调参数

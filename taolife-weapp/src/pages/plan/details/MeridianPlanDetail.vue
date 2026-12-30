@@ -1,6 +1,5 @@
 <template>
   <view class="page-container">
-
     <!-- 加载状态 -->
     <view v-if="isLoading" class="loading-state">
       <TLLoading />
@@ -8,7 +7,6 @@
 
     <!-- 主内容区 -->
     <view v-if="!isLoading && planDetail" class="content-area" :style="{ paddingTop: contentPaddingTop + 'px' }">
-
       <!-- 经络调理重点卡片 -->
       <view class="focus-card">
         <view class="focus-header">
@@ -59,9 +57,7 @@
           </view>
         </view>
       </view>
-
     </view>
-
   </view>
 
   <!-- 顶部导航栏 -->
@@ -192,10 +188,9 @@ const askAiAboutMeridian = () => {
     ? `我是${constitution}，想了解适合我的经络疏通和调理方法`
     : '请推荐一些日常经络疏通的方法'
   uni.navigateTo({
-    url: `/pages/ai/chat/index?presetQuestion=${encodeURIComponent(question)}`
+    url: `/pages/ai/chat/index?presetQuestion=${encodeURIComponent(question)}`,
   })
 }
-
 </script>
 
 <style lang="scss">
@@ -208,11 +203,11 @@ const askAiAboutMeridian = () => {
 }
 
 .focus-card {
-  background: linear-gradient(135deg, #7C3AED 0%, #A78BFA 100%);
+  background: linear-gradient(135deg, #7c3aed 0%, #a78bfa 100%);
   border-radius: 20rpx;
   padding: 32rpx;
   margin: 24rpx 24rpx;
-  border-left: 8rpx solid #7C3AED;
+  border-left: 8rpx solid #7c3aed;
 }
 
 .focus-header {
@@ -223,19 +218,19 @@ const askAiAboutMeridian = () => {
 
 .focus-icon {
   font-size: 24rpx;
-  color: #DDD6FE;
+  color: #ddd6fe;
   margin-right: 8rpx;
 }
 
 .focus-label {
   font-size: 24rpx;
-  color: #DDD6FE;
+  color: #ddd6fe;
   font-weight: bold;
 }
 
 .focus-text {
   font-size: 28rpx;
-  color: #FFFFFF;
+  color: #ffffff;
   font-weight: bold;
   margin-left: 12rpx;
 }
@@ -254,17 +249,17 @@ const askAiAboutMeridian = () => {
 
 .info-icon {
   font-size: 22rpx;
-  color: #DDD6FE;
+  color: #ddd6fe;
 }
 
 .info-label {
   font-size: 22rpx;
-  color: #DDD6FE;
+  color: #ddd6fe;
 }
 
 .info-value {
   font-size: 24rpx;
-  color: #FFFFFF;
+  color: #ffffff;
 }
 
 .meridian-section {
@@ -275,24 +270,54 @@ const askAiAboutMeridian = () => {
   background: $tf-surface;
   border-radius: 24rpx;
   padding: 32rpx;
-  box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.06);
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
 
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     font-weight: bold;
     color: $tf-gray-900;
     margin-top: 0;
     margin-bottom: 16rpx;
   }
-  h1 { font-size: 32rpx; }
-  h2 { font-size: 28rpx; }
-  h3 { font-size: 26rpx; }
-  h4, h5, h6 { font-size: 24rpx; }
+  h1 {
+    font-size: 32rpx;
+  }
+  h2 {
+    font-size: 28rpx;
+  }
+  h3 {
+    font-size: 26rpx;
+  }
+  h4,
+  h5,
+  h6 {
+    font-size: 24rpx;
+  }
 
-  p { font-size: 24rpx; line-height: 1.8; color: $tf-gray-700; }
-  ul, ol { font-size: 24rpx; color: $tf-gray-700; padding-left: 32rpx; }
-  li { margin-bottom: 8rpx; }
-  strong { color: $tf-gray-900; }
-  em { color: $tf-gray-600; }
+  p {
+    font-size: 24rpx;
+    line-height: 1.8;
+    color: $tf-gray-700;
+  }
+  ul,
+  ol {
+    font-size: 24rpx;
+    color: $tf-gray-700;
+    padding-left: 32rpx;
+  }
+  li {
+    margin-bottom: 8rpx;
+  }
+  strong {
+    color: $tf-gray-900;
+  }
+  em {
+    color: $tf-gray-600;
+  }
 }
 
 .stats-section {
@@ -406,7 +431,7 @@ const askAiAboutMeridian = () => {
 
 .fab-item-icon {
   font-size: $tf-text-2xl;
-  color: #7C3AED;
+  color: #7c3aed;
 
   .ai & {
     color: $tf-surface;

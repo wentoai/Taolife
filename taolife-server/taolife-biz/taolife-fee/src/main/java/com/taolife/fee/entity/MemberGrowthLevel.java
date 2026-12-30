@@ -3,14 +3,12 @@ package com.taolife.fee.entity;
 import com.mybatisflex.annotation.Id;
 import com.mybatisflex.annotation.KeyType;
 import com.mybatisflex.annotation.Table;
-import lombok.Data;
-
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import lombok.Data;
 
 /**
- * 会员成长等级实体
- * 对应数据库表 tf_member_growth_level
+ * 会员成长等级实体 对应数据库表 tf_member_growth_level
  *
  * @author 文二
  * @date 2026-04-18

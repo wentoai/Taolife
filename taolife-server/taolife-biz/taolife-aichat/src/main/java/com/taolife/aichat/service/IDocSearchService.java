@@ -1,12 +1,10 @@
 package com.taolife.aichat.service;
 
 import com.taolife.aichat.entity.HealthDocument;
-
 import java.util.List;
 
 /**
- * 文档检索服务接口
- * 基于 PostgreSQL + pgvector 向量检索
+ * 文档检索服务接口 基于 PostgreSQL + pgvector 向量检索
  *
  * @author 文二
  * @date 2026-03-26

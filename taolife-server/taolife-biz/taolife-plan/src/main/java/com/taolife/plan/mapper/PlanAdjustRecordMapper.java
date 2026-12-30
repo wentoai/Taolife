@@ -5,9 +5,8 @@ import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.taolife.plan.entity.PlanAdjustRecord;
 import com.taolife.plan.param.PlanAdjustRecordQueryParam;
-import org.apache.ibatis.annotations.Mapper;
-
 import java.time.LocalDate;
+import org.apache.ibatis.annotations.Mapper;
 
 /**
  * 方案调整记录Mapper接口
@@ -26,10 +25,7 @@ public interface PlanAdjustRecordMapper extends BaseMapper<PlanAdjustRecord> {
      */
     default PlanAdjustRecord selectById(String id) {
         return selectOneByQuery(
-            QueryWrapper.create()
-                .where(PlanAdjustRecord::getId).eq(id)
-                .limit(1)
-        );
+                QueryWrapper.create().where(PlanAdjustRecord::getId).eq(id).limit(1));
     }
 
     /**
@@ -49,11 +45,13 @@ public interface PlanAdjustRecordMapper extends BaseMapper<PlanAdjustRecord> {
         }
 
         if (param.getStartDate() != null) {
-            wrapper.and(PlanAdjustRecord::getCreateTime).ge(LocalDate.parse(param.getStartDate()).atStartOfDay());
+            wrapper.and(PlanAdjustRecord::getCreateTime)
+                    .ge(LocalDate.parse(param.getStartDate()).atStartOfDay());
         }
 
         if (param.getEndDate() != null) {
-            wrapper.and(PlanAdjustRecord::getCreateTime).le(LocalDate.parse(param.getEndDate()).atTime(23, 59, 59));
+            wrapper.and(PlanAdjustRecord::getCreateTime)
+                    .le(LocalDate.parse(param.getEndDate()).atTime(23, 59, 59));
         }
 
         wrapper.orderBy(PlanAdjustRecord::getCreateTime, false);
@@ -64,7 +62,7 @@ public interface PlanAdjustRecordMapper extends BaseMapper<PlanAdjustRecord> {
     /**
      * 管理后台分页查询方案调整记录
      *
-     * @param page       分页参数
+     * @param page 分页参数
      * @param userPlanId 用户方案ID（可选）
      * @return 分页结果
      */

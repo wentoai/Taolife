@@ -11,43 +11,27 @@ import lombok.Data;
 @Data
 public class OptionSaveAdminParam {
 
-    /**
-     * ID（修改时传入）
-     */
+    /** ID（修改时传入） */
     private String id;
 
-    /**
-     * 题目ID
-     */
+    /** 题目ID */
     private String questionId;
 
-    /**
-     * 选项编号
-     */
+    /** 选项编号 */
     private Integer optionNo;
 
-    /**
-     * 选项内容
-     */
+    /** 选项内容 */
     private String optionText;
 
-    /**
-     * 选项分值
-     */
+    /** 选项分值 */
     private Integer optionValue;
 
-    /**
-     * 关联体质编码
-     */
+    /** 关联体质编码 */
     private String targetTypeCode;
 
-    /**
-     * 反向计分分值
-     */
+    /** 反向计分分值 */
     private Integer reverseValue;
 
-    /**
-     * 排序
-     */
+    /** 排序 */
     private Integer sortOrder;
 }

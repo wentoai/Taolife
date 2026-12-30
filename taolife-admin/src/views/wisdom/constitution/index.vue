@@ -1,5 +1,4 @@
 <script setup lang="tsx">
-import type { Component } from 'vue'
 import ConstitutionType from './type.vue'
 import ConstitutionQuestion from './question.vue'
 

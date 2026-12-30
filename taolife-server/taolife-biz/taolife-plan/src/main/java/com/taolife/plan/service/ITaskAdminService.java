@@ -14,8 +14,8 @@ public interface ITaskAdminService {
     /**
      * 分页查询方案任务列表
      *
-     * @param pageNo     页码
-     * @param pageSize   每页大小
+     * @param pageNo 页码
+     * @param pageSize 每页大小
      * @param userPlanId 用户方案ID（可选）
      * @return 分页结果
      */

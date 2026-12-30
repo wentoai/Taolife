@@ -11,8 +11,6 @@ import lombok.Data;
 @Data
 public class AiRemoveParam {
 
-    /**
-     * ID
-     */
+    /** ID */
     private String id;
 }

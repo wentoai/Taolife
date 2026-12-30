@@ -12,19 +12,17 @@ import com.taolife.wisdom.param.ArticleSaveParam;
 import com.taolife.wisdom.service.IArticleService;
 import com.taolife.wisdom.vo.ArticleDetailVO;
 import com.taolife.wisdom.vo.ArticleListVO;
+import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.List;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-import java.util.Collections;
-import java.util.List;
-import java.util.stream.Collectors;
-
 /**
- * 文章服务实现类
- * 实现文章管理的具体业务逻辑
+ * 文章服务实现类 实现文章管理的具体业务逻辑
  *
  * @author 文二
  * @date 2026-03-21
@@ -37,8 +35,7 @@ public class ArticleServiceImpl implements IArticleService {
     private final ArticleMapper articleMapper;
 
     /**
-     * 获取文章列表
-     * 根据条件分页获取文章数据
+     * 获取文章列表 根据条件分页获取文章数据
      *
      * @param param 查询参数
      * @return 分页结果
@@ -53,12 +50,11 @@ public class ArticleServiceImpl implements IArticleService {
         if (page.getRecords() != null) {
             List<Article> records = page.getRecords();
             // 如果传入了体质编码，体质匹配的文章排到前面
-            if (param.getConstitutionCode() != null && !param.getConstitutionCode().isEmpty()) {
+            if (param.getConstitutionCode() != null
+                    && !param.getConstitutionCode().isEmpty()) {
                 records = sortByConstitutionMatch(records, param.getConstitutionCode());
             }
-            voList = records.stream()
-                .map(this::convertToListVO)
-                .collect(Collectors.toList());
+            voList = records.stream().map(this::convertToListVO).collect(Collectors.toList());
         } else {
             voList = Collections.emptyList();
         }
@@ -67,8 +63,7 @@ public class ArticleServiceImpl implements IArticleService {
     }
 
     /**
-     * 获取文章详情
-     * 根据文章ID查询文章详情，如果文章不存在则抛出业务异常
+     * 获取文章详情 根据文章ID查询文章详情，如果文章不存在则抛出业务异常
      *
      * @param id 文章ID
      * @return 文章详情
@@ -130,7 +125,7 @@ public class ArticleServiceImpl implements IArticleService {
     /**
      * 修改文章信息
      *
-     * @param id    文章ID
+     * @param id 文章ID
      * @param param 文章修改参数
      */
     @Override
@@ -222,7 +217,7 @@ public class ArticleServiceImpl implements IArticleService {
     /**
      * 修改文章状态
      *
-     * @param id         文章ID
+     * @param id 文章ID
      * @param isDisabled 禁用标记（0：启用，1：禁用）
      */
     @Override
@@ -332,8 +327,8 @@ public class ArticleServiceImpl implements IArticleService {
     /**
      * 按体质匹配度排序：匹配的文章排到前面
      *
-     * @param articles          文章列表
-     * @param constitutionCode  体质编码
+     * @param articles 文章列表
+     * @param constitutionCode 体质编码
      * @return 排序后的文章列表
      */
     private List<Article> sortByConstitutionMatch(List<Article> articles, String constitutionCode) {
@@ -341,21 +336,21 @@ public class ArticleServiceImpl implements IArticleService {
             return articles;
         }
         return articles.stream()
-            .sorted((a, b) -> {
-                boolean aMatch = isConstitutionMatch(a, constitutionCode);
-                boolean bMatch = isConstitutionMatch(b, constitutionCode);
-                if (aMatch && !bMatch) return -1;
-                if (!aMatch && bMatch) return 1;
-                return 0;
-            })
-            .collect(Collectors.toList());
+                .sorted((a, b) -> {
+                    boolean aMatch = isConstitutionMatch(a, constitutionCode);
+                    boolean bMatch = isConstitutionMatch(b, constitutionCode);
+                    if (aMatch && !bMatch) return -1;
+                    if (!aMatch && bMatch) return 1;
+                    return 0;
+                })
+                .collect(Collectors.toList());
     }
 
     /**
      * 判断文章是否关联指定体质
      *
-     * @param article           文章
-     * @param constitutionCode  体质编码
+     * @param article 文章
+     * @param constitutionCode 体质编码
      * @return 是否匹配
      */
     private boolean isConstitutionMatch(Article article, String constitutionCode) {

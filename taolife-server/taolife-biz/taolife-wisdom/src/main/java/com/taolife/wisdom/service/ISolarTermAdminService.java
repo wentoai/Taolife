@@ -1,8 +1,11 @@
 package com.taolife.wisdom.service;
 
-import com.taolife.wisdom.param.*;
-import com.taolife.wisdom.vo.SolarTermAdminVO;
 import com.taolife.common.utils.PageResult;
+import com.taolife.wisdom.param.RemoveSolarTermAdminParam;
+import com.taolife.wisdom.param.SolarTermDetailAdminParam;
+import com.taolife.wisdom.param.SolarTermPageAdminParam;
+import com.taolife.wisdom.param.SolarTermSaveAdminParam;
+import com.taolife.wisdom.vo.SolarTermAdminVO;
 
 /**
  * 管理员节气服务接口

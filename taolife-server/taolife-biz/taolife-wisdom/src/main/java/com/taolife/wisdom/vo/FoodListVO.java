@@ -1,12 +1,10 @@
 package com.taolife.wisdom.vo;
 
+import java.io.Serializable;
 import lombok.Data;
 
-import java.io.Serializable;
-
 /**
- * 食材列表VO
- * 用于返回食材列表数据
+ * 食材列表VO 用于返回食材列表数据
  *
  * @author 文二
  * @date 2026-03-20

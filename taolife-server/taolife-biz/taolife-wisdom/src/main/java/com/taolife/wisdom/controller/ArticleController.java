@@ -1,18 +1,20 @@
 package com.taolife.wisdom.controller;
 
 import com.taolife.common.exception.ExceptionResult;
+import com.taolife.common.utils.PageResult;
 import com.taolife.wisdom.param.ArticleQueryParam;
 import com.taolife.wisdom.service.IArticleService;
 import com.taolife.wisdom.vo.ArticleDetailVO;
 import com.taolife.wisdom.vo.ArticleListVO;
-import com.taolife.common.utils.PageResult;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 文章控制器
- * 处理文章相关的HTTP请求
+ * 文章控制器 处理文章相关的HTTP请求
  *
  * @author 文二
  * @date 2026-03-21
@@ -26,8 +28,7 @@ public class ArticleController {
     private final IArticleService articleService;
 
     /**
-     * 获取文章列表
-     * 根据条件分页获取文章信息列表
+     * 获取文章列表 根据条件分页获取文章信息列表
      *
      * @param param 查询参数
      * @return 分页结果
@@ -39,8 +40,7 @@ public class ArticleController {
     }
 
     /**
-     * 获取文章详情
-     * 根据文章ID获取文章的详细信息
+     * 获取文章详情 根据文章ID获取文章的详细信息
      *
      * @param id 文章ID
      * @return 文章详细信息

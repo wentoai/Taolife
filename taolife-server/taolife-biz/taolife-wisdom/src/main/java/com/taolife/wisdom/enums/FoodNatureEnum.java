@@ -4,8 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
- * 食材性质枚举
- * 1-寒，2-凉，3-平，4-温，5-热
+ * 食材性质枚举 1-寒，2-凉，3-平，4-温，5-热
  *
  * @author 文二
  * @date 2026-03-20
@@ -14,39 +13,25 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum FoodNatureEnum {
 
-    /**
-     * 寒
-     */
+    /** 寒 */
     COLD(1, "寒"),
 
-    /**
-     * 凉
-     */
+    /** 凉 */
     COOL(2, "凉"),
 
-    /**
-     * 平
-     */
+    /** 平 */
     NEUTRAL(3, "平"),
 
-    /**
-     * 温
-     */
+    /** 温 */
     WARM(4, "温"),
 
-    /**
-     * 热
-     */
+    /** 热 */
     HOT(5, "热");
 
-    /**
-     * 性质值
-     */
+    /** 性质值 */
     private final Integer value;
 
-    /**
-     * 性质名称
-     */
+    /** 性质名称 */
     private final String name;
 
     /**

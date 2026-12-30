@@ -1,8 +1,7 @@
 package com.taolife.identity.param;
 
-import lombok.Data;
-
 import java.util.List;
+import lombok.Data;
 
 /**
  * 系统角色权限保存参数
@@ -13,8 +12,6 @@ import java.util.List;
 @Data
 public class SysRolePermissionParam {
 
-    /**
-     * 权限ID列表
-     */
+    /** 权限ID列表 */
     private List<String> permissionIds;
 }

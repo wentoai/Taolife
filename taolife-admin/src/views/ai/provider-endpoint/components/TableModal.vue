@@ -1,8 +1,8 @@
 <script setup lang="tsx">
+import type { FormInst } from 'naive-ui'
 import { useBoolean } from '@/hooks'
 import {
   createAiProviderEndpoint,
-  getAiProviderDetail,
   getAiProviderEndpointDetail,
   getEnabledAiProviderList,
   modifyAiProviderEndpointInfo,
@@ -22,7 +22,7 @@ const { bool: submitLoading, setTrue: startLoading, setFalse: endLoading } = use
 
 const modalType = ref<'add' | 'edit'>('add')
 const currentData = ref<Entity.AiProviderEndpointVO | null>(null)
-const modalRef = ref()
+const modalRef = ref<FormInst | null>(null)
 
 const providerOptions = ref<{ label: string; value: string }[]>([])
 
@@ -45,6 +45,7 @@ const REQUEST_TYPE_OPTIONS = [
 ]
 
 const formData = ref({
+  id: '',
   providerId: '',
   endpointType: 'model_api' as string,
   endpointUri: '',
@@ -65,7 +66,7 @@ const rules = {
 
 async function loadProviderOptions() {
   const res = await getEnabledAiProviderList()
-  providerOptions.value = res.data.map(item => ({
+  providerOptions.value = res.data.map((item) => ({
     label: item.providerName,
     value: item.id,
   }))
@@ -92,6 +93,7 @@ function open(type: 'add' | 'edit', data?: Entity.AiProviderEndpointVO) {
   } else {
     currentData.value = null
     formData.value = {
+      id: '',
       providerId: '',
       endpointType: 'model_api',
       endpointUri: '',
@@ -115,7 +117,7 @@ async function loadDetail(id: string) {
 defineExpose({ openModal: open })
 
 async function handleSubmit() {
-  modalRef.value?.validate(async (errors: any) => {
+  modalRef.value?.validate(async (errors) => {
     if (errors) return
 
     startLoading()
@@ -149,37 +151,18 @@ function handleClose() {
     style="width: 600px"
     @close="handleClose"
   >
-    <n-form
-      ref="modalRef"
-      :model="formData"
-      :rules="rules"
-      label-placement="left"
-      label-width="120"
-    >
+    <n-form ref="modalRef" :model="formData" :rules="rules" label-placement="left" label-width="120">
       <n-form-item label="厂商" path="providerId">
-        <NSelect
-          v-model:value="formData.providerId"
-          :options="providerOptions"
-          placeholder="请选择厂商"
-          filterable
-        />
+        <NSelect v-model:value="formData.providerId" :options="providerOptions" placeholder="请选择厂商" filterable />
       </n-form-item>
       <n-form-item label="端点类型" path="endpointType">
-        <NSelect
-          v-model:value="formData.endpointType"
-          :options="ENDPOINT_TYPE_OPTIONS"
-          placeholder="请选择"
-        />
+        <NSelect v-model:value="formData.endpointType" :options="ENDPOINT_TYPE_OPTIONS" placeholder="请选择" />
       </n-form-item>
       <n-form-item label="端点URI" path="endpointUri">
         <NInput v-model:value="formData.endpointUri" placeholder="如: /chat/completions" />
       </n-form-item>
       <n-form-item label="请求类型" path="requestType">
-        <NSelect
-          v-model:value="formData.requestType"
-          :options="REQUEST_TYPE_OPTIONS"
-          placeholder="请选择"
-        />
+        <NSelect v-model:value="formData.requestType" :options="REQUEST_TYPE_OPTIONS" placeholder="请选择" />
       </n-form-item>
       <n-form-item label="超时时间(ms)" path="timeoutMs">
         <NInputNumber v-model:value="formData.timeoutMs" :min="1000" :max="300000" />

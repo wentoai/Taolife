@@ -11,13 +11,9 @@ import lombok.Data;
 @Data
 public class ModifyAccountStatusAdminParam {
 
-    /**
-     * 账号ID
-     */
+    /** 账号ID */
     private String id;
 
-    /**
-     * 禁用标记（0：启用，1：禁用）
-     */
+    /** 禁用标记（0：启用，1：禁用） */
     private Integer isDisabled;
 }

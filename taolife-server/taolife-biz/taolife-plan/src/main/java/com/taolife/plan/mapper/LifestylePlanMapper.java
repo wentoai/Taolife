@@ -21,13 +21,14 @@ public interface LifestylePlanMapper extends BaseMapper<LifestylePlan> {
      * @return 生活方案对象
      */
     default LifestylePlan selectById(String id) {
-        return selectOneByQuery(
-            QueryWrapper.create()
-                .where(LifestylePlan::getId).eq(id)
-                .and(LifestylePlan::getIsDeleted).eq(0)
-                .and(LifestylePlan::getIsDisabled).eq(0)
-                .limit(1)
-        );
+        return selectOneByQuery(QueryWrapper.create()
+                .where(LifestylePlan::getId)
+                .eq(id)
+                .and(LifestylePlan::getIsDeleted)
+                .eq(0)
+                .and(LifestylePlan::getIsDisabled)
+                .eq(0)
+                .limit(1));
     }
 
     /**
@@ -39,22 +40,24 @@ public interface LifestylePlanMapper extends BaseMapper<LifestylePlan> {
     default String selectTagsById(String id) {
         QueryWrapper queryWrapper = QueryWrapper.create();
         queryWrapper.select("tags");
-        queryWrapper.where(LifestylePlan::getId).eq(id)
-         .and(LifestylePlan::getIsDeleted).eq(0)
-         .and(LifestylePlan::getIsDisabled).eq(0);
+        queryWrapper
+                .where(LifestylePlan::getId)
+                .eq(id)
+                .and(LifestylePlan::getIsDeleted)
+                .eq(0)
+                .and(LifestylePlan::getIsDisabled)
+                .eq(0);
         LifestylePlan plan = selectOneByQuery(queryWrapper);
         return plan != null ? plan.getTags() : null;
     }
 
-    /**
-     * 管理后台：根据ID查询（仅过滤已删除）
-     */
+    /** 管理后台：根据ID查询（仅过滤已删除） */
     default LifestylePlan selectByIdForAdmin(String id) {
-        return selectOneByQuery(
-            QueryWrapper.create()
-                .where(LifestylePlan::getId).eq(id)
-                .and(LifestylePlan::getIsDeleted).eq(0)
-                .limit(1)
-        );
+        return selectOneByQuery(QueryWrapper.create()
+                .where(LifestylePlan::getId)
+                .eq(id)
+                .and(LifestylePlan::getIsDeleted)
+                .eq(0)
+                .limit(1));
     }
 }

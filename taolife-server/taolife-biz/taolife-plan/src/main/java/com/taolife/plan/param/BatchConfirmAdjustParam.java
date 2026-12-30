@@ -2,9 +2,8 @@ package com.taolife.plan.param;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
-import lombok.Data;
-
 import java.util.List;
+import lombok.Data;
 
 /**
  * 批量确认AI调整参数

@@ -1,6 +1,9 @@
 package com.taolife.identity.service.impl;
 
 import com.mybatisflex.core.paginate.Page;
+import com.taolife.common.exception.BusinessException;
+import com.taolife.common.exception.ExceptionCode;
+import com.taolife.common.utils.PageResult;
 import com.taolife.identity.entity.Account;
 import com.taolife.identity.entity.User;
 import com.taolife.identity.entity.UserPreference;
@@ -10,18 +13,14 @@ import com.taolife.identity.mapper.UserPreferenceMapper;
 import com.taolife.identity.param.AccountPageAdminParam;
 import com.taolife.identity.param.ModifyAccountStatusAdminParam;
 import com.taolife.identity.param.ModifyMemberLevelAdminParam;
-import com.taolife.identity.vo.AccountDetailAdminVO;
-import com.taolife.identity.vo.AccountAdminVO;
-import com.taolife.common.exception.BusinessException;
-import com.taolife.common.exception.ExceptionCode;
-import com.taolife.common.utils.PageResult;
 import com.taolife.identity.service.IAccountAdminService;
+import com.taolife.identity.vo.AccountAdminVO;
+import com.taolife.identity.vo.AccountDetailAdminVO;
+import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
 
 /**
  * 管理后台小程序账号服务实现
@@ -39,8 +38,7 @@ public class AccountAdminServiceImpl implements IAccountAdminService {
     private final UserPreferenceMapper userPreferenceMapper;
 
     /**
-     * 分页查询账号列表
-     * 根据关键词、会员等级、日期范围等条件分页查询
+     * 分页查询账号列表 根据关键词、会员等级、日期范围等条件分页查询
      *
      * @param param 查询参数
      * @return 分页后的账号列表
@@ -55,15 +53,14 @@ public class AccountAdminServiceImpl implements IAccountAdminService {
                 param.getKeyword(),
                 param.getMemberLevel(),
                 param.getStartDate(),
-                param.getEndDate()
-        );
+                param.getEndDate());
 
-        return new PageResult<>(page.getRecords().stream().map(this::convertToVO).toList(), pageNo, pageSize, page.getTotalRow());
+        return new PageResult<>(
+                page.getRecords().stream().map(this::convertToVO).toList(), pageNo, pageSize, page.getTotalRow());
     }
 
     /**
-     * 获取账号详情
-     * 根据ID查询账号详细信息，包含用户信息和健康数据
+     * 获取账号详情 根据ID查询账号详细信息，包含用户信息和健康数据
      *
      * @param id 账号ID
      * @return 账号详细信息
@@ -104,8 +101,7 @@ public class AccountAdminServiceImpl implements IAccountAdminService {
     }
 
     /**
-     * 修改账号状态
-     * 启用或禁用指定账号
+     * 修改账号状态 启用或禁用指定账号
      *
      * @param param 状态修改参数（包含账号ID和禁用标记）
      */
@@ -123,8 +119,7 @@ public class AccountAdminServiceImpl implements IAccountAdminService {
     }
 
     /**
-     * 修改会员等级
-     * 修改指定账号的会员等级和过期时间
+     * 修改会员等级 修改指定账号的会员等级和过期时间
      *
      * @param param 会员等级修改参数（包含账号ID、等级、过期时间）
      */
@@ -139,8 +134,11 @@ public class AccountAdminServiceImpl implements IAccountAdminService {
         account.setMemberExpireTime(param.getMemberExpireTime());
         account.setUpdateTime(LocalDateTime.now());
         accountMapper.update(account);
-        log.info("修改会员等级：id={}，memberLevel={}，memberExpireTime={}",
-                param.getId(), param.getMemberLevel(), param.getMemberExpireTime());
+        log.info(
+                "修改会员等级：id={}，memberLevel={}，memberExpireTime={}",
+                param.getId(),
+                param.getMemberLevel(),
+                param.getMemberExpireTime());
     }
 
     private AccountAdminVO convertToVO(Account account) {

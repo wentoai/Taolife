@@ -47,7 +47,7 @@ const columns: DataTableColumns<Entity.MemberGrowthRecordAdminVO> = [
     title: '来源',
     key: 'growthSource',
     width: 100,
-    render: row => growthSourceMap[row.growthSource ?? 0] ?? '-',
+    render: (row) => growthSourceMap[row.growthSource ?? 0] ?? '-',
   },
   { title: '业务类型', key: 'businessType', width: 120 },
   { title: '备注', key: 'remark', ellipsis: { tooltip: true } },
@@ -95,7 +95,13 @@ onMounted(() => {
     <n-card>
       <n-flex justify="space-between" align="center">
         <n-flex>
-          <n-input v-model:value="searchAccountId" placeholder="账号ID" clearable style="width: 240px" @keydown.enter="handleSearch" />
+          <n-input
+            v-model:value="searchAccountId"
+            placeholder="账号ID"
+            clearable
+            style="width: 240px"
+            @keydown.enter="handleSearch"
+          />
           <NButton type="primary" @click="handleSearch">查询</NButton>
           <NButton @click="handleReset">重置</NButton>
         </n-flex>
@@ -113,7 +119,13 @@ onMounted(() => {
       </NSpace>
     </n-card>
 
-    <n-modal v-model:show="adjustVisible" preset="card" title="调整成长值" class="w-500px" :segmented="{ content: true, action: true }">
+    <n-modal
+      v-model:show="adjustVisible"
+      preset="card"
+      title="调整成长值"
+      class="w-500px"
+      :segmented="{ content: true, action: true }"
+    >
       <n-form label-placement="left" :label-width="80">
         <n-form-item label="账号ID">
           <n-input v-model:value="adjustForm.accountId" placeholder="请输入账号ID" />

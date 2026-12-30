@@ -1,8 +1,7 @@
 package com.taolife.fee.param;
 
-import lombok.Data;
-
 import java.io.Serializable;
+import lombok.Data;
 
 /**
  * 成长等级分页查询参数

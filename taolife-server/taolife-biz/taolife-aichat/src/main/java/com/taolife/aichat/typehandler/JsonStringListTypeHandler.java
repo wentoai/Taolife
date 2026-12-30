@@ -1,20 +1,18 @@
 package com.taolife.aichat.typehandler;
 
-import org.apache.ibatis.type.BaseTypeHandler;
-import org.apache.ibatis.type.JdbcType;
-import tools.jackson.core.type.TypeReference;
-import tools.jackson.databind.ObjectMapper;
-
 import java.sql.CallableStatement;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Collections;
 import java.util.List;
+import org.apache.ibatis.type.BaseTypeHandler;
+import org.apache.ibatis.type.JdbcType;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 /**
- * JSON 字符串数组类型处理器
- * Java List&lt;String&gt; 与 PostgreSQL jsonb 文本互转。
+ * JSON 字符串数组类型处理器 Java List&lt;String&gt; 与 PostgreSQL jsonb 文本互转。
  *
  * @author 文二
  */
@@ -24,7 +22,8 @@ public class JsonStringListTypeHandler extends BaseTypeHandler<List<String>> {
     private static final TypeReference<List<String>> LIST_TYPE = new TypeReference<>() {};
 
     @Override
-    public void setNonNullParameter(PreparedStatement ps, int i, List<String> parameter, JdbcType jdbcType) throws SQLException {
+    public void setNonNullParameter(PreparedStatement ps, int i, List<String> parameter, JdbcType jdbcType)
+            throws SQLException {
         try {
             ps.setString(i, OBJECT_MAPPER.writeValueAsString(parameter));
         } catch (Exception e) {

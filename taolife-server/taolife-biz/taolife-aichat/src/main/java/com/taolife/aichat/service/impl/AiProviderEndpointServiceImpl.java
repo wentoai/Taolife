@@ -4,8 +4,8 @@ import com.mybatisflex.core.paginate.Page;
 import com.taolife.aichat.entity.AiProvider;
 import com.taolife.aichat.entity.AiProviderEndpoint;
 import com.taolife.aichat.enums.AiEndpointTypeEnum;
-import com.taolife.aichat.mapper.AiProviderMapper;
 import com.taolife.aichat.mapper.AiProviderEndpointMapper;
+import com.taolife.aichat.mapper.AiProviderMapper;
 import com.taolife.aichat.param.AiProviderEndpointPageParam;
 import com.taolife.aichat.param.AiProviderEndpointSaveParam;
 import com.taolife.aichat.param.AiRemoveParam;
@@ -15,13 +15,12 @@ import com.taolife.aichat.vo.AiProviderEndpointVO;
 import com.taolife.common.exception.BusinessException;
 import com.taolife.common.exception.ExceptionCode;
 import com.taolife.common.utils.PageResult;
+import java.time.LocalDateTime;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
-import java.util.List;
 
 /**
  * AI厂商端点配置服务实现
@@ -185,14 +184,15 @@ public class AiProviderEndpointServiceImpl implements IAiProviderEndpointService
      */
     @Override
     public List<AiProviderEndpointVO> getEndpointsByProviderId(String providerId) {
-        return aiProviderEndpointMapper.selectByProviderId(providerId)
-                .stream().map(this::convertToVO).toList();
+        return aiProviderEndpointMapper.selectByProviderId(providerId).stream()
+                .map(this::convertToVO)
+                .toList();
     }
 
     /**
      * 根据厂商ID和端点类型获取端点
      *
-     * @param providerId   厂商ID
+     * @param providerId 厂商ID
      * @param endpointType 端点类型
      * @return 端点详情VO
      */

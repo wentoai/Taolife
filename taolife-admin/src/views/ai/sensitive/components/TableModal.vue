@@ -1,4 +1,5 @@
 <script setup lang="tsx">
+import type { FormInst, FormRules } from 'naive-ui'
 import { useBoolean } from '@/hooks'
 import { createSensitiveWord, getSensitiveWordDetail, modifySensitiveWordInfo } from '@/service/api/ai'
 import { NButton, NForm, NFormItem, NInput, NSelect, NSpace } from 'naive-ui'
@@ -16,9 +17,10 @@ const { bool: submitLoading, setTrue: startLoading, setFalse: endLoading } = use
 
 const modalType = ref<'add' | 'edit'>('add')
 const currentData = ref<Entity.SensitiveWordVO | null>(null)
-const modalRef = ref()
+const modalRef = ref<FormInst | null>(null)
 
 const formData = ref({
+  id: '',
   word: '',
   wordType: 1 as number,
   severity: 1 as number,
@@ -27,7 +29,7 @@ const formData = ref({
   isEnabled: 1 as number,
 })
 
-const rules = {
+const rules: FormRules = {
   word: { required: true, message: '请输入敏感词', trigger: 'blur' },
   wordType: { required: true, type: 'number', message: '请选择类型', trigger: 'change' },
   severity: { required: true, type: 'number', message: '请选择严重程度', trigger: 'change' },
@@ -51,6 +53,7 @@ function open(type: 'add' | 'edit', data?: Entity.SensitiveWordVO) {
   } else {
     currentData.value = null
     formData.value = {
+      id: '',
       word: '',
       wordType: 1,
       severity: 1,
@@ -71,7 +74,7 @@ async function loadDetail(id: string) {
 defineExpose({ openModal: open })
 
 async function handleSubmit() {
-  modalRef.value?.validate(async (errors: any) => {
+  modalRef.value?.validate(async (errors) => {
     if (errors) return
 
     startLoading()
@@ -105,13 +108,7 @@ function handleClose() {
     style="width: 500px"
     @close="handleClose"
   >
-    <n-form
-      ref="modalRef"
-      :model="formData"
-      :rules="rules"
-      label-placement="left"
-      label-width="100"
-    >
+    <n-form ref="modalRef" :model="formData" :rules="rules" label-placement="left" label-width="100">
       <n-form-item label="敏感词" path="word">
         <n-input v-model:value="formData.word" placeholder="请输入敏感词" />
       </n-form-item>

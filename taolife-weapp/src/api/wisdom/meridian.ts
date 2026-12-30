@@ -3,15 +3,15 @@
  * 封装经络和穴位相关的API调用
  */
 
-import { get } from '@/utils/request';
+import { get } from '@/utils/request'
 import type {
   MeridianQueryParam,
   MeridianPageResult,
   MeridianDetail,
   AcupointQueryParam,
   AcupointPageResult,
-  AcupointDetail
-} from '@/types/biz/wisdom/meridian';
+  AcupointDetail,
+} from '@/types/biz/wisdom/meridian'
 
 /**
  * 获取经络列表
@@ -21,8 +21,8 @@ import type {
  * @returns 分页结果
  */
 export const getMeridianPage = async (param: MeridianQueryParam) => {
-  return get<MeridianPageResult>('/api/wisdom/meridian/getMeridianPage', param);
-};
+  return get<MeridianPageResult>('/api/wisdom/meridian/getMeridianPage', param)
+}
 
 /**
  * 获取经络详情
@@ -32,8 +32,8 @@ export const getMeridianPage = async (param: MeridianQueryParam) => {
  * @returns 经络详情
  */
 export const getMeridianDetail = async (id: string) => {
-  return get<MeridianDetail>('/api/wisdom/meridian/getMeridianDetail', { id });
-};
+  return get<MeridianDetail>('/api/wisdom/meridian/getMeridianDetail', { id })
+}
 
 /**
  * 获取穴位列表
@@ -43,8 +43,8 @@ export const getMeridianDetail = async (id: string) => {
  * @returns 分页结果
  */
 export const getAcupointPage = async (param: AcupointQueryParam) => {
-  return get<AcupointPageResult>('/api/wisdom/acupoint/getAcupointPage', param);
-};
+  return get<AcupointPageResult>('/api/wisdom/acupoint/getAcupointPage', param)
+}
 
 /**
  * 获取穴位详情
@@ -54,5 +54,5 @@ export const getAcupointPage = async (param: AcupointQueryParam) => {
  * @returns 穴位详情
  */
 export const getAcupointDetail = async (id: string) => {
-  return get<AcupointDetail>('/api/wisdom/acupoint/getAcupointDetail', { id });
-};
+  return get<AcupointDetail>('/api/wisdom/acupoint/getAcupointDetail', { id })
+}

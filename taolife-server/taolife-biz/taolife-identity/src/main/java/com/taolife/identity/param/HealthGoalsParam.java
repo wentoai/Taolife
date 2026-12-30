@@ -1,12 +1,9 @@
 package com.taolife.identity.param;
 
+import java.util.List;
 import lombok.Data;
 
-import java.util.List;
-
-/**
- * 健康目标参数
- */
+/** 健康目标参数 */
 @Data
 public class HealthGoalsParam {
 

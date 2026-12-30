@@ -5,10 +5,9 @@ import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.taolife.plan.entity.PlanTask;
 import com.taolife.plan.param.PlanTaskQueryParam;
-import org.apache.ibatis.annotations.Mapper;
-
 import java.time.LocalDate;
 import java.util.List;
+import org.apache.ibatis.annotations.Mapper;
 
 /**
  * 方案任务Mapper接口
@@ -27,10 +26,7 @@ public interface PlanTaskMapper extends BaseMapper<PlanTask> {
      */
     default PlanTask selectById(String id) {
         return selectOneByQuery(
-            QueryWrapper.create()
-                .where(PlanTask::getId).eq(id)
-                .limit(1)
-        );
+                QueryWrapper.create().where(PlanTask::getId).eq(id).limit(1));
     }
 
     /**
@@ -70,9 +66,7 @@ public interface PlanTaskMapper extends BaseMapper<PlanTask> {
      */
     default List<PlanTask> selectAllByUserPlanId(String userPlanId) {
         return selectListByQuery(
-            QueryWrapper.create()
-                .where(PlanTask::getUserPlanId).eq(userPlanId)
-        );
+                QueryWrapper.create().where(PlanTask::getUserPlanId).eq(userPlanId));
     }
 
     /**
@@ -82,11 +76,11 @@ public interface PlanTaskMapper extends BaseMapper<PlanTask> {
      * @return 未完成任务数
      */
     default long countPendingByUserPlanId(String userPlanId) {
-        return selectCountByQuery(
-            QueryWrapper.create()
-                .where(PlanTask::getUserPlanId).eq(userPlanId)
-                .and(PlanTask::getStatus).eq(1)
-        );
+        return selectCountByQuery(QueryWrapper.create()
+                .where(PlanTask::getUserPlanId)
+                .eq(userPlanId)
+                .and(PlanTask::getStatus)
+                .eq(1));
     }
 
     /**
@@ -97,9 +91,7 @@ public interface PlanTaskMapper extends BaseMapper<PlanTask> {
      */
     default long countByUserPlanId(String userPlanId) {
         return selectCountByQuery(
-            QueryWrapper.create()
-                .where(PlanTask::getUserPlanId).eq(userPlanId)
-        );
+                QueryWrapper.create().where(PlanTask::getUserPlanId).eq(userPlanId));
     }
 
     /**
@@ -109,11 +101,11 @@ public interface PlanTaskMapper extends BaseMapper<PlanTask> {
      * @return 已完成任务数
      */
     default long countCompletedByUserPlanId(String userPlanId) {
-        return selectCountByQuery(
-            QueryWrapper.create()
-                .where(PlanTask::getUserPlanId).eq(userPlanId)
-                .and(PlanTask::getStatus).eq(2)
-        );
+        return selectCountByQuery(QueryWrapper.create()
+                .where(PlanTask::getUserPlanId)
+                .eq(userPlanId)
+                .and(PlanTask::getStatus)
+                .eq(2));
     }
 
     /**
@@ -124,49 +116,50 @@ public interface PlanTaskMapper extends BaseMapper<PlanTask> {
      * @return 任务列表
      */
     default List<PlanTask> selectByUserPlanIdAndDate(String userPlanId, LocalDate taskDate) {
-        return selectListByQuery(
-            QueryWrapper.create()
-                .where(PlanTask::getUserPlanId).eq(userPlanId)
-                .and(PlanTask::getTaskDate).eq(taskDate)
-                .orderBy(PlanTask::getCreateTime, false)
-        );
+        return selectListByQuery(QueryWrapper.create()
+                .where(PlanTask::getUserPlanId)
+                .eq(userPlanId)
+                .and(PlanTask::getTaskDate)
+                .eq(taskDate)
+                .orderBy(PlanTask::getCreateTime, false));
     }
 
     /**
      * 统计某方案下指定类型的任务总数
      *
      * @param userPlanId 用户方案ID
-     * @param planType   方案类型
+     * @param planType 方案类型
      * @return 任务总数
      */
     default long countByUserPlanIdAndType(String userPlanId, Integer planType) {
-        return selectCountByQuery(
-            QueryWrapper.create()
-                .where(PlanTask::getUserPlanId).eq(userPlanId)
-                .and(PlanTask::getPlanType).eq(planType)
-        );
+        return selectCountByQuery(QueryWrapper.create()
+                .where(PlanTask::getUserPlanId)
+                .eq(userPlanId)
+                .and(PlanTask::getPlanType)
+                .eq(planType));
     }
 
     /**
      * 统计某方案下指定类型已完成的任务数（status=2）
      *
      * @param userPlanId 用户方案ID
-     * @param planType   方案类型
+     * @param planType 方案类型
      * @return 已完成任务数
      */
     default long countCompletedByUserPlanIdAndType(String userPlanId, Integer planType) {
-        return selectCountByQuery(
-            QueryWrapper.create()
-                .where(PlanTask::getUserPlanId).eq(userPlanId)
-                .and(PlanTask::getPlanType).eq(planType)
-                .and(PlanTask::getStatus).eq(2)
-        );
+        return selectCountByQuery(QueryWrapper.create()
+                .where(PlanTask::getUserPlanId)
+                .eq(userPlanId)
+                .and(PlanTask::getPlanType)
+                .eq(planType)
+                .and(PlanTask::getStatus)
+                .eq(2));
     }
 
     /**
      * 管理后台分页查询方案任务列表
      *
-     * @param page       分页参数
+     * @param page 分页参数
      * @param userPlanId 用户方案ID（可选）
      * @return 分页结果
      */

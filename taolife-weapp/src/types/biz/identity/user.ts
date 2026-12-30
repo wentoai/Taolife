@@ -9,15 +9,15 @@
  */
 export interface UserBasicInfo {
   /** 账号ID */
-  accountId: string;
+  accountId: string
   /** 昵称 */
-  nickname: string;
+  nickname: string
   /** 头像URL */
-  avatarUrl: string;
+  avatarUrl: string
   /** 性别：0-未知，1-男，2-女 */
-  gender: number;
+  gender: number
   /** 会员等级：0-普通用户，1-月卡会员，2-年卡会员，3-终身会员 */
-  memberLevel: number;
+  memberLevel: number
 }
 
 /**
@@ -26,13 +26,13 @@ export interface UserBasicInfo {
  */
 export interface WxLoginResult {
   /** 访问令牌 */
-  accessToken: string;
+  accessToken: string
   /** 刷新令牌 */
-  refreshToken: string;
+  refreshToken: string
   /** 用户基本信息 */
-  userInfo: UserBasicInfo;
+  userInfo: UserBasicInfo
   /** 是否新用户 */
-  isNewUser: boolean;
+  isNewUser: boolean
 }
 
 /**
@@ -41,18 +41,18 @@ export interface WxLoginResult {
  */
 export interface WxLoginParam {
   /** 微信登录code */
-  code: string;
+  code: string
   /** 手机号获取凭证（暂时注释）
   phoneCode?: string;
    */
   /** 用户昵称（可选） */
-  nickname?: string;
+  nickname?: string
   /** 用户头像（可选） */
-  avatarUrl?: string;
+  avatarUrl?: string
   /** 性别：0-未知，1-男，2-女（可选） */
-  gender?: number;
+  gender?: number
   /** 邀请码（可选） */
-  inviteCode?: string;
+  inviteCode?: string
 }
 
 /**
@@ -61,33 +61,33 @@ export interface WxLoginParam {
  */
 export interface UserInfoVO {
   /** 账号ID */
-  accountId: string;
+  accountId: string
   /** 昵称 */
-  nickname: string;
+  nickname: string
   /** 头像URL */
-  avatarUrl: string;
+  avatarUrl: string
   /** 手机号 */
-  phone: string;
+  phone: string
   /** 性别：0-未知，1-男，2-女 */
-  gender: number;
+  gender: number
   /** 生日 */
-  birthday: string;
+  birthday: string
   /** 会员等级：0-普通用户，1-月卡会员，2-年卡会员，3-终身会员 */
-  memberLevel: number;
+  memberLevel: number
   /** 会员过期时间 */
-  memberExpireTime: string;
+  memberExpireTime: string
   /** 总积分 */
-  totalPoints: number;
+  totalPoints: number
   /** 可用积分 */
-  availablePoints: number;
+  availablePoints: number
   /** 创建时间 */
-  createTime: string;
+  createTime: string
   /** 点赞数 */
-  likeCount?: number;
+  likeCount?: number
   /** 收藏数 */
-  collectCount?: number;
+  collectCount?: number
   /** 关注数 */
-  followingCount?: number;
+  followingCount?: number
 }
 
 /**
@@ -96,11 +96,11 @@ export interface UserInfoVO {
  */
 export interface UserInfoParam {
   /** 昵称（可选） */
-  nickname?: string;
+  nickname?: string
   /** 头像URL（可选） */
-  avatarUrl?: string;
+  avatarUrl?: string
   /** 性别：0-未知，1-男，2-女（可选） */
-  gender?: number;
+  gender?: number
   /** 生日（可选） */
-  birthday?: string;
+  birthday?: string
 }

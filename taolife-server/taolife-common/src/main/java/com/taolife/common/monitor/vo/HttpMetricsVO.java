@@ -2,9 +2,7 @@ package com.taolife.common.monitor.vo;
 
 import lombok.Data;
 
-/**
- * HTTP 请求指标
- */
+/** HTTP 请求指标 */
 @Data
 public class HttpMetricsVO {
     /** 最近 1 分钟请求数 */

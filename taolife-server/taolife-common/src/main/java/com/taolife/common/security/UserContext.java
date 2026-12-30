@@ -3,66 +3,45 @@ package com.taolife.common.security;
 import java.util.List;
 
 /**
- * 用户上下文
- * 用于在业务层获取当前登录用户的信息
- * 使用ThreadLocal存储，确保线程安全
+ * 用户上下文 用于在业务层获取当前登录用户的信息 使用ThreadLocal存储，确保线程安全
  *
  * @author 文二
  * @date 2026-03-16
  */
 public class UserContext {
 
-    /**
-     * 用户上下文ThreadLocal变量
-     */
+    /** 用户上下文ThreadLocal变量 */
     private static final ThreadLocal<UserContext> CONTEXT = new ThreadLocal<>();
 
-    /**
-     * 用户ID（账号ID）
-     */
+    /** 用户ID（账号ID） */
     private String accountId;
 
-    /**
-     * 用户昵称
-     */
+    /** 用户昵称 */
     private String nickname;
 
-    /**
-     * 用户头像URL
-     */
+    /** 用户头像URL */
     private String avatarUrl;
 
-    /**
-     * 会员等级
-     */
+    /** 会员等级 */
     private Integer memberLevel;
 
-    /**
-     * 会员过期时间
-     */
+    /** 会员过期时间 */
     private String memberExpireTime;
 
-    /**
-     * 登录Token
-     */
+    /** 登录Token */
     private String token;
 
-    /**
-     * 用户角色列表
-     */
+    /** 用户角色列表 */
     private List<String> roles;
 
-    /**
-     * 默认构造函数
-     */
-    public UserContext() {
-    }
+    /** 默认构造函数 */
+    public UserContext() {}
 
     /**
      * 全参数构造函数
      *
      * @param accountId 账号ID
-     * @param nickname  昵称
+     * @param nickname 昵称
      */
     public UserContext(String accountId, String nickname) {
         this.accountId = accountId;
@@ -87,10 +66,7 @@ public class UserContext {
         CONTEXT.set(context);
     }
 
-    /**
-     * 清除当前用户上下文
-     * 在请求结束时调用，防止内存泄漏
-     */
+    /** 清除当前用户上下文 在请求结束时调用，防止内存泄漏 */
     public static void clear() {
         CONTEXT.remove();
     }
@@ -173,19 +149,16 @@ public class UserContext {
         this.roles = roles;
     }
 
-    /**
-     * 检查用户是否拥有指定角色
-     */
+    /** 检查用户是否拥有指定角色 */
     public boolean hasRole(String roleCode) {
         return roles != null && roles.contains(roleCode);
     }
 
     @Override
     public String toString() {
-        return "UserContext{" +
-                "accountId='" + accountId + '\'' +
-                ", nickname='" + nickname + '\'' +
-                ", memberLevel=" + memberLevel +
-                '}';
+        return "UserContext{" + "accountId='"
+                + accountId + '\'' + ", nickname='"
+                + nickname + '\'' + ", memberLevel="
+                + memberLevel + '}';
     }
 }

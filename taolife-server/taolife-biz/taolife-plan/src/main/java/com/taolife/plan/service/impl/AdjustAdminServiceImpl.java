@@ -25,8 +25,8 @@ public class AdjustAdminServiceImpl implements IAdjustAdminService {
     /**
      * 分页查询方案调整记录
      *
-     * @param pageNo     页码
-     * @param pageSize   每页条数
+     * @param pageNo 页码
+     * @param pageSize 每页条数
      * @param userPlanId 用户方案ID（可选）
      * @return 分页结果
      */

@@ -6,5 +6,6 @@
   "semi": false,
   "singleQuote": true,
   "trailingComma": "all",
-  "vueIndentScriptAndStyle": false
+  "vueIndentScriptAndStyle": false,
+  "ignorePatterns": ["dist", "node_modules", "pnpm-lock.yaml"]
 }

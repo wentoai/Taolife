@@ -15,17 +15,16 @@ import org.apache.ibatis.annotations.Mapper;
 public interface UserFollowMapper extends BaseMapper<UserFollow> {
 
     /**
-     * 统计关注数
-     * 查询指定账号的关注数量
+     * 统计关注数 查询指定账号的关注数量
      *
      * @param accountId 账号ID
      * @return 关注数
      */
     default long countFollowing(String accountId) {
-        return selectCountByQuery(
-            QueryWrapper.create()
-                .where(UserFollow::getFollowerId).eq(accountId)
-                .and(UserFollow::getIsDeleted).eq(0)
-        );
+        return selectCountByQuery(QueryWrapper.create()
+                .where(UserFollow::getFollowerId)
+                .eq(accountId)
+                .and(UserFollow::getIsDeleted)
+                .eq(0));
     }
 }

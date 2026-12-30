@@ -1,34 +1,29 @@
 <template>
   <view class="message-actions">
-    <view
-      v-for="action in visibleActions"
-      :key="action.name"
-      class="action-item"
-      @click="handleAction(action)"
-    >
+    <view v-for="action in visibleActions" :key="action.name" class="action-item" @click="handleAction(action)">
       <view :class="action.iconClass" class="action-icon"></view>
     </view>
   </view>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed } from 'vue'
 
 /**
  * 操作按钮类型
  */
-type ActionType = 'copy' | 'replay' | 'delete';
+type ActionType = 'copy' | 'replay' | 'delete'
 
 /**
  * 操作按钮配置
  */
 interface ActionConfig {
   /** 操作名称 */
-  name: ActionType;
+  name: ActionType
   /** 图标类名 */
-  iconClass: string;
+  iconClass: string
   /** 是否显示 */
-  show: boolean;
+  show: boolean
 }
 
 /**
@@ -37,7 +32,7 @@ interface ActionConfig {
 const props = withDefaults(
   defineProps<{
     /** 操作按钮配置 */
-    actions?: ActionConfig[];
+    actions?: ActionConfig[]
   }>(),
   {
     actions: () => [
@@ -52,28 +47,28 @@ const props = withDefaults(
         show: true,
       },
     ],
-  }
-);
+  },
+)
 
 /**
  * 组件事件
  */
 const emit = defineEmits<{
   /** 操作点击事件 */
-  (e: 'action', name: ActionType): void;
-}>();
+  (e: 'action', name: ActionType): void
+}>()
 
 /**
  * 过滤出需要显示的操作按钮
  */
-const visibleActions = computed(() => props.actions.filter(a => a.show));
+const visibleActions = computed(() => props.actions.filter((a) => a.show))
 
 /**
  * 处理操作点击
  */
 const handleAction = (action: ActionConfig) => {
-  emit('action', action.name);
-};
+  emit('action', action.name)
+}
 </script>
 
 <style lang="scss">

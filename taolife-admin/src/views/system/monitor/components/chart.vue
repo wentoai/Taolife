@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useEcharts } from '@/hooks'
 import type { ECOption } from '@/hooks'
-import { graphic } from 'echarts'
+import { graphic } from 'echarts/core'
 
 const lineOptions = ref<ECOption>({
   tooltip: {

@@ -11,23 +11,15 @@ import lombok.Data;
 @Data
 public class PlanCycleReportVO {
 
-    /**
-     * 报告ID
-     */
+    /** 报告ID */
     private String id;
 
-    /**
-     * 被总结的方案ID
-     */
+    /** 被总结的方案ID */
     private String planId;
 
-    /**
-     * 触发总结的新方案ID
-     */
+    /** 触发总结的新方案ID */
     private String newPlanId;
 
-    /**
-     * 报告内容（Markdown）
-     */
+    /** 报告内容（Markdown） */
     private String reportContent;
 }

@@ -13,7 +13,7 @@
         class="custom-header"
         :style="{
           marginTop: capsulePosition.top + 'px',
-          height: (capsulePosition.height + 4) + 'px',
+          height: capsulePosition.height + 4 + 'px',
         }"
       >
         <view class="header-left">
@@ -48,11 +48,7 @@
 
         <!-- 会话列表 -->
         <view v-else class="session-list">
-          <t-swipe-cell
-            v-for="session in sessionList"
-            :key="session.sessionId"
-            custom-style="border-radius: 24rpx"
-          >
+          <t-swipe-cell v-for="session in sessionList" :key="session.sessionId" custom-style="border-radius: 24rpx">
             <view class="session-card" @click="handleSessionClick(session)">
               <view class="session-card-icon">
                 <view class="i-solar:chat-round-dots-outline" />
@@ -83,171 +79,172 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, computed } from 'vue';
-import { getSessionPage, removeSession } from '@/api/ai/chat';
-import type { Session } from '@/types/biz/ai/chat';
-import { getCapsulePosition } from '@/utils/capsule';
-import TDrawer from '@tdesign/uniapp/drawer/drawer.vue';
-import TLoading from '@tdesign/uniapp/loading/loading.vue';
-import TSwipeCell from '@tdesign/uniapp/swipe-cell/swipe-cell.vue';
-import TLEmpty from '@/components/TLEmpty/index.vue';
+import { ref, watch, computed } from 'vue'
+import { getSessionPage, removeSession } from '@/api/ai/chat'
+import type { Session } from '@/types/biz/ai/chat'
+import { getCapsulePosition } from '@/utils/capsule'
+import TDrawer from '@tdesign/uniapp/drawer/drawer.vue'
+import TLoading from '@tdesign/uniapp/loading/loading.vue'
+import TSwipeCell from '@tdesign/uniapp/swipe-cell/swipe-cell.vue'
+import TLEmpty from '@/components/TLEmpty/index.vue'
 
 /**
  * 组件属性
  */
 const props = defineProps<{
   /** 是否显示抽屉 */
-  visible: boolean;
-}>();
+  visible: boolean
+}>()
 
 /**
  * 组件事件
  */
 const emit = defineEmits<{
   /** 关闭抽屉 */
-  (e: 'update:visible', value: boolean): void;
+  (e: 'update:visible', value: boolean): void
   /** 选择会话 */
-  (e: 'select', session: Session): void;
+  (e: 'select', session: Session): void
   /** 新建会话 */
-  (e: 'create'): void;
-}>();
-
+  (e: 'create'): void
+}>()
 
 /**
  * 会话列表
  */
-const sessionList = ref<Session[]>([]);
+const sessionList = ref<Session[]>([])
 
 /**
  * 加载状态
  */
-const loading = ref(false);
+const loading = ref(false)
 
 /**
  * 当前页码
  */
-const currentPage = ref(1);
+const currentPage = ref(1)
 
 /**
  * 每页数量
  */
-const pageSize = ref(20);
+const pageSize = ref(20)
 
 /**
  * 是否还有更多数据
  */
-const hasMore = ref(true);
+const hasMore = ref(true)
 
 /**
  * 胶囊位置信息
  */
-const capsulePosition = computed(() => getCapsulePosition());
+const capsulePosition = computed(() => getCapsulePosition())
 
 /**
  * 监听visible变化，显示时加载数据
  */
-watch(() => props.visible, (newVal) => {
-  if (newVal) {
-    loadSessions();
-  }
-});
+watch(
+  () => props.visible,
+  (newVal) => {
+    if (newVal) {
+      loadSessions()
+    }
+  },
+)
 
 /**
  * 加载会话列表
  */
 const loadSessions = async (isLoadMore = false) => {
   if (loading.value) {
-    return;
+    return
   }
 
-  loading.value = true;
+  loading.value = true
 
   try {
     const result = await getSessionPage({
       pageNo: currentPage.value,
       pageSize: pageSize.value,
-    });
+    })
 
     if (result.list && result.list.length > 0) {
       if (isLoadMore) {
-        sessionList.value = [...sessionList.value, ...result.list];
+        sessionList.value = [...sessionList.value, ...result.list]
       } else {
-        sessionList.value = result.list;
+        sessionList.value = result.list
       }
 
       // 判断是否还有更多数据
-      hasMore.value = result.list.length >= pageSize.value;
+      hasMore.value = result.list.length >= pageSize.value
     } else {
-      hasMore.value = false;
+      hasMore.value = false
     }
   } catch (error) {
-    console.error('加载会话列表失败', error);
+    console.error('加载会话列表失败', error)
     uni.showToast({
       title: '加载失败',
       icon: 'none',
-    });
+    })
   } finally {
-    loading.value = false;
+    loading.value = false
   }
-};
+}
 
 /**
  * 加载更多
  */
 const loadMore = () => {
-  currentPage.value++;
-  loadSessions(true);
-};
+  currentPage.value++
+  loadSessions(true)
+}
 
 /**
  * 点击会话
  */
 const handleSessionClick = (session: Session) => {
-  emit('select', session);
-  handleClose();
-};
+  emit('select', session)
+  handleClose()
+}
 
 /**
  * 删除会话
  */
 const handleDelete = async (session: Session) => {
   try {
-    await removeSession(session.sessionId);
-    
+    await removeSession(session.sessionId)
+
     // 从列表中移除
-    sessionList.value = sessionList.value.filter(item => item.sessionId !== session.sessionId);
-    
+    sessionList.value = sessionList.value.filter((item) => item.sessionId !== session.sessionId)
+
     uni.showToast({
       title: '删除成功',
       icon: 'none',
-    });
+    })
   } catch (error) {
-    console.error('删除会话失败', error);
+    console.error('删除会话失败', error)
     uni.showToast({
       title: '删除失败',
       icon: 'none',
-    });
+    })
   }
-};
+}
 
 /**
  * 关闭抽屉
  */
 const handleClose = () => {
-  emit('update:visible', false);
-};
+  emit('update:visible', false)
+}
 
 /**
  * 新建对话
  */
 const handleCreate = () => {
-  emit('create');
-  handleClose();
-};
+  emit('create')
+  handleClose()
+}
 </script>
 
 <style lang="scss">
-
 .drawer-content {
   display: flex;
   flex-direction: column;

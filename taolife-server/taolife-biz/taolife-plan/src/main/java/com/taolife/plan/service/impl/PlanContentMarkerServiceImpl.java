@@ -3,18 +3,16 @@ package com.taolife.plan.service.impl;
 import com.taolife.plan.service.IPlanContentMarkerService;
 import com.taolife.plan.util.PlanContentParserUtil;
 import com.taolife.wisdom.service.IWisdomNameLookupService;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
 
 /**
- * 方案内容标记服务实现
- * 在AI生成的方案内容中嵌入结构化标记，将食材/穴位/经络名称替换为可点击链接格式
+ * 方案内容标记服务实现 在AI生成的方案内容中嵌入结构化标记，将食材/穴位/经络名称替换为可点击链接格式
  *
  * @author 文二
  * @date 2026-04-17
@@ -110,10 +108,7 @@ public class PlanContentMarkerServiceImpl implements IPlanContentMarkerService {
         return replaceNamesWithMarkers(content, nameToId, "meridian");
     }
 
-    /**
-     * 将内容中的名称替换为 [name](type:id) 格式
-     * 只替换已经确认数据库中存在ID的名称
-     */
+    /** 将内容中的名称替换为 [name](type:id) 格式 只替换已经确认数据库中存在ID的名称 */
     private String replaceNamesWithMarkers(String content, Map<String, String> nameToId, String type) {
         String result = content;
         for (Map.Entry<String, String> entry : nameToId.entrySet()) {

@@ -1,13 +1,11 @@
 package com.taolife.wisdom.vo;
 
-import lombok.Data;
-
 import java.io.Serializable;
 import java.math.BigDecimal;
+import lombok.Data;
 
 /**
- * 经络列表VO
- * 用于返回经络列表数据
+ * 经络列表VO 用于返回经络列表数据
  *
  * @author 文二
  * @date 2026-03-24

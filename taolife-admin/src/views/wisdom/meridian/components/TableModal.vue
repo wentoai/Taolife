@@ -20,7 +20,7 @@ const { bool: submitLoading, setTrue: startLoading, setFalse: endLoading } = use
 const formDefault: Entity.MeridianSaveParam = {
   code: '',
   name: '',
-  category: undefined,
+  category: 0,
   description: '',
   mainIndications: '',
   sortOrder: 0,
@@ -58,7 +58,7 @@ async function openModal(type: ModalType = 'add', data?: Entity.Meridian) {
       formModel.value = {
         code: data.code ?? '',
         name: data.name ?? '',
-        category: data.category,
+        category: data.category ?? 0,
         description: data.description ?? '',
         mainIndications: data.mainIndications ?? '',
         sortOrder: data.sortOrder ?? 0,
@@ -70,7 +70,7 @@ async function openModal(type: ModalType = 'add', data?: Entity.Meridian) {
       formModel.value = {
         code: data.code ?? '',
         name: data.name ?? '',
-        category: data.category,
+        category: data.category ?? 0,
         description: data.description ?? '',
         mainIndications: data.mainIndications ?? '',
         sortOrder: data.sortOrder ?? 0,

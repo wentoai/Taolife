@@ -1,21 +1,19 @@
 package com.taolife.plan.task;
 
 import com.taolife.plan.entity.UserPlan;
-import com.taolife.plan.mapper.UserPlanMapper;
 import com.taolife.plan.mapper.PlanTaskMapper;
+import com.taolife.plan.mapper.UserPlanMapper;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.List;
-
 /**
- * 方案到期定时任务
- * 每日凌晨扫描到期方案，根据任务完成情况更新状态
+ * 方案到期定时任务 每日凌晨扫描到期方案，根据任务完成情况更新状态
  *
  * @author 文二
  * @date 2026-04-08
@@ -28,12 +26,7 @@ public class PlanExpireTask {
     private final UserPlanMapper userPlanMapper;
     private final PlanTaskMapper planTaskMapper;
 
-    /**
-     * 每天凌晨2点扫描到期方案
-     * status=1(进行中) 且 endDate < 今天 的方案，检查是否还有未完成任务：
-     * - 无未完成任务 → status=2(已完成)
-     * - 有未完成任务 → status=3(已过期)
-     */
+    /** 每天凌晨2点扫描到期方案 status=1(进行中) 且 endDate < 今天 的方案，检查是否还有未完成任务： - 无未完成任务 → status=2(已完成) - 有未完成任务 → status=3(已过期) */
     @Scheduled(cron = "0 0 2 * * ?")
     public void expireCompletedPlans() {
         log.info("开始执行方案到期检查...");
@@ -80,7 +73,6 @@ public class PlanExpireTask {
             userPlanMapper.update(plan);
         }
 
-        log.info("方案到期检查完成, 总计: {}, 已完成: {}, 已过期: {}",
-                expiredPlans.size(), completedCount, expiredCount);
+        log.info("方案到期检查完成, 总计: {}, 已完成: {}, 已过期: {}", expiredPlans.size(), completedCount, expiredCount);
     }
 }

@@ -16,9 +16,9 @@ public interface ISysAgreementAdminService {
     /**
      * 分页查询协议列表
      *
-     * @param pageNo   页码
+     * @param pageNo 页码
      * @param pageSize 每页条数
-     * @param keyword  关键词（可选）
+     * @param keyword 关键词（可选）
      * @return 分页结果
      */
     PageResult<SysAgreementAdminVO> getAgreementPage(int pageNo, int pageSize, String keyword);
@@ -41,7 +41,7 @@ public interface ISysAgreementAdminService {
     /**
      * 修改协议信息
      *
-     * @param id    协议ID
+     * @param id 协议ID
      * @param param 协议修改参数
      */
     void modifyAgreementInfo(String id, SysAgreementSaveParam param);

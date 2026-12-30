@@ -14,9 +14,9 @@ public interface ISquareAdminService {
     /**
      * 分页查询方案广场列表
      *
-     * @param pageNo   页码
+     * @param pageNo 页码
      * @param pageSize 每页大小
-     * @param status   状态（可选）
+     * @param status 状态（可选）
      * @return 分页结果
      */
     PageResult<PlanSquare> getSquarePage(Integer pageNo, Integer pageSize, Integer status);
@@ -24,7 +24,7 @@ public interface ISquareAdminService {
     /**
      * 修改方案广场状态
      *
-     * @param id     方案广场ID
+     * @param id 方案广场ID
      * @param status 状态
      */
     void modifySquareStatus(String id, Integer status);

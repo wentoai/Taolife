@@ -2,7 +2,6 @@
   <view class="page-container">
     <TLTopBar title="健康偏好" />
     <view class="content-area" :style="{ paddingTop: contentPaddingTop + 'px' }">
-
       <!-- 完善度进度 -->
       <view class="progress-card">
         <text class="progress-label">偏好完善度</text>
@@ -14,12 +13,7 @@
 
       <!-- 6 个 section card -->
       <view class="section-list">
-        <view
-          v-for="item in sections"
-          :key="item.key"
-          class="section-card"
-          @click="goToSection(item.key)"
-        >
+        <view v-for="item in sections" :key="item.key" class="section-card" @click="goToSection(item.key)">
           <view class="section-left">
             <view :class="['section-icon', `i-${item.icon}`]" :style="{ color: item.color }" />
             <view class="section-info">
@@ -88,7 +82,8 @@ const getSummary = (key: string): string => {
       const toneMap: Record<number, string> = { 1: '专业', 2: '亲切', 3: '简洁' }
       return p.aiTonePreference ? `风格：${toneMap[p.aiTonePreference] || '未设置'}` : '未设置'
     }
-    default: return '未设置'
+    default:
+      return '未设置'
   }
 }
 

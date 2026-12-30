@@ -21,7 +21,10 @@ export const manualAdjust = (params: ManualAdjustmentParam) => {
 
 /** 分页查询调整记录 */
 export const getAdjustmentRecordPage = (userPlanId: string, params: AdjustmentRecordQueryParam) => {
-  return get<PageResult<AdjustmentRecordItem>>('/api/plan/adjustment/getAdjustmentRecordPage', { userPlanId, ...params })
+  return get<PageResult<AdjustmentRecordItem>>('/api/plan/adjustment/getAdjustmentRecordPage', {
+    userPlanId,
+    ...params,
+  })
 }
 
 /** 获取智能调整推荐标签 */

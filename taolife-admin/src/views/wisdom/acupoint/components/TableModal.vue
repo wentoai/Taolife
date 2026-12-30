@@ -168,7 +168,12 @@ const rules = {
           <n-input v-model:value="formModel.meridianName" placeholder="请输入经络名称" />
         </n-form-item-grid-item>
         <n-form-item-grid-item :span="1" label="标记类型" path="markerType">
-          <n-select v-model:value="formModel.markerType" :options="markerTypeOptions" clearable placeholder="请选择标记类型" />
+          <n-select
+            v-model:value="formModel.markerType"
+            :options="markerTypeOptions"
+            clearable
+            placeholder="请选择标记类型"
+          />
         </n-form-item-grid-item>
         <n-form-item-grid-item :span="2" label="定位" path="locationDescription">
           <n-input v-model:value="formModel.locationDescription" type="textarea" placeholder="请输入定位" />

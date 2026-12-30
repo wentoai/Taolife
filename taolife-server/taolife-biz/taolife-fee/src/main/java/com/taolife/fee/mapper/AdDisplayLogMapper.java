@@ -25,9 +25,9 @@ public interface AdDisplayLogMapper extends BaseMapper<AdDisplayLog> {
      * @param action 动作（精确查询，可为null）
      * @return 分页结果
      */
-    default Page<AdDisplayLog> selectAdLogPage(Integer pageNo, Integer pageSize, String accountId, Integer adType, Integer action) {
-        QueryWrapper wrapper = QueryWrapper.create()
-                .orderBy(AdDisplayLog::getCreateTime, false);
+    default Page<AdDisplayLog> selectAdLogPage(
+            Integer pageNo, Integer pageSize, String accountId, Integer adType, Integer action) {
+        QueryWrapper wrapper = QueryWrapper.create().orderBy(AdDisplayLog::getCreateTime, false);
         if (accountId != null && !accountId.isEmpty()) {
             wrapper.and(AdDisplayLog::getAccountId).eq(accountId);
         }

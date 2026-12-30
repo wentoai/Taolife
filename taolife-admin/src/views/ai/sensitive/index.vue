@@ -1,8 +1,8 @@
 <script setup lang="tsx">
-import type { DataTableColumns, FormInst } from 'naive-ui'
+import type { DataTableColumns } from 'naive-ui'
 import { useBoolean } from '@/hooks'
 import { getSensitiveWordPage, modifySensitiveWordStatus, removeSensitiveWord } from '@/service/api/ai'
-import { NButton, NPopconfirm, NSpace, NSwitch, NTag } from 'naive-ui'
+import { NButton, NPopconfirm, NSpace, NSwitch } from 'naive-ui'
 import TableModal from './components/TableModal.vue'
 import ImportModal from './components/ImportModal.vue'
 
@@ -156,7 +156,7 @@ function changePage(page: number, size: number) {
             <n-select
               v-model:value="model.wordType"
               :options="[
-                { label: '全部', value: null },
+                { label: '全部', value: null as any },
                 { label: '医疗诊断', value: 1 },
                 { label: '政治敏感', value: 2 },
                 { label: '不当内容', value: 3 },

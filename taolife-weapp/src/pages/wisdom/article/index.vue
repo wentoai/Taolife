@@ -14,21 +14,22 @@
         description="该分类下还没有文章，敬请期待~"
       />
 
-    <!-- 主内容区 -->
-    <scroll-view v-else class="content-area" scroll-y @scrolltolower="loadMore" :style="{ paddingTop: contentPaddingTop + 'px' }">
-<!-- 分类筛选 -->
-      <view class="filter-container">
-        <TLFilterBar mode="tabs" :dimensions="filterDimensions" @change="handleFilterChange" />
-      </view>
+      <!-- 主内容区 -->
+      <scroll-view
+        v-else
+        class="content-area"
+        scroll-y
+        @scrolltolower="loadMore"
+        :style="{ paddingTop: contentPaddingTop + 'px' }"
+      >
+        <!-- 分类筛选 -->
+        <view class="filter-container">
+          <TLFilterBar mode="tabs" :dimensions="filterDimensions" @change="handleFilterChange" />
+        </view>
 
-      <!-- 文章列表 -->
+        <!-- 文章列表 -->
         <view class="wisdom-article-grid">
-          <view
-            v-for="item in articleList"
-            :key="item.id"
-            class="wisdom-article-card"
-            @click="goToDetail(item.id)"
-          >
+          <view v-for="item in articleList" :key="item.id" class="wisdom-article-card" @click="goToDetail(item.id)">
             <view class="wisdom-article-cover-wrap">
               <image class="wisdom-article-cover" :src="item.coverImageUrl" mode="aspectFill" />
               <view v-if="item.isRecommended === 1" class="wisdom-article-badge badge-recommend">
@@ -52,33 +53,32 @@
           </view>
         </view>
 
-      <!-- 加载更多提示 -->
-      <view v-if="loading" class="loading-tip">
-        <text>加载中...</text>
-      </view>
-      <view v-else-if="noMore" class="loading-tip">
-        <text>没有更多了</text>
-      </view>
-    </scroll-view>
+        <!-- 加载更多提示 -->
+        <view v-if="loading" class="loading-tip">
+          <text>加载中...</text>
+        </view>
+        <view v-else-if="noMore" class="loading-tip">
+          <text>没有更多了</text>
+        </view>
+      </scroll-view>
     </view>
   </view>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
-import { onPullDownRefresh } from '@dcloudio/uni-app';
-import TLReload from '@/components/TLReload/index.vue';
-import TLEmpty from '@/components/TLEmpty/index.vue';
-import TLTopBar from '@/components/TLTopBar/index.vue';
-import TLFilterBar from '@/components/TLFilterBar/index.vue';
-import { getArticlePage } from '@/api/wisdom/article';
-import { usePageLayout } from '@/composables/usePageLayout';
-import { formatCount } from '@/utils/format';
-import type { ArticleListItem } from '@/types/biz/wisdom/article';
-import type { FilterDimension, FilterParams } from '@/types/components/filterBar';
+import { ref, onMounted } from 'vue'
+import { onPullDownRefresh } from '@dcloudio/uni-app'
+import TLReload from '@/components/TLReload/index.vue'
+import TLEmpty from '@/components/TLEmpty/index.vue'
+import TLTopBar from '@/components/TLTopBar/index.vue'
+import TLFilterBar from '@/components/TLFilterBar/index.vue'
+import { getArticlePage } from '@/api/wisdom/article'
+import { usePageLayout } from '@/composables/usePageLayout'
+import { formatCount } from '@/utils/format'
+import type { ArticleListItem } from '@/types/biz/wisdom/article'
+import type { FilterDimension, FilterParams } from '@/types/components/filterBar'
 
-
-const { contentPaddingTop } = usePageLayout();
+const { contentPaddingTop } = usePageLayout()
 
 // 筛选维度配置
 const filterDimensions: FilterDimension[] = [
@@ -94,113 +94,113 @@ const filterDimensions: FilterDimension[] = [
     ],
     defaultValue: 0,
   },
-];
+]
 
 // 文章列表
-const articleList = ref<ArticleListItem[]>([]);
+const articleList = ref<ArticleListItem[]>([])
 
 // 当前选中分类
-const activeCategory = ref(0);
+const activeCategory = ref(0)
 
 /**
  * 筛选变化回调
  */
 const handleFilterChange = (params: FilterParams) => {
-  activeCategory.value = (params.category ?? 0) as number;
-  fetchArticleList(true);
-};
+  activeCategory.value = (params.category ?? 0) as number
+  fetchArticleList(true)
+}
 
 // 分页参数
-const pageNo = ref(1);
-const pageSize = 10;
-const total = ref(0);
-const loading = ref(false);
-const noMore = ref(false);
-const loadFailed = ref(false);
+const pageNo = ref(1)
+const pageSize = 10
+const total = ref(0)
+const loading = ref(false)
+const noMore = ref(false)
+const loadFailed = ref(false)
 
 /**
  * 获取文章列表
  */
 const fetchArticleList = async (reset = false) => {
-  if (loading.value) return;
+  if (loading.value) return
 
-  loading.value = true;
-  loadFailed.value = false;
+  loading.value = true
+  loadFailed.value = false
 
   try {
     if (reset) {
-      pageNo.value = 1;
-      noMore.value = false;
-      articleList.value = [];
+      pageNo.value = 1
+      noMore.value = false
+      articleList.value = []
     }
 
     const param = {
       category: activeCategory.value,
       pageNo: pageNo.value,
-      pageSize
-    };
-
-    const result = await getArticlePage(param);
-
-    if (reset) {
-      articleList.value = result.list || [];
-    } else {
-      articleList.value = [...articleList.value, ...(result.list || [])];
+      pageSize,
     }
 
-    total.value = result.total || 0;
+    const result = await getArticlePage(param)
+
+    if (reset) {
+      articleList.value = result.list || []
+    } else {
+      articleList.value = [...articleList.value, ...(result.list || [])]
+    }
+
+    total.value = result.total || 0
 
     // 判断是否还有更多
     if (articleList.value.length >= total.value) {
-      noMore.value = true;
+      noMore.value = true
     }
-  } catch (error: any) {
-    console.error('获取文章列表失败:', error);
-    loadFailed.value = true;
+  } catch (error) {
+    console.error('获取文章列表失败:', error)
+    loadFailed.value = true
   } finally {
-    loading.value = false;
+    loading.value = false
   }
-};
+}
 
 /**
  * 重新加载
  */
 const handleReload = () => {
-  fetchArticleList(true);
-};
+  fetchArticleList(true)
+}
 
 /**
  * 加载更多
  */
 const loadMore = () => {
   if (!noMore.value && !loading.value) {
-    pageNo.value++;
-    fetchArticleList();
+    pageNo.value++
+    fetchArticleList()
   }
-};
+}
 
 /**
  * 跳转到详情页
  */
 const goToDetail = (id: string) => {
   uni.navigateTo({
-    url: `/pages/wisdom/article/ArticleDetail?id=${id}`
-  });
-};
+    url: `/pages/wisdom/article/ArticleDetail?id=${id}`,
+  })
+}
 
 /**
  * 下拉刷新
  */
 onPullDownRefresh(async () => {
-  await fetchArticleList(true);
-  uni.stopPullDownRefresh();
-});
+  await fetchArticleList(true)
+  uni.stopPullDownRefresh()
+})
 
 // 页面加载
 onMounted(() => {
   // 登录状态由 useAuth composable 自动检查
-  fetchArticleList(true);
-});
+  fetchArticleList(true)
+})
 </script>
 
 <style lang="scss">

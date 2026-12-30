@@ -1,24 +1,23 @@
 package com.taolife.aichat.typehandler;
 
-import org.apache.ibatis.type.BaseTypeHandler;
-import org.apache.ibatis.type.JdbcType;
-
 import java.sql.CallableStatement;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import org.apache.ibatis.type.BaseTypeHandler;
+import org.apache.ibatis.type.JdbcType;
 
 /**
- * pgvector 向量类型处理器
- * Java float[] 与 PostgreSQL vector 文本格式（[0.1,0.2,...]）互转。
- * 写入时使用字符串参数，配合 JDBC URL 的 stringtype=unspecified 或显式 CAST(? AS vector) 由 PostgreSQL 自动转换类型。
+ * pgvector 向量类型处理器 Java float[] 与 PostgreSQL vector 文本格式（[0.1,0.2,...]）互转。 写入时使用字符串参数，配合 JDBC URL 的
+ * stringtype=unspecified 或显式 CAST(? AS vector) 由 PostgreSQL 自动转换类型。
  *
  * @author 文二
  */
 public class PgVectorTypeHandler extends BaseTypeHandler<float[]> {
 
     @Override
-    public void setNonNullParameter(PreparedStatement ps, int i, float[] parameter, JdbcType jdbcType) throws SQLException {
+    public void setNonNullParameter(PreparedStatement ps, int i, float[] parameter, JdbcType jdbcType)
+            throws SQLException {
         ps.setString(i, toVectorLiteral(parameter));
     }
 

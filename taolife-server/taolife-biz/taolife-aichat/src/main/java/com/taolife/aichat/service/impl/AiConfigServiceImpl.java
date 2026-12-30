@@ -1,37 +1,44 @@
 package com.taolife.aichat.service.impl;
 
-import tools.jackson.core.JacksonException;
-import tools.jackson.core.type.TypeReference;
-import tools.jackson.databind.ObjectMapper;
-
-import com.taolife.aicore.balance.ModelCandidate;
-import com.taolife.aicore.balance.ModelSelector;
-import com.taolife.aicore.config.ChatConfigVO;
-import com.taolife.aicore.config.EmbeddingConfigVO;
-import com.taolife.aichat.entity.*;
+import com.taolife.aichat.entity.AiModel;
+import com.taolife.aichat.entity.AiPromptTemplate;
+import com.taolife.aichat.entity.AiProvider;
+import com.taolife.aichat.entity.AiProviderEndpoint;
+import com.taolife.aichat.entity.AiSceneConfig;
+import com.taolife.aichat.entity.AiSceneModel;
 import com.taolife.aichat.enums.AiCacheExpireEnum;
 import com.taolife.aichat.enums.AiEndpointTypeEnum;
 import com.taolife.aichat.enums.AiProviderTypeEnum;
 import com.taolife.aichat.enums.AiRedisKeyEnum;
-import com.taolife.aichat.mapper.*;
+import com.taolife.aichat.mapper.AiModelMapper;
+import com.taolife.aichat.mapper.AiPromptTemplateMapper;
+import com.taolife.aichat.mapper.AiProviderEndpointMapper;
+import com.taolife.aichat.mapper.AiProviderMapper;
+import com.taolife.aichat.mapper.AiSceneConfigMapper;
+import com.taolife.aichat.mapper.AiSceneModelMapper;
 import com.taolife.aichat.service.IAiConfigService;
 import com.taolife.aichat.service.IModelConcurrencyService;
+import com.taolife.aicore.balance.ModelCandidate;
+import com.taolife.aicore.balance.ModelSelector;
+import com.taolife.aicore.config.ChatConfigVO;
+import com.taolife.aicore.config.EmbeddingConfigVO;
 import com.taolife.common.exception.BusinessException;
 import com.taolife.common.exception.ExceptionCode;
 import com.taolife.common.utils.AesEncryptionUtil;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.stereotype.Service;
-
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.stereotype.Service;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 /**
- * AI 配置服务实现
- * 管理场景配置、提示词模板、模型路由与负载均衡、缓存控制
+ * AI 配置服务实现 管理场景配置、提示词模板、模型路由与负载均衡、缓存控制
  *
  * @author 文二
  * @date 2026-04-18
@@ -56,8 +63,7 @@ public class AiConfigServiceImpl implements IAiConfigService {
     // ========== 场景配置 ==========
 
     /**
-     * 根据场景编码获取Chat配置（缓存优先）
-     * 从缓存获取，缓存未命中时从数据库加载并写入缓存
+     * 根据场景编码获取Chat配置（缓存优先） 从缓存获取，缓存未命中时从数据库加载并写入缓存
      *
      * @param sceneCode 场景编码
      * @return Chat配置
@@ -80,8 +86,13 @@ public class AiConfigServiceImpl implements IAiConfigService {
 
         // 写入缓存
         try {
-            stringRedisTemplate.opsForValue().set(cacheKey, objectMapper.writeValueAsString(config),
-                    AiCacheExpireEnum.DEFAULT_CACHE_HOURS.getValue() + (long) (Math.random() * 10), TimeUnit.MINUTES);
+            stringRedisTemplate
+                    .opsForValue()
+                    .set(
+                            cacheKey,
+                            objectMapper.writeValueAsString(config),
+                            AiCacheExpireEnum.DEFAULT_CACHE_HOURS.getValue() + (long) (Math.random() * 10),
+                            TimeUnit.MINUTES);
         } catch (JacksonException e) {
             log.error("写入Chat配置缓存失败: {}", e.getMessage());
         }
@@ -90,8 +101,7 @@ public class AiConfigServiceImpl implements IAiConfigService {
     }
 
     /**
-     * 从数据库加载Chat配置
-     * 先尝试通过场景配置解析，降级时使用默认provider+默认model
+     * 从数据库加载Chat配置 先尝试通过场景配置解析，降级时使用默认provider+默认model
      *
      * @param sceneCode 场景编码
      * @return Chat配置
@@ -110,8 +120,7 @@ public class AiConfigServiceImpl implements IAiConfigService {
     }
 
     /**
-     * 解析场景配置为Chat配置
-     * 支持多模型负载均衡和单模型两种模式
+     * 解析场景配置为Chat配置 支持多模型负载均衡和单模型两种模式
      *
      * @param sceneConfig 场景配置
      * @return Chat配置
@@ -160,19 +169,19 @@ public class AiConfigServiceImpl implements IAiConfigService {
                     int currentConcurrency = concurrencyService.getCurrentConcurrency(sm.getModelId());
 
                     return new ModelCandidate(
-                            sm.getModelId(), config,
+                            sm.getModelId(),
+                            config,
                             sm.getPriority() != null ? sm.getPriority() : 0,
                             sm.getWeight() != null ? sm.getWeight() : 100,
-                            maxConcurrency, currentConcurrency
-                    );
+                            maxConcurrency,
+                            currentConcurrency);
                 })
                 .filter(c -> c != null)
                 .toList();
     }
 
     /**
-     * 根据模型ID构建Chat配置
-     * 从模型、厂商、端点三级关联查询组装完整配置
+     * 根据模型ID构建Chat配置 从模型、厂商、端点三级关联查询组装完整配置
      *
      * @param modelId 模型ID
      * @return Chat配置，模型不可用时返回null
@@ -215,8 +224,7 @@ public class AiConfigServiceImpl implements IAiConfigService {
     }
 
     /**
-     * 解析默认Chat配置
-     * 查找默认Chat厂商下的默认模型和端点
+     * 解析默认Chat配置 查找默认Chat厂商下的默认模型和端点
      *
      * @return Chat配置
      */
@@ -232,8 +240,8 @@ public class AiConfigServiceImpl implements IAiConfigService {
             throw new BusinessException(ExceptionCode.DATA_NOT_FOUND, "Chat厂商未配置model_api端点");
         }
 
-        AiModel aiModel = aiModelMapper.selectDefaultByTypeAndProviderId(
-                AiProviderTypeEnum.CHAT.getCode(), provider.getId());
+        AiModel aiModel =
+                aiModelMapper.selectDefaultByTypeAndProviderId(AiProviderTypeEnum.CHAT.getCode(), provider.getId());
         if (aiModel == null) {
             throw new BusinessException(ExceptionCode.DATA_NOT_FOUND, "默认Chat厂商下未配置默认模型");
         }
@@ -277,9 +285,13 @@ public class AiConfigServiceImpl implements IAiConfigService {
         EmbeddingConfigVO config = loadEmbeddingConfigFromDb();
 
         try {
-            stringRedisTemplate.opsForValue().set(AiRedisKeyEnum.EMBEDDING_CONFIG.getCode(),
-                    objectMapper.writeValueAsString(config),
-                    AiCacheExpireEnum.DEFAULT_CACHE_HOURS.getValue() + (long) (Math.random() * 10), TimeUnit.MINUTES);
+            stringRedisTemplate
+                    .opsForValue()
+                    .set(
+                            AiRedisKeyEnum.EMBEDDING_CONFIG.getCode(),
+                            objectMapper.writeValueAsString(config),
+                            AiCacheExpireEnum.DEFAULT_CACHE_HOURS.getValue() + (long) (Math.random() * 10),
+                            TimeUnit.MINUTES);
         } catch (JacksonException e) {
             log.error("写入Embedding配置缓存失败: {}", e.getMessage());
         }
@@ -355,7 +367,9 @@ public class AiConfigServiceImpl implements IAiConfigService {
      * @return 系统提示词内容
      */
     @Override
-    public String getChatSystemPrompt() { return getTemplateContentByCode("chat_system"); }
+    public String getChatSystemPrompt() {
+        return getTemplateContentByCode("chat_system");
+    }
 
     /**
      * 获取上下文构建提示词
@@ -363,7 +377,9 @@ public class AiConfigServiceImpl implements IAiConfigService {
      * @return 上下文构建提示词内容
      */
     @Override
-    public String getContextBuilderPrompt() { return getTemplateContentByCode("context_builder"); }
+    public String getContextBuilderPrompt() {
+        return getTemplateContentByCode("context_builder");
+    }
 
     /**
      * 获取全局上下文提示词
@@ -371,7 +387,9 @@ public class AiConfigServiceImpl implements IAiConfigService {
      * @return 全局上下文提示词内容
      */
     @Override
-    public String getGlobalContextPrompt() { return getTemplateContentByCode("global_context"); }
+    public String getGlobalContextPrompt() {
+        return getTemplateContentByCode("global_context");
+    }
 
     /**
      * 获取体质分析系统提示词
@@ -379,7 +397,9 @@ public class AiConfigServiceImpl implements IAiConfigService {
      * @return 体质分析提示词内容
      */
     @Override
-    public String getConstitutionSystemPrompt() { return getTemplateContentByCode("constitution_system"); }
+    public String getConstitutionSystemPrompt() {
+        return getTemplateContentByCode("constitution_system");
+    }
 
     /**
      * 获取方案生成提示词
@@ -387,7 +407,9 @@ public class AiConfigServiceImpl implements IAiConfigService {
      * @return 方案生成提示词内容
      */
     @Override
-    public String getPlanGenerationPrompt() { return getTemplateContentByCode("plan_generation"); }
+    public String getPlanGenerationPrompt() {
+        return getTemplateContentByCode("plan_generation");
+    }
 
     /**
      * 获取周期报告提示词
@@ -395,7 +417,9 @@ public class AiConfigServiceImpl implements IAiConfigService {
      * @return 周期报告提示词内容
      */
     @Override
-    public String getCycleReportPrompt() { return getTemplateContentByCode("cycle_report"); }
+    public String getCycleReportPrompt() {
+        return getTemplateContentByCode("cycle_report");
+    }
 
     /**
      * 根据模板编码获取模板内容（缓存优先）
@@ -421,8 +445,13 @@ public class AiConfigServiceImpl implements IAiConfigService {
             throw new BusinessException(ExceptionCode.DATA_NOT_FOUND, "提示词模板内容为空: " + templateCode);
         }
 
-        stringRedisTemplate.opsForValue().set(cacheKey, content,
-                AiCacheExpireEnum.DEFAULT_CACHE_HOURS.getValue() + (long) (Math.random() * 10), TimeUnit.MINUTES);
+        stringRedisTemplate
+                .opsForValue()
+                .set(
+                        cacheKey,
+                        content,
+                        AiCacheExpireEnum.DEFAULT_CACHE_HOURS.getValue() + (long) (Math.random() * 10),
+                        TimeUnit.MINUTES);
         return content;
     }
 
@@ -430,7 +459,7 @@ public class AiConfigServiceImpl implements IAiConfigService {
      * 渲染提示词模板（替换变量）
      *
      * @param templateCode 模板编码
-     * @param variables    模板变量
+     * @param variables 模板变量
      * @return 渲染后的文本
      */
     @Override
@@ -438,7 +467,8 @@ public class AiConfigServiceImpl implements IAiConfigService {
         String template = getTemplateContentByCode(templateCode);
         if (template == null || template.isEmpty()) return template;
         for (Map.Entry<String, Object> entry : variables.entrySet()) {
-            template = template.replace("${" + entry.getKey() + "}",
+            template = template.replace(
+                    "${" + entry.getKey() + "}",
                     entry.getValue() != null ? entry.getValue().toString() : "");
         }
         return template;
@@ -476,8 +506,13 @@ public class AiConfigServiceImpl implements IAiConfigService {
         }
 
         try {
-            stringRedisTemplate.opsForValue().set(cacheKey, objectMapper.writeValueAsString(categories),
-                    AiCacheExpireEnum.DEFAULT_CACHE_HOURS.getValue() + (long) (Math.random() * 10), TimeUnit.MINUTES);
+            stringRedisTemplate
+                    .opsForValue()
+                    .set(
+                            cacheKey,
+                            objectMapper.writeValueAsString(categories),
+                            AiCacheExpireEnum.DEFAULT_CACHE_HOURS.getValue() + (long) (Math.random() * 10),
+                            TimeUnit.MINUTES);
         } catch (JacksonException e) {
             log.error("写入禁止分类缓存失败: {}", e.getMessage());
         }
@@ -549,9 +584,7 @@ public class AiConfigServiceImpl implements IAiConfigService {
         log.info("已清除Chat配置缓存: {}", cacheKey);
     }
 
-    /**
-     * 清除Embedding配置缓存
-     */
+    /** 清除Embedding配置缓存 */
     @Override
     public void evictEmbeddingConfig() {
         stringRedisTemplate.delete(AiRedisKeyEnum.EMBEDDING_CONFIG.getCode());
@@ -580,9 +613,7 @@ public class AiConfigServiceImpl implements IAiConfigService {
         log.info("已清除场景配置缓存: {}", sceneCode);
     }
 
-    /**
-     * 清除所有AI配置缓存
-     */
+    /** 清除所有AI配置缓存 */
     @Override
     public void evictAllConfigCache() {
         try {
@@ -604,7 +635,7 @@ public class AiConfigServiceImpl implements IAiConfigService {
      * 构建完整API地址（拼接baseUrl和uri）
      *
      * @param baseUrl 基础地址
-     * @param uri     接口路径
+     * @param uri 接口路径
      * @return 完整URL
      */
     private String buildFullUrl(String baseUrl, String uri) {

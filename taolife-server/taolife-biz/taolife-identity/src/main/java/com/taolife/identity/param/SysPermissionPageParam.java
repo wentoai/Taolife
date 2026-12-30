@@ -11,23 +11,15 @@ import lombok.Data;
 @Data
 public class SysPermissionPageParam {
 
-    /**
-     * 页码
-     */
+    /** 页码 */
     private Integer pageNo;
 
-    /**
-     * 每页大小
-     */
+    /** 每页大小 */
     private Integer pageSize;
 
-    /**
-     * 权限类型（1：菜单，2：按钮）
-     */
+    /** 权限类型（1：菜单，2：按钮） */
     private Integer type;
 
-    /**
-     * 权限名称（模糊查询）
-     */
+    /** 权限名称（模糊查询） */
     private String permissionName;
 }

@@ -1,6 +1,5 @@
 import type { Router } from 'vue-router'
 import { useAppStore, useAuthStore, useRouteStore, useTabStore } from '@/store'
-import { local } from '@/utils'
 
 const title = import.meta.env.VITE_APP_NAME
 
@@ -12,14 +11,18 @@ export function setupRouterGuard(router: Router) {
 
     // 判断是否是外链，如果是直接打开网页并拦截跳转
     if (to.meta.href) {
-      window.open(to.meta.href)
+      window.open(to.meta.href, '_blank', 'noopener,noreferrer')
       return false // 取消当前导航
     }
     // 开始 loadingBar
     if (appStore.showProgress) window.$loadingBar?.start()
 
-    // 判断有无TOKEN,登录鉴权
-    const isLogin = Boolean(local.get('tf_access_token'))
+    // 判断有无TOKEN,登录鉴权：访问令牌在内存中，页面刷新后通过 HttpOnly Cookie 静默续期
+    const authStore = useAuthStore()
+    let isLogin = Boolean(authStore.token)
+    if (!isLogin && (to.name === 'login' || to.meta.requiresAuth !== false)) {
+      isLogin = await authStore.ensureAuth()
+    }
 
     // 处理根路由重定向
     if (to.name === 'root') {
@@ -64,9 +67,7 @@ export function setupRouterGuard(router: Router) {
         }
       } catch {
         // 路由初始化失败，清除认证状态防止无限重定向循环
-        const authStore = useAuthStore()
-        authStore.clearAuthStorage()
-        authStore.$reset()
+        await authStore.clearSession()
         window.$message?.error('路由加载失败，请重新登录')
         return { path: '/login' }
       }

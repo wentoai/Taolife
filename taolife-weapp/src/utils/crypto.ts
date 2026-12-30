@@ -1,157 +1,169 @@
 /**
  * API 加密加签工具（微信小程序端）
- * 使用 crypto-js + jsencrypt 实现（小程序不支持 Web Crypto API）
+ * 使用 node-forge 实现与后端一致的 RSA-OAEP(SHA-256/MGF1-SHA256) + AES-256-GCM + HMAC-SHA256
  */
-import CryptoJS from 'crypto-js'
-import JSEncrypt from 'jsencrypt'
+import forge from 'node-forge'
 import { BASE_URL } from './config'
 
-const HMAC_SECRET = import.meta.env.VITE_ENCRYPT_HMAC_SECRET || '' // HMAC 签名密钥（与后端一致）
 const ENCRYPT_ENABLED = import.meta.env.VITE_API_ENCRYPT === 'true' // 是否启用加密
 
-let cachedPublicKey: string | null = null // 缓存的服务端 RSA 公钥
+let cachedPublicKey: forge.pki.rsa.PublicKey | null = null // 缓存的服务端 RSA 公钥
 let publicKeyExpiry = 0 // 公钥过期时间
 const PUBLIC_KEY_REFRESH_INTERVAL = 30 * 60 * 1000 // 公钥刷新间隔（30分钟）
 
+interface GlobalCrypto {
+  crypto?: {
+    getRandomValues?: (array: Uint8Array) => Uint8Array
+  }
+  wx?: {
+    getRandomValues?: (options: {
+      length: number
+      success: (res: { randomValues: ArrayBuffer }) => void
+      fail: (err: unknown) => void
+    }) => void
+  }
+}
+
 /**
- * 获取服务端 RSA 公钥
- * 公钥会缓存在内存中，30 分钟后自动刷新
- *
- * @returns Base64 编码的 RSA 公钥字符串
+ * 生成安全随机字节
+ * 优先使用 Web Crypto / 微信 getRandomValues，兜底使用 forge 随机源
  */
-async function getServerPublicKey(): Promise<string> {
+async function randomBytes(length: number): Promise<Uint8Array> {
+  const globalObj = globalThis as unknown as GlobalCrypto
+  const globalCrypto = globalObj.crypto
+  const webGetRandomValues = globalCrypto?.getRandomValues
+  if (typeof webGetRandomValues === 'function') {
+    return webGetRandomValues.call(globalCrypto, new Uint8Array(length))
+  }
+  const wxApi = globalObj.wx
+  const wxGetRandomValues = wxApi?.getRandomValues
+  if (typeof wxGetRandomValues === 'function') {
+    return await new Promise<Uint8Array>((resolve, reject) => {
+      wxGetRandomValues.call(wxApi, {
+        length,
+        success: (res: { randomValues: ArrayBuffer }) => resolve(new Uint8Array(res.randomValues)),
+        fail: reject,
+      })
+    })
+  }
+  const bytes = forge.random.getBytesSync(length)
+  const result = new Uint8Array(length)
+  for (let i = 0; i < length; i++) {
+    result[i] = bytes.charCodeAt(i)
+  }
+  return result
+}
+
+function bytesToBinaryString(bytes: Uint8Array): string {
+  let result = ''
+  for (let i = 0; i < bytes.length; i++) {
+    result += String.fromCharCode(bytes[i])
+  }
+  return result
+}
+
+function binaryStringToBytes(str: string): Uint8Array {
+  const bytes = new Uint8Array(str.length)
+  for (let i = 0; i < str.length; i++) {
+    bytes[i] = str.charCodeAt(i)
+  }
+  return bytes
+}
+
+/**
+ * 获取服务端 RSA 公钥（SPKI DER Base64）
+ */
+async function getServerPublicKey(): Promise<forge.pki.rsa.PublicKey> {
   if (cachedPublicKey && Date.now() < publicKeyExpiry) {
     return cachedPublicKey
   }
 
-  const [error, res] = await uni.request({
+  const [error, res] = (await uni.request({
     url: `${BASE_URL}/api/common/security/publicKey`,
     method: 'GET',
-  }) as any
+  })) as unknown as [unknown, { data?: { publicKey?: string } } | undefined]
 
   if (!error && res?.data?.publicKey) {
-    cachedPublicKey = res.data.publicKey
+    const der = forge.util.decode64(res.data.publicKey)
+    const asn1 = forge.asn1.fromDer(der)
+    cachedPublicKey = forge.pki.publicKeyFromAsn1(asn1) as forge.pki.rsa.PublicKey
     publicKeyExpiry = Date.now() + PUBLIC_KEY_REFRESH_INTERVAL
-    return cachedPublicKey!
+    return cachedPublicKey
   }
 
   throw new Error('获取服务端公钥失败')
 }
 
 /**
- * 生成随机 AES-256 密钥
- * 返回 Base64 编码的 32 字节随机密钥
- *
- * @returns Base64 编码的 AES 密钥
+ * RSA-OAEP(SHA-256/MGF1-SHA256) 加密，输出 Base64
  */
-function generateAesKey(): string {
-  return CryptoJS.lib.WordArray.random(32).toString(CryptoJS.enc.Base64)
-}
-
-/**
- * 生成随机 IV
- * 返回 Base64 编码的 12 字节随机初始向量
- *
- * @returns Base64 编码的 IV
- */
-function generateIv(): string {
-  return CryptoJS.lib.WordArray.random(12).toString(CryptoJS.enc.Base64)
-}
-
-/**
- * RSA 加密
- * 使用服务端公钥加密 AES 密钥
- * 注意：jsencrypt 使用 PKCS1v15 填充，后端对应使用 RSA/ECB/PKCS1Padding 解密
- *
- * @param data         待加密的数据
- * @param publicKeyPem RSA 公钥（PEM 或 Base64 格式）
- * @returns Base64 编码的 RSA 密文
- */
-function rsaEncrypt(data: string, publicKeyPem: string): string {
-  const encrypt = new JSEncrypt()
-  encrypt.setPublicKey(publicKeyPem)
-  const result = encrypt.encrypt(data)
-  if (!result) throw new Error('RSA加密失败')
-  return result
-}
-
-/**
- * AES-256-CTR 加密
- * 小程序环境下使用 CTR 模式（crypto-js 不支持 GCM 模式）
- * 将 IV 拼接到密文前面，返回 Base64 编码
- *
- * @param plaintext  明文字符串
- * @param keyBase64  Base64 编码的 AES 密钥
- * @returns Base64 编码的 IV + 密文
- */
-function aesGcmEncrypt(plaintext: string, keyBase64: string): string {
-  const key = CryptoJS.enc.Base64.parse(keyBase64)
-  const iv = CryptoJS.lib.WordArray.random(12)
-
-  const encrypted = CryptoJS.AES.encrypt(plaintext, key, {
-    iv,
-    mode: CryptoJS.mode.CTR,
-    padding: CryptoJS.pad.NoPadding,
-  })
-
-  // 拼接 IV + ciphertext
-  const combined = iv.clone().concat(encrypted.ciphertext)
-  return CryptoJS.enc.Base64.stringify(combined)
-}
-
-/**
- * AES-256-CTR 解密
- * 从密文中提取前 12 字节作为 IV，解密剩余部分
- *
- * @param combinedBase64 Base64 编码的 IV + 密文
- * @param keyBase64      Base64 编码的 AES 密钥
- * @returns 解密后的明文字符串
- */
-function aesGcmDecrypt(combinedBase64: string, keyBase64: string): string {
-  const combined = CryptoJS.enc.Base64.parse(combinedBase64)
-
-  // 提取 IV（前12字节）和密文
-  const iv = CryptoJS.lib.WordArray.create(combined.words.slice(0, 3), 12)
-  const ciphertext = CryptoJS.lib.WordArray.create(
-    combined.words.slice(3),
-    combined.sigBytes - 12,
-  )
-
-  const key = CryptoJS.enc.Base64.parse(keyBase64)
-  const decrypted = CryptoJS.AES.decrypt(
-    { ciphertext } as any,
-    key,
-    {
-      iv,
-      mode: CryptoJS.mode.CTR,
-      padding: CryptoJS.pad.NoPadding,
+function rsaEncrypt(data: string, publicKey: forge.pki.rsa.PublicKey): string {
+  const encrypted = publicKey.encrypt(forge.util.encodeUtf8(data), 'RSA-OAEP', {
+    md: forge.md.sha256.create(),
+    mgf1: {
+      md: forge.md.sha256.create(),
     },
-  )
-
-  return decrypted.toString(CryptoJS.enc.Utf8)
+  })
+  return forge.util.encode64(encrypted)
 }
 
 /**
- * HMAC-SHA256 签名
- * 使用预共享的 HMAC 密钥对内容进行签名
- *
- * @param content 待签名内容
- * @returns Base64 编码的签名字符串
+ * AES-256-GCM 加密，输出 Base64(IV(12) + ciphertext + tag(16))
  */
-function hmacSign(content: string): string {
-  return CryptoJS.HmacSHA256(content, HMAC_SECRET).toString(CryptoJS.enc.Base64)
+function aesGcmEncrypt(plaintext: string, keyBytes: Uint8Array, ivBytes: Uint8Array): string {
+  const cipher = forge.cipher.createCipher('AES-GCM', forge.util.createBuffer(bytesToBinaryString(keyBytes)))
+  cipher.start({
+    iv: forge.util.createBuffer(bytesToBinaryString(ivBytes)),
+    tagLength: 128,
+  })
+  cipher.update(forge.util.createBuffer(forge.util.encodeUtf8(plaintext)))
+  if (!cipher.finish()) {
+    throw new Error('AES-GCM 加密失败')
+  }
+  const ciphertext = cipher.output.getBytes()
+  const tag = cipher.mode.tag.getBytes()
+  return forge.util.encode64(bytesToBinaryString(ivBytes) + ciphertext + tag)
+}
+
+/**
+ * AES-256-GCM 解密，输入 Base64(IV(12) + ciphertext + tag(16))
+ */
+function aesGcmDecrypt(combinedBase64: string, keyBytes: Uint8Array): string {
+  const combined = forge.util.decode64(combinedBase64)
+  if (combined.length < 28) {
+    throw new Error('密文长度无效')
+  }
+  const iv = combined.substring(0, 12)
+  const ciphertext = combined.substring(12, combined.length - 16)
+  const tag = combined.substring(combined.length - 16)
+
+  const decipher = forge.cipher.createDecipher('AES-GCM', forge.util.createBuffer(bytesToBinaryString(keyBytes)))
+  decipher.start({
+    iv: forge.util.createBuffer(iv),
+    tagLength: 128,
+    tag: forge.util.createBuffer(tag),
+  })
+  decipher.update(forge.util.createBuffer(ciphertext))
+  if (!decipher.finish()) {
+    throw new Error('AES-GCM 解密校验失败')
+  }
+  return forge.util.decodeUtf8(decipher.output.getBytes())
+}
+
+/**
+ * HMAC-SHA256 签名，输出 Base64
+ * 使用本次请求随机生成、经服务端 RSA 公钥加密保护的 AES 密钥作为签名密钥
+ */
+function hmacSign(content: string, secret: string): string {
+  const hmac = forge.hmac.create()
+  hmac.start('sha256', secret)
+  hmac.update(content)
+  return forge.util.encode64(forge.util.hexToBytes(hmac.digest().toHex()))
 }
 
 /**
  * 构建签名内容
  * 格式：timestamp + "\n" + nonce + "\n" + method + "\n" + path + "\n" + body
- *
- * @param timestamp 时间戳
- * @param nonce     随机字符串
- * @param method    HTTP 方法
- * @param path      请求路径
- * @param body      请求体（加密后）
- * @returns 拼接后的签名内容
  */
 function buildSignContent(timestamp: string, nonce: string, method: string, path: string, body: string): string {
   return `${timestamp}\n${nonce}\n${method}\n${path}\n${body}`
@@ -160,11 +172,6 @@ function buildSignContent(timestamp: string, nonce: string, method: string, path
 /**
  * 加密请求数据
  * 执行完整的加密流程：生成 AES 密钥 → 加密请求体 → RSA 加密 AES 密钥 → HMAC 签名
- *
- * @param method HTTP 方法
- * @param path   请求路径
- * @param body   原始请求体（JSON 字符串）
- * @returns 加密后的请求配置（headers + body + aesKey）
  */
 export async function encryptRequest(
   method: string,
@@ -176,19 +183,22 @@ export async function encryptRequest(
   }
 
   const publicKey = await getServerPublicKey()
-  const aesKey = generateAesKey()
-  const nonce = CryptoJS.lib.WordArray.random(16).toString(CryptoJS.enc.Hex)
+  const aesKeyBytes = await randomBytes(32)
+  const ivBytes = await randomBytes(12)
+  const nonceBytes = await randomBytes(16)
+  const nonce = forge.util.bytesToHex(bytesToBinaryString(nonceBytes))
   const timestamp = String(Date.now())
+  const aesKey = forge.util.encode64(bytesToBinaryString(aesKeyBytes))
 
   // 加密请求体
-  const encryptedBody = aesGcmEncrypt(body, aesKey)
+  const encryptedBody = aesGcmEncrypt(body, aesKeyBytes, ivBytes)
 
   // RSA 加密 AES 密钥
   const encryptedKey = rsaEncrypt(aesKey, publicKey)
 
-  // 构建签名
+  // 构建签名（使用本次请求的 AES 密钥作为 HMAC 密钥，服务端解密后可得到相同密钥）
   const signContent = buildSignContent(timestamp, nonce, method, path, encryptedBody)
-  const sign = hmacSign(signContent)
+  const sign = hmacSign(signContent, aesKey)
 
   return {
     headers: {
@@ -204,25 +214,20 @@ export async function encryptRequest(
 
 /**
  * 解密响应数据
- * 检测响应中的 encrypted 标记，如果为 true 则使用 AES 密钥解密
- *
- * @param responseData 服务端响应数据
- * @param aesKey       本次请求使用的 AES 密钥（Base64 编码）
- * @returns 解密后的原始响应数据
  */
-export function decryptResponse(responseData: any, aesKey: string): any {
-  if (!ENCRYPT_ENABLED || !responseData?.encrypted || !aesKey) {
+export function decryptResponse<T>(responseData: T, aesKey: string): T {
+  const encrypted = responseData as { encrypted?: boolean; data?: string } | null
+  if (!ENCRYPT_ENABLED || !encrypted?.encrypted || !encrypted.data || !aesKey) {
     return responseData
   }
 
-  const decryptedJson = aesGcmDecrypt(responseData.data, aesKey)
-  return JSON.parse(decryptedJson)
+  const keyBytes = binaryStringToBytes(forge.util.decode64(aesKey))
+  const decryptedJson = aesGcmDecrypt(encrypted.data, keyBytes)
+  return JSON.parse(decryptedJson) as T
 }
 
 /**
  * 是否启用加密
- *
- * @returns 加密功能是否启用
  */
 export function isEncryptionEnabled(): boolean {
   return ENCRYPT_ENABLED

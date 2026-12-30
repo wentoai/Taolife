@@ -55,6 +55,14 @@ const MIME_MAP: Record<string, string> = {
 const getMimeType = (ext: string): string => MIME_MAP[ext] || 'application/octet-stream'
 
 /**
+ * 拼接文件访问地址（兼容 domain 带或不带协议头的情况）
+ */
+const buildFileUrl = (domain: string, cosKey: string): string => {
+  const normalized = (domain || '').replace(/\/+$/, '')
+  return /^https?:\/\//i.test(normalized) ? `${normalized}/${cosKey}` : `https://${normalized}/${cosKey}`
+}
+
+/**
  * 根据文件名和MIME类型判断文件类型
  */
 export const getFileType = (fileName: string, mimeType: string): 'image' | 'video' | null => {
@@ -94,36 +102,35 @@ export const getCosCredential = (fileName: string): Promise<CosCredentialVO> =>
 
 // ==================== 上传 ====================
 
-export const uploadFile = (
+export const uploadFile = async (
   filePath: string,
   fileType: FileType = 'all',
-  onProgress?: (percent: number) => void
+  onProgress?: (percent: number) => void,
 ): Promise<UploadFile> => {
-  return new Promise(async (resolve, reject) => {
-    try {
-      const fileName = filePath.split('/').pop() || 'file'
-      const fileExt = fileName.split('.').pop()?.toLowerCase() || ''
-      const mimeType = getMimeType(fileExt)
+  const fileName = filePath.split('/').pop() || 'file'
+  const fileExt = fileName.split('.').pop()?.toLowerCase() || ''
+  const mimeType = getMimeType(fileExt)
 
-      const error = validateFile(fileName, mimeType, fileType)
-      if (error) {
-        uni.showToast({ title: error, icon: 'none' })
-        reject(new Error(error))
-        return
-      }
+  const error = validateFile(fileName, mimeType, fileType)
+  if (error) {
+    uni.showToast({ title: error, icon: 'none' })
+    throw new Error(error)
+  }
 
-      const credential = await getCosCredential(fileName)
+  try {
+    const credential = await getCosCredential(fileName)
 
-      const cos = new COS({
-        getAuthorization: (_options: unknown, callback: (credentials: COS.Credentials) => void) => {
-          callback({
-            TmpSecretId: credential.tmpSecretId,
-            TmpSecretKey: credential.tmpSecretKey,
-            SecurityToken: credential.sessionToken
-          } as COS.Credentials)
-        }
-      })
+    const cos = new COS({
+      getAuthorization: (_options: unknown, callback: (credentials: COS.Credentials) => void) => {
+        callback({
+          TmpSecretId: credential.tmpSecretId,
+          TmpSecretKey: credential.tmpSecretKey,
+          SecurityToken: credential.sessionToken,
+        } as COS.Credentials)
+      },
+    })
 
+    return await new Promise<UploadFile>((resolve, reject) => {
       cos.putObject(
         {
           Bucket: credential.bucketName,
@@ -133,26 +140,26 @@ export const uploadFile = (
           onProgress: (info: COS.ProgressInfo) => {
             const percent = Math.round(info.percent * 100)
             onProgress?.(percent)
-          }
+          },
         },
         (err: COS.CosError | null, _data: COS.PutObjectResult) => {
           if (err) {
             uni.showToast({ title: '上传失败：' + err.message, icon: 'none' })
             reject(err)
           } else {
-            const url = `https://${credential.domain}/${credential.cosKey}`
+            const url = buildFileUrl(credential.domain, credential.cosKey)
             const type = getFileType(fileName, mimeType) || 'image'
             uni.showToast({ title: '上传成功', icon: 'success' })
             resolve({ url, name: fileName, type })
           }
-        }
+        },
       )
-    } catch (e: unknown) {
-      const message = e instanceof Error ? e.message : '未知错误'
-      uni.showToast({ title: '上传失败：' + message, icon: 'none' })
-      reject(e)
-    }
-  })
+    })
+  } catch (e: unknown) {
+    const message = e instanceof Error ? e.message : '未知错误'
+    uni.showToast({ title: '上传失败：' + message, icon: 'none' })
+    throw e
+  }
 }
 
 // ==================== 预览 ====================
@@ -167,9 +174,9 @@ export const previewImage = (urls: string | string[], current?: string) => {
 
 export const previewVideo = (url: string) => {
   uni.showToast({ title: '正在加载视频...', icon: 'none' })
-  const pages = getCurrentPages() as any[]
-  const currentPage = pages[pages.length - 1] as any
-  currentPage?.setData({ videoPreviewSrc: url, showVideoPreview: true })
+  const pages = getCurrentPages() as unknown as Array<{ setData?: (data: Record<string, unknown>) => void }>
+  const currentPage = pages[pages.length - 1]
+  currentPage?.setData?.({ videoPreviewSrc: url, showVideoPreview: true })
   setTimeout(() => {
     const ctx = uni.createVideoContext('videoPreview') as { play: () => void }
     ctx?.play()

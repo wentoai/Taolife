@@ -1,13 +1,12 @@
 package com.taolife;
 
+import com.taolife.common.config.ApiEncryptionAutoConfig;
+import com.taolife.common.config.LoggingAutoConfig;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Import;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.annotation.EnableScheduling;
-
-import com.taolife.common.config.LoggingAutoConfig;
-import com.taolife.common.config.ApiEncryptionAutoConfig;
 
 /**
  * TaoLife单体应用启动类
@@ -18,7 +17,7 @@ import com.taolife.common.config.ApiEncryptionAutoConfig;
 @SpringBootApplication(scanBasePackages = "com.taolife")
 @EnableAsync
 @EnableScheduling
-@Import({ LoggingAutoConfig.class, ApiEncryptionAutoConfig.class })
+@Import({LoggingAutoConfig.class, ApiEncryptionAutoConfig.class})
 public class TaoLifeApplication {
 
     public static void main(String[] args) {

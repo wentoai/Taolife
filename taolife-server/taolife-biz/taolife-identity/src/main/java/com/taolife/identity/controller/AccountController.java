@@ -1,24 +1,27 @@
 package com.taolife.identity.controller;
 
+import com.taolife.common.annotation.AuthSkip;
+import com.taolife.common.exception.ExceptionCode;
+import com.taolife.common.exception.ExceptionResult;
+import com.taolife.common.security.UserContext;
 import com.taolife.identity.param.AccountCancelParam;
 import com.taolife.identity.param.UserInfoParam;
+import com.taolife.identity.param.WxLoginParam;
 import com.taolife.identity.service.IAccountService;
 import com.taolife.identity.service.IWxLoginService;
 import com.taolife.identity.vo.AccountCancelCheckVO;
 import com.taolife.identity.vo.UserInfoVO;
 import com.taolife.identity.vo.WxLoginVO;
-import com.taolife.common.annotation.AuthSkip;
-import com.taolife.common.exception.ExceptionCode;
-import com.taolife.common.exception.ExceptionResult;
-import com.taolife.common.security.UserContext;
-import com.taolife.identity.param.WxLoginParam;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 账号控制器
- * 处理用户登录、获取用户信息等账号相关请求
+ * 账号控制器 处理用户登录、获取用户信息等账号相关请求
  *
  * @author 文二
  * @date 2026-03-16
@@ -32,8 +35,7 @@ public class AccountController {
     private final IAccountService accountService;
 
     /**
-     * 微信小程序登录
-     * 通过code获取openid，创建或更新用户信息，返回JWT Token
+     * 微信小程序登录 通过code获取openid，创建或更新用户信息，返回JWT Token
      *
      * @param param 登录参数
      * @return 登录结果
@@ -46,8 +48,7 @@ public class AccountController {
     }
 
     /**
-     * 刷新Token
-     * 根据当前Token刷新一个新的Token
+     * 刷新Token 根据当前Token刷新一个新的Token
      *
      * @param token 当前Token
      * @return 新的Token
@@ -61,8 +62,7 @@ public class AccountController {
     }
 
     /**
-     * 获取用户信息
-     * 获取当前登录用户的详细信息
+     * 获取用户信息 获取当前登录用户的详细信息
      *
      * @return 用户信息
      */
@@ -79,8 +79,7 @@ public class AccountController {
     }
 
     /**
-     * 修改用户信息
-     * 修改当前登录用户的基本信息
+     * 修改用户信息 修改当前登录用户的基本信息
      *
      * @param param 用户信息修改参数
      * @return 操作结果
@@ -98,8 +97,7 @@ public class AccountController {
     }
 
     /**
-     * 获取注销状态
-     * 查询当前用户账号的注销申请状态
+     * 获取注销状态 查询当前用户账号的注销申请状态
      *
      * @return 注销状态信息
      */
@@ -113,8 +111,7 @@ public class AccountController {
     }
 
     /**
-     * 申请注销账号
-     * 提交账号注销申请，可选择填写注销原因
+     * 申请注销账号 提交账号注销申请，可选择填写注销原因
      *
      * @param param 注销参数（可选，包含注销原因）
      * @return 操作结果
@@ -130,8 +127,7 @@ public class AccountController {
     }
 
     /**
-     * 撤销注销申请
-     * 取消当前的账号注销申请
+     * 撤销注销申请 取消当前的账号注销申请
      *
      * @return 操作结果
      */

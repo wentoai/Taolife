@@ -14,20 +14,18 @@ import com.taolife.fee.vo.MemberGrowthRecordAdminVO;
 import com.taolife.fee.vo.MemberGrowthStatusVO;
 import com.taolife.identity.entity.Account;
 import com.taolife.identity.mapper.AccountMapper;
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Duration;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.List;
-
 /**
- * 会员成长服务实现
- * 处理成长值变动、每日成长值、等级评估等业务逻辑
+ * 会员成长服务实现 处理成长值变动、每日成长值、等级评估等业务逻辑
  *
  * @author 文二
  * @date 2026-04-18
@@ -46,19 +44,19 @@ public class MemberGrowthServiceImpl implements IMemberGrowthService {
     private static final String MEMBER_STATUS_CACHE_PREFIX = "taolife:member:status:";
 
     /**
-     * 增加成长值
-     * 更新用户成长值字段并重新评估等级，同时写入成长值变动记录和清除会员缓存
+     * 增加成长值 更新用户成长值字段并重新评估等级，同时写入成长值变动记录和清除会员缓存
      *
-     * @param accountId    用户账号ID
-     * @param growth       成长值增量
-     * @param source       成长值来源
+     * @param accountId 用户账号ID
+     * @param growth 成长值增量
+     * @param source 成长值来源
      * @param businessType 业务类型
-     * @param businessId   业务ID
-     * @param remark       备注说明
+     * @param businessId 业务ID
+     * @param remark 备注说明
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void addGrowth(String accountId, int growth, int source, String businessType, String businessId, String remark) {
+    public void addGrowth(
+            String accountId, int growth, int source, String businessType, String businessId, String remark) {
         if (growth <= 0) {
             return;
         }
@@ -93,8 +91,7 @@ public class MemberGrowthServiceImpl implements IMemberGrowthService {
     }
 
     /**
-     * 发放每日登录成长值
-     * 通过 Redis 防重复发放，仅对有效付费会员发放，根据会员等级发放不同额度
+     * 发放每日登录成长值 通过 Redis 防重复发放，仅对有效付费会员发放，根据会员等级发放不同额度
      *
      * @param accountId 用户账号ID
      */
@@ -113,7 +110,8 @@ public class MemberGrowthServiceImpl implements IMemberGrowthService {
             return;
         }
 
-        if (account.getMemberExpireTime() != null && account.getMemberExpireTime().isBefore(LocalDateTime.now())) {
+        if (account.getMemberExpireTime() != null
+                && account.getMemberExpireTime().isBefore(LocalDateTime.now())) {
             return;
         }
 
@@ -125,14 +123,12 @@ public class MemberGrowthServiceImpl implements IMemberGrowthService {
         };
 
         if (dailyGrowth > 0) {
-            addGrowth(accountId, dailyGrowth, GrowthSourceEnum.DAILY_LOGIN.getValue(),
-                    "daily_login", today, "每日登录成长值");
+            addGrowth(accountId, dailyGrowth, GrowthSourceEnum.DAILY_LOGIN.getValue(), "daily_login", today, "每日登录成长值");
         }
     }
 
     /**
-     * 获取成长值状态
-     * 查询当前等级权益、下级等级门槛和升级进度百分比
+     * 获取成长值状态 查询当前等级权益、下级等级门槛和升级进度百分比
      *
      * @param accountId 用户账号ID
      * @return 成长值状态（含等级权益、升级进度）
@@ -187,31 +183,38 @@ public class MemberGrowthServiceImpl implements IMemberGrowthService {
     /**
      * 分页查询成长值变动记录
      *
-     * @param pageNo    页码
-     * @param pageSize  每页条数
+     * @param pageNo 页码
+     * @param pageSize 每页条数
      * @param accountId 用户账号ID
      * @return 成长值记录分页结果
      */
     @Override
-    public PageResult<MemberGrowthRecordAdminVO> getGrowthRecordPage(Integer pageNo, Integer pageSize, String accountId) {
-        Page<MemberGrowthRecord> page = memberGrowthRecordMapper.selectAdminPage(new Page<>(pageNo, pageSize), accountId);
-        List<MemberGrowthRecordAdminVO> voList = page.getRecords().stream().map(this::toRecordVO).toList();
+    public PageResult<MemberGrowthRecordAdminVO> getGrowthRecordPage(
+            Integer pageNo, Integer pageSize, String accountId) {
+        Page<MemberGrowthRecord> page =
+                memberGrowthRecordMapper.selectAdminPage(new Page<>(pageNo, pageSize), accountId);
+        List<MemberGrowthRecordAdminVO> voList =
+                page.getRecords().stream().map(this::toRecordVO).toList();
         return new PageResult<>(voList, pageNo, pageSize, page.getTotalRow());
     }
 
     /**
-     * 管理员手动调整成长值
-     * 通过 addGrowth 实现，来源标记为管理员调整
+     * 管理员手动调整成长值 通过 addGrowth 实现，来源标记为管理员调整
      *
      * @param accountId 用户账号ID
-     * @param growth    成长值调整量
-     * @param remark    调整原因
+     * @param growth 成长值调整量
+     * @param remark 调整原因
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void adjustGrowth(String accountId, int growth, String remark) {
-        addGrowth(accountId, growth, GrowthSourceEnum.ADMIN_ADJUST.getValue(),
-                "admin_adjust", null, remark != null ? remark : "管理员手动调整");
+        addGrowth(
+                accountId,
+                growth,
+                GrowthSourceEnum.ADMIN_ADJUST.getValue(),
+                "admin_adjust",
+                null,
+                remark != null ? remark : "管理员手动调整");
     }
 
     private MemberGrowthLevel resolveGrowthLevel(int growthValue) {
@@ -254,8 +257,7 @@ public class MemberGrowthServiceImpl implements IMemberGrowthService {
     }
 
     /**
-     * 获取成长值详情
-     * 返回用户当前成长值信息和所有已启用等级定义列表
+     * 获取成长值详情 返回用户当前成长值信息和所有已启用等级定义列表
      *
      * @param accountId 用户账号ID
      * @return 成长值详情（含等级列表）
@@ -272,19 +274,22 @@ public class MemberGrowthServiceImpl implements IMemberGrowthService {
         vo.setGrowthValue(growthValue);
         vo.setGrowthLevel(currentLevelNum);
 
-        List<GrowthLevelVO> levelVOList = allLevels.stream().map(level -> {
-            GrowthLevelVO levelVO = new GrowthLevelVO();
-            levelVO.setId(level.getId());
-            levelVO.setLevel(level.getLevel());
-            levelVO.setLevelName(level.getLevelName());
-            levelVO.setMinGrowthValue(level.getMinGrowthValue());
-            levelVO.setBonusAiQuota(level.getBonusAiQuota());
-            levelVO.setBonusPointsMultiplier(level.getBonusPointsMultiplier());
-            levelVO.setBonusStoreDiscount(level.getBonusStoreDiscount());
-            levelVO.setPrivilege(level.getPrivilege());
-            levelVO.setCurrentLevel(level.getLevel() != null && level.getLevel().equals(currentLevelNum));
-            return levelVO;
-        }).toList();
+        List<GrowthLevelVO> levelVOList = allLevels.stream()
+                .map(level -> {
+                    GrowthLevelVO levelVO = new GrowthLevelVO();
+                    levelVO.setId(level.getId());
+                    levelVO.setLevel(level.getLevel());
+                    levelVO.setLevelName(level.getLevelName());
+                    levelVO.setMinGrowthValue(level.getMinGrowthValue());
+                    levelVO.setBonusAiQuota(level.getBonusAiQuota());
+                    levelVO.setBonusPointsMultiplier(level.getBonusPointsMultiplier());
+                    levelVO.setBonusStoreDiscount(level.getBonusStoreDiscount());
+                    levelVO.setPrivilege(level.getPrivilege());
+                    levelVO.setCurrentLevel(
+                            level.getLevel() != null && level.getLevel().equals(currentLevelNum));
+                    return levelVO;
+                })
+                .toList();
 
         vo.setLevels(levelVOList);
         return vo;

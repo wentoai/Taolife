@@ -10,14 +10,13 @@ import com.taolife.fee.param.GrowthLevelPageParam;
 import com.taolife.fee.param.GrowthLevelSaveParam;
 import com.taolife.fee.service.IGrowthLevelAdminService;
 import com.taolife.fee.vo.GrowthLevelAdminVO;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * 成长等级管理服务实现
@@ -40,11 +39,10 @@ public class GrowthLevelAdminServiceImpl implements IGrowthLevelAdminService {
      */
     @Override
     public PageResult<GrowthLevelAdminVO> getGrowthLevelPage(GrowthLevelPageParam param) {
-        Page<MemberGrowthLevel> page = memberGrowthLevelMapper.selectAdminPage(
-                new Page<>(param.getPageNo(), param.getPageSize()));
-        List<GrowthLevelAdminVO> list = page.getRecords().stream()
-                .map(this::convertToAdminVO)
-                .collect(Collectors.toList());
+        Page<MemberGrowthLevel> page =
+                memberGrowthLevelMapper.selectAdminPage(new Page<>(param.getPageNo(), param.getPageSize()));
+        List<GrowthLevelAdminVO> list =
+                page.getRecords().stream().map(this::convertToAdminVO).collect(Collectors.toList());
         return new PageResult<>(list, param.getPageNo(), param.getPageSize(), page.getTotalRow());
     }
 
@@ -90,7 +88,7 @@ public class GrowthLevelAdminServiceImpl implements IGrowthLevelAdminService {
     /**
      * 修改成长等级信息
      *
-     * @param id    成长等级ID
+     * @param id 成长等级ID
      * @param param 成长等级保存参数
      */
     @Override
@@ -117,7 +115,7 @@ public class GrowthLevelAdminServiceImpl implements IGrowthLevelAdminService {
     /**
      * 修改成长等级启用状态
      *
-     * @param id        成长等级ID
+     * @param id 成长等级ID
      * @param isEnabled 是否启用：0-否，1-是
      */
     @Override

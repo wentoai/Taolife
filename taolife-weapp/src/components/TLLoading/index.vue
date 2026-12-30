@@ -8,7 +8,7 @@
 </template>
 
 <script setup lang="ts">
-/**
+ /**
  * 加载图标组件
  * 使用 ion:flash-outline（空心）和 ion:flash-sharp（实心）图标
  * 通过透明度动画实现空心到实心的过渡效果

@@ -23,13 +23,14 @@ public interface ArticleMapper extends BaseMapper<Article> {
      * @return 文章对象
      */
     default Article selectById(String id) {
-        return selectOneByQuery(
-            QueryWrapper.create()
-                .where(Article::getId).eq(id)
-                .and(Article::getIsDeleted).eq(0)
-                .and(Article::getStatus).eq(1)
-                .limit(1)
-        );
+        return selectOneByQuery(QueryWrapper.create()
+                .where(Article::getId)
+                .eq(id)
+                .and(Article::getIsDeleted)
+                .eq(0)
+                .and(Article::getStatus)
+                .eq(1)
+                .limit(1));
     }
 
     /**
@@ -39,12 +40,12 @@ public interface ArticleMapper extends BaseMapper<Article> {
      * @return 文章对象
      */
     default Article selectByIdForAdmin(String id) {
-        return selectOneByQuery(
-            QueryWrapper.create()
-                .where(Article::getId).eq(id)
-                .and(Article::getIsDeleted).eq(0)
-                .limit(1)
-        );
+        return selectOneByQuery(QueryWrapper.create()
+                .where(Article::getId)
+                .eq(id)
+                .and(Article::getIsDeleted)
+                .eq(0)
+                .limit(1));
     }
 
     /**

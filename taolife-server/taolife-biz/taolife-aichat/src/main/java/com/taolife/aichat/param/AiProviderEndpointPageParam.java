@@ -15,18 +15,12 @@ public class AiProviderEndpointPageParam {
 
     private Integer pageSize = 10;
 
-    /**
-     * 厂商ID
-     */
+    /** 厂商ID */
     private String providerId;
 
-    /**
-     * 端点类型
-     */
+    /** 端点类型 */
     private String endpointType;
 
-    /**
-     * 关键词搜索
-     */
+    /** 关键词搜索 */
     private String keyword;
 }

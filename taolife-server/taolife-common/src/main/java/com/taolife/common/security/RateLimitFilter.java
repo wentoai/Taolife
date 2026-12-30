@@ -1,17 +1,14 @@
 package com.taolife.common.security;
 
-import java.io.IOException;
-import java.net.InetAddress;
-import java.util.Collections;
-
 import com.taolife.common.properties.SecurityProperties;
-
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.net.InetAddress;
+import java.util.Collections;
 import lombok.extern.slf4j.Slf4j;
-
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.http.MediaType;
@@ -20,11 +17,8 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * 全接口限流过滤器
- * 基于 Redis 固定窗口计数实现限流：
- * - 已登录请求：按用户 ID 维度限流（默认 120 次/窗口期）
- * - 认证接口：按 IP 维度严格限流（默认 10 次/窗口期）
- * - 未登录普通请求：按 IP + 路径维度限流（默认 60 次/窗口期）
+ * 全接口限流过滤器 基于 Redis 固定窗口计数实现限流： - 已登录请求：按用户 ID 维度限流（默认 120 次/窗口期） - 认证接口：按 IP 维度严格限流（默认 10 次/窗口期） - 未登录普通请求：按 IP +
+ * 路径维度限流（默认 60 次/窗口期）
  *
  * @author 文二
  */
@@ -33,9 +27,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
     private static final String RATE_LIMIT_PREFIX = "rate_limit:"; // Redis key 前缀
 
-    /**
-     * 原子执行 INCR + 首次设置过期时间，避免 INCR 与 EXPIRE 之间中断导致 Key 永不过期
-     */
+    /** 原子执行 INCR + 首次设置过期时间，避免 INCR 与 EXPIRE 之间中断导致 Key 永不过期 */
     private static final DefaultRedisScript<Long> RATE_LIMIT_SCRIPT = new DefaultRedisScript<>(
             "local current = redis.call('INCR', KEYS[1]) "
                     + "if current == 1 then redis.call('EXPIRE', KEYS[1], ARGV[1]) end "
@@ -50,17 +42,14 @@ public class RateLimitFilter extends OncePerRequestFilter {
      * 构造方法
      *
      * @param redisTemplate Redis 模板
-     * @param config        限流配置
+     * @param config 限流配置
      */
     public RateLimitFilter(StringRedisTemplate redisTemplate, SecurityProperties.RateLimitConfig config) {
         this.redisTemplate = redisTemplate;
         this.config = config;
     }
 
-    /**
-     * 限流过滤器核心逻辑
-     * 根据请求类型确定限流维度和阈值，超过阈值返回 429
-     */
+    /** 限流过滤器核心逻辑 根据请求类型确定限流维度和阈值，超过阈值返回 429 */
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
@@ -117,8 +106,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
     }
 
     /**
-     * 解析客户端真实 IP
-     * 仅当直接连接方属于可信代理时才读取转发头，并从右向左跳过可信代理，防止客户端伪造
+     * 解析客户端真实 IP 仅当直接连接方属于可信代理时才读取转发头，并从右向左跳过可信代理，防止客户端伪造
      *
      * @param request HTTP 请求
      * @return 客户端 IP
@@ -175,7 +163,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
     /**
      * 判断 IPv4 地址是否落在指定 CIDR 网段内
      *
-     * @param ip   IP 地址
+     * @param ip IP 地址
      * @param cidr CIDR 网段（如 10.0.0.0/8）
      * @return 是否匹配
      */
@@ -213,25 +201,19 @@ public class RateLimitFilter extends OncePerRequestFilter {
      * @return 整数表示
      */
     private int toInt(byte[] bytes) {
-        return ((bytes[0] & 0xFF) << 24)
-                | ((bytes[1] & 0xFF) << 16)
-                | ((bytes[2] & 0xFF) << 8)
-                | (bytes[3] & 0xFF);
+        return ((bytes[0] & 0xFF) << 24) | ((bytes[1] & 0xFF) << 16) | ((bytes[2] & 0xFF) << 8) | (bytes[3] & 0xFF);
     }
 
     /**
-     * 固定窗口限流检查
-     * 使用 Redis Lua 脚本原子执行 INCR 与首次 EXPIRE
+     * 固定窗口限流检查 使用 Redis Lua 脚本原子执行 INCR 与首次 EXPIRE
      *
-     * @param key      限流 key
+     * @param key 限流 key
      * @param maxCount 窗口期内最大请求数
      * @return 是否在限流阈值内
      */
     private boolean checkRateLimit(String key, int maxCount) {
         Long count = redisTemplate.execute(
-                RATE_LIMIT_SCRIPT,
-                Collections.singletonList(key),
-                String.valueOf(config.getSeconds()));
+                RATE_LIMIT_SCRIPT, Collections.singletonList(key), String.valueOf(config.getSeconds()));
         if (count == null) {
             return true;
         }

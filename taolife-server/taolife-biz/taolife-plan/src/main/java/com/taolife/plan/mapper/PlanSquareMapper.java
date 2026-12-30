@@ -23,12 +23,12 @@ public interface PlanSquareMapper extends BaseMapper<PlanSquare> {
      * @return 方案广场对象
      */
     default PlanSquare selectById(String id) {
-        return selectOneByQuery(
-            QueryWrapper.create()
-                .where(PlanSquare::getId).eq(id)
-                .and(PlanSquare::getIsDeleted).eq(0)
-                .limit(1)
-        );
+        return selectOneByQuery(QueryWrapper.create()
+                .where(PlanSquare::getId)
+                .eq(id)
+                .and(PlanSquare::getIsDeleted)
+                .eq(0)
+                .limit(1));
     }
 
     /**
@@ -77,7 +77,7 @@ public interface PlanSquareMapper extends BaseMapper<PlanSquare> {
     /**
      * 管理后台分页查询方案广场列表
      *
-     * @param page   分页参数
+     * @param page 分页参数
      * @param status 状态（可选）
      * @return 分页结果
      */

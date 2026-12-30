@@ -3,9 +3,8 @@ package com.taolife.aichat.mapper;
 import com.mybatisflex.core.BaseMapper;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.taolife.aichat.entity.ChatRuleKeyword;
-import org.apache.ibatis.annotations.Mapper;
-
 import java.util.List;
+import org.apache.ibatis.annotations.Mapper;
 
 /**
  * 问题关键词 Mapper 接口
@@ -23,8 +22,7 @@ public interface ChatRuleKeywordMapper extends BaseMapper<ChatRuleKeyword> {
      * @return 关键词列表
      */
     default List<ChatRuleKeyword> selectByRuleId(String ruleId) {
-        return selectListByQuery(QueryWrapper.create()
-                .where("rule_id = ?", ruleId)
-                .orderBy("sort_order ASC"));
+        return selectListByQuery(
+                QueryWrapper.create().where("rule_id = ?", ruleId).orderBy("sort_order ASC"));
     }
 }

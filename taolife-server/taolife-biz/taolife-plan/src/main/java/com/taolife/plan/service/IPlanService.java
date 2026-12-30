@@ -1,15 +1,14 @@
 package com.taolife.plan.service;
 
 import com.taolife.common.utils.PageResult;
-import com.taolife.plan.param.PlanQueryParam;
 import com.taolife.plan.param.PlanFeedbackParam;
+import com.taolife.plan.param.PlanQueryParam;
 import com.taolife.plan.vo.PlanDetailVO;
 import com.taolife.plan.vo.PlanHistoryVO;
 import com.taolife.plan.vo.PlanSummaryVO;
 
 /**
- * 健康方案服务接口
- * 定义健康方案相关的业务操作
+ * 健康方案服务接口 定义健康方案相关的业务操作
  *
  * @author 文二
  * @date 2026-04-06
@@ -36,7 +35,7 @@ public interface IPlanService {
      * 分页查询方案历史记录
      *
      * @param accountId 用户ID
-     * @param param     查询参数
+     * @param param 查询参数
      * @return 分页结果
      */
     PageResult<PlanHistoryVO> getPlanHistoryPage(String accountId, PlanQueryParam param);
@@ -45,7 +44,7 @@ public interface IPlanService {
      * 提交反馈
      *
      * @param accountId 用户ID
-     * @param param     反馈参数
+     * @param param 反馈参数
      */
     void submitFeedback(String accountId, PlanFeedbackParam param);
 }

@@ -1,7 +1,8 @@
 <script setup lang="tsx">
+import type { FormInst } from 'naive-ui'
 import { useBoolean } from '@/hooks'
-import { createQuestionRule, getQuestionRuleDetail, modifyQuestionRuleInfo } from '@/service/api/ai'
-import { NButton, NForm, NFormItem, NInput, NInputNumber, NSelect, NSpace } from 'naive-ui'
+import { createQuestionRule, modifyQuestionRuleInfo } from '@/service/api/ai'
+import { NButton, NForm, NFormItem, NInput, NInputNumber, NSpace } from 'naive-ui'
 
 const props = defineProps<{ modalName: string }>()
 const emit = defineEmits<{ saved: [] }>()
@@ -11,9 +12,10 @@ const { bool: submitLoading, setTrue: startLoading, setFalse: endLoading } = use
 
 const modalType = ref<'add' | 'edit'>('add')
 const currentData = ref<Entity.QuestionRuleVO | null>(null)
-const modalRef = ref()
+const modalRef = ref<FormInst | null>(null)
 
 const formData = ref({
+  id: '',
   categoryCode: '',
   categoryName: '',
   keywords: '',
@@ -35,7 +37,7 @@ function open(type: 'add' | 'edit', data?: Entity.QuestionRuleVO) {
     }
   } else {
     currentData.value = null
-    formData.value = { categoryCode: '', categoryName: '', keywords: '', priority: 0, isEnabled: 1 }
+    formData.value = { id: '', categoryCode: '', categoryName: '', keywords: '', priority: 0, isEnabled: 1 }
   }
   openModal()
 }
@@ -43,7 +45,7 @@ function open(type: 'add' | 'edit', data?: Entity.QuestionRuleVO) {
 defineExpose({ openModal: open })
 
 async function handleSubmit() {
-  modalRef.value?.validate(async (errors: any) => {
+  modalRef.value?.validate(async (errors) => {
     if (errors) return
     startLoading()
     try {

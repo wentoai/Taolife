@@ -5,8 +5,7 @@ import jakarta.validation.constraints.Min;
 import lombok.Data;
 
 /**
- * 经络查询参数
- * 用于分页查询经络列表
+ * 经络查询参数 用于分页查询经络列表
  *
  * @author 文二
  * @date 2026-03-24

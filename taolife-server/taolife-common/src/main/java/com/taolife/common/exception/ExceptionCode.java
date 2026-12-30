@@ -3,10 +3,7 @@ package com.taolife.common.exception;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * 统一响应状态码枚举
- * 正常状态码以S开头，失败响应使用F开头，错误响应使用E开头，后面跟5位数字
- */
+/** 统一响应状态码枚举 正常状态码以S开头，失败响应使用F开头，错误响应使用E开头，后面跟5位数字 */
 public enum ExceptionCode {
 
     // 成功响应 (S开头)
@@ -22,30 +19,30 @@ public enum ExceptionCode {
     PARAM_ERROR("F10002", "参数错误"),
     DATA_NOT_FOUND("F10003", "数据不存在"),
     DATA_ALREADY_EXISTS("F10004", "数据已存在"),
-    DATA_DECRYPT_ERROR("F10005", "数据处理失败"),               // 数据解密失败（不暴露解密操作）
+    DATA_DECRYPT_ERROR("F10005", "数据处理失败"), // 数据解密失败（不暴露解密操作）
     OPERATION_NOT_ALLOWED("F10006", "操作不允许"),
 
     // 用户相关业务失败 11000-11999
-    USER_NOT_FOUND("F11001", "用户名或密码错误"),                // 用户不存在（登录时模糊化，防止枚举）
-    USER_ALREADY_EXISTS("F11002", "注册失败，请重试"),            // 用户已存在（注册时模糊化）
+    USER_NOT_FOUND("F11001", "用户名或密码错误"), // 用户不存在（登录时模糊化，防止枚举）
+    USER_ALREADY_EXISTS("F11002", "注册失败，请重试"), // 用户已存在（注册时模糊化）
     USER_DISABLED("F11003", "账号已禁用"),
     USER_LOCKED("F11004", "账号已锁定"),
-    PASSWORD_ERROR("F11005", "用户名或密码错误"),                // 密码错误（与USER_NOT_FOUND保持一致，防止枚举）
-    OLD_PASSWORD_ERROR("F11006", "原密码错误"),                  // 修改密码时原密码错误（已登录场景，无枚举风险）
+    PASSWORD_ERROR("F11005", "用户名或密码错误"), // 密码错误（与USER_NOT_FOUND保持一致，防止枚举）
+    OLD_PASSWORD_ERROR("F11006", "原密码错误"), // 修改密码时原密码错误（已登录场景，无枚举风险）
     PASSWORD_NOT_MATCH("F11007", "两次密码不一致"),
 
     // 认证相关业务失败 12000-12999
-    UNAUTHORIZED("F12000", "请先登录"),                          // 未授权访问
-    LOGIN_FAILED("F12001", "用户名或密码错误"),                  // 登录失败（统一模糊化）
-    TOKEN_INVALID("F12002", "登录已失效，请重新登录"),           // Token无效
-    TOKEN_EXPIRED("F12003", "登录已过期，请重新登录"),           // Token过期
-    TOKEN_NOT_FOUND("F12004", "请先登录"),                       // Token不存在
-    REFRESH_TOKEN_INVALID("F12005", "登录已失效，请重新登录"),   // 刷新Token无效
-    REFRESH_TOKEN_EXPIRED("F12006", "登录已过期，请重新登录"),   // 刷新Token过期
+    UNAUTHORIZED("F12000", "请先登录"), // 未授权访问
+    LOGIN_FAILED("F12001", "用户名或密码错误"), // 登录失败（统一模糊化）
+    TOKEN_INVALID("F12002", "登录已失效，请重新登录"), // Token无效
+    TOKEN_EXPIRED("F12003", "登录已过期，请重新登录"), // Token过期
+    TOKEN_NOT_FOUND("F12004", "请先登录"), // Token不存在
+    REFRESH_TOKEN_INVALID("F12005", "登录已失效，请重新登录"), // 刷新Token无效
+    REFRESH_TOKEN_EXPIRED("F12006", "登录已过期，请重新登录"), // 刷新Token过期
     PERMISSION_DENIED("F12007", "权限不足"),
     ACCESS_DENIED("F12008", "访问被拒绝"),
-    REFRESH_TOKEN_REQUIRED("F12009", "刷新令牌不能为空"),        // 管理端刷新令牌为空
-    NOT_LOGGED_IN("F12010", "未登录，请先登录"),                 // 未携带Token访问需认证接口
+    REFRESH_TOKEN_REQUIRED("F12009", "刷新令牌不能为空"), // 管理端刷新令牌为空
+    NOT_LOGGED_IN("F12010", "未登录，请先登录"), // 未携带Token访问需认证接口
 
     // 验证码相关
     CAPTCHA_CREATE_ERROR("F400100", "图形验证码生成失败"),
@@ -78,10 +75,10 @@ public enum ExceptionCode {
     THIRD_PARTY_API_ERROR("E21002", "第三方API错误"),
 
     // 安全相关错误 22000-22999
-    SECURITY_ERROR("E22001", "操作失败"),                        // 安全校验失败
-    AUTHENTICATION_ERROR("E22002", "操作失败"),                  // 内部认证错误
-    AUTHORIZATION_ERROR("E22003", "操作失败"),                   // 内部授权错误
-    ENCRYPTION_ERROR("E22004", "数据处理失败"),                  // 加密错误（不暴露加密操作）
+    SECURITY_ERROR("E22001", "操作失败"), // 安全校验失败
+    AUTHENTICATION_ERROR("E22002", "操作失败"), // 内部认证错误
+    AUTHORIZATION_ERROR("E22003", "操作失败"), // 内部授权错误
+    ENCRYPTION_ERROR("E22004", "数据处理失败"), // 加密错误（不暴露加密操作）
 
     // 参数验证错误 23000-23999
     VALIDATION_ERROR("E23001", "参数验证失败"),
@@ -121,17 +118,17 @@ public enum ExceptionCode {
     PLAN_GENERATION_TASK_CANCELLED("F14003", "方案生成任务已取消"),
     PLAN_GENERATION_TASK_FAILED("F14004", "方案生成任务已失败"),
     PLAN_GENERATION_TASK_TIMEOUT("F14005", "方案生成任务超时"),
-    AI_SERVICE_UNAVAILABLE("F14101", "服务暂时不可用，请稍后重试"),     // AI服务不可用
-    AI_GENERATION_FAILED("F14102", "内容生成失败，请重试"),             // AI生成失败
-    AI_REQUEST_TIMEOUT("F14103", "请求超时，请重试"),                  // AI请求超时
-    AI_RESPONSE_FORMAT_ERROR("F14104", "内容生成失败，请重试"),        // AI响应格式错误
-    AI_QUOTA_EXCEEDED("F14105", "服务额度不足"),                      // AI配额不足
-    AI_AUTH_FAILED("F14106", "服务暂时不可用，请稍后重试"),            // AI服务认证失败
-    AI_RATE_LIMITED("F14107", "请求过于频繁，请稍后再试"),            // AI服务请求过于频繁
-    AI_QUOTA_EXHAUSTED("F14108", "服务额度已用完"),                    // AI服务额度已用完
-    AI_MODEL_UNAVAILABLE("F14109", "服务暂时不可用，请稍后重试"),      // AI模型不可用
-    AI_CONTENT_FILTERED("F14110", "内容不符合规范，请修改后重试"),    // AI内容审核未通过
-    AI_ACCOUNT_ABNORMAL("F14111", "服务暂时不可用，请稍后重试"),      // AI服务账户异常
+    AI_SERVICE_UNAVAILABLE("F14101", "服务暂时不可用，请稍后重试"), // AI服务不可用
+    AI_GENERATION_FAILED("F14102", "内容生成失败，请重试"), // AI生成失败
+    AI_REQUEST_TIMEOUT("F14103", "请求超时，请重试"), // AI请求超时
+    AI_RESPONSE_FORMAT_ERROR("F14104", "内容生成失败，请重试"), // AI响应格式错误
+    AI_QUOTA_EXCEEDED("F14105", "服务额度不足"), // AI配额不足
+    AI_AUTH_FAILED("F14106", "服务暂时不可用，请稍后重试"), // AI服务认证失败
+    AI_RATE_LIMITED("F14107", "请求过于频繁，请稍后再试"), // AI服务请求过于频繁
+    AI_QUOTA_EXHAUSTED("F14108", "服务额度已用完"), // AI服务额度已用完
+    AI_MODEL_UNAVAILABLE("F14109", "服务暂时不可用，请稍后重试"), // AI模型不可用
+    AI_CONTENT_FILTERED("F14110", "内容不符合规范，请修改后重试"), // AI内容审核未通过
+    AI_ACCOUNT_ABNORMAL("F14111", "服务暂时不可用，请稍后重试"), // AI服务账户异常
     AI_PROMPT_TOO_LONG("F14112", "输入内容过长"),
 
     // 付费模块相关业务失败 15000-16999
@@ -188,6 +185,7 @@ public enum ExceptionCode {
 
     /**
      * 根据code获取枚举
+     *
      * @param code 状态码
      * @return 对应的枚举值
      */
@@ -202,6 +200,7 @@ public enum ExceptionCode {
 
     /**
      * 根据code获取message
+     *
      * @param code 状态码
      * @return 对应的消息
      */

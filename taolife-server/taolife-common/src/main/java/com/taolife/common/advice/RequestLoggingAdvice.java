@@ -1,16 +1,13 @@
 package com.taolife.common.advice;
 
+import com.taolife.common.config.LoggingAutoConfig;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
 import org.springframework.util.AntPathMatcher;
 import org.springframework.web.servlet.HandlerInterceptor;
-
-import com.taolife.common.config.LoggingAutoConfig;
-
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -20,19 +17,16 @@ public class RequestLoggingAdvice implements HandlerInterceptor {
     private final AntPathMatcher pathMatcher = new AntPathMatcher();
 
     /**
-     * 请求预处理拦截
-     * 记录入站HTTP请求的方法、路径、查询参数、请求体和请求头
+     * 请求预处理拦截 记录入站HTTP请求的方法、路径、查询参数、请求体和请求头
      *
-     * @param request  HTTP请求
+     * @param request HTTP请求
      * @param response HTTP响应
-     * @param handler  处理器对象
+     * @param handler 处理器对象
      * @return 是否继续处理请求
      */
     @Override
     public boolean preHandle(
-            @NonNull HttpServletRequest request,
-            @NonNull HttpServletResponse response,
-            @NonNull Object handler) {
+            @NonNull HttpServletRequest request, @NonNull HttpServletResponse response, @NonNull Object handler) {
         if (!properties.isEnabled()) {
             return true;
         }
@@ -51,10 +45,7 @@ public class RequestLoggingAdvice implements HandlerInterceptor {
         }
 
         StringBuilder logMessage = new StringBuilder();
-        logMessage.append("==>入站请求: ")
-                .append(request.getMethod())
-                .append(" ")
-                .append(requestPath);
+        logMessage.append("==>入站请求: ").append(request.getMethod()).append(" ").append(requestPath);
 
         // 添加GET请求的查询参数
         String queryString = request.getQueryString();
@@ -64,7 +55,8 @@ public class RequestLoggingAdvice implements HandlerInterceptor {
 
         // 添加POST请求的请求体参数
         String method = request.getMethod();
-        if ("POST".equals(method) && request.getContentType() != null
+        if ("POST".equals(method)
+                && request.getContentType() != null
                 && request.getContentType().contains("application/json")) {
             // 认证相关接口整体脱敏，防止密码/验证码/令牌泄露到日志
             if (isSensitivePath(requestPath)) {
@@ -80,7 +72,8 @@ public class RequestLoggingAdvice implements HandlerInterceptor {
         if (properties.isIncludeHeaders()) {
             logMessage.append(", Headers: {");
             request.getHeaderNames().asIterator().forEachRemaining(headerName -> {
-                logMessage.append(headerName)
+                logMessage
+                        .append(headerName)
                         .append("=")
                         .append(request.getHeader(headerName))
                         .append(", ");
@@ -96,8 +89,7 @@ public class RequestLoggingAdvice implements HandlerInterceptor {
     }
 
     /**
-     * 获取请求体内容
-     * 使用CachedBodyHttpServletRequest读取缓存内容
+     * 获取请求体内容 使用CachedBodyHttpServletRequest读取缓存内容
      *
      * @param request HTTP请求对象
      * @return 请求体内容
@@ -116,8 +108,10 @@ public class RequestLoggingAdvice implements HandlerInterceptor {
      * @return 是否敏感路径
      */
     private boolean isSensitivePath(String path) {
-        return path.contains("/auth/") || path.contains("/login")
-                || path.contains("wxLogin") || path.contains("adminLogin")
+        return path.contains("/auth/")
+                || path.contains("/login")
+                || path.contains("wxLogin")
+                || path.contains("adminLogin")
                 || path.contains("refreshToken");
     }
 
@@ -128,8 +122,7 @@ public class RequestLoggingAdvice implements HandlerInterceptor {
      * @return 脱敏后的请求体
      */
     private String maskSensitiveFields(String body) {
-        String masked = SENSITIVE_FIELD_PATTERN.matcher(body)
-                .replaceAll("$1\"***\"");
+        String masked = SENSITIVE_FIELD_PATTERN.matcher(body).replaceAll("$1\"***\"");
         if (masked.length() > MAX_LOG_BODY_LENGTH) {
             return masked.substring(0, MAX_LOG_BODY_LENGTH) + "...(truncated)";
         }
@@ -145,5 +138,4 @@ public class RequestLoggingAdvice implements HandlerInterceptor {
 
     /** 单条请求体日志最大长度 */
     private static final int MAX_LOG_BODY_LENGTH = 2000;
-
 }

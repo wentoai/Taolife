@@ -23,11 +23,7 @@
         </view>
 
         <!-- 空状态 -->
-        <TLEmpty
-          v-if="orders.length === 0 && !loading"
-          title="暂无订单"
-          description="购买会员后订单将在这里显示"
-        />
+        <TLEmpty v-if="orders.length === 0 && !loading" title="暂无订单" description="购买会员后订单将在这里显示" />
 
         <!-- 加载中 -->
         <TLLoading v-if="loading" />
@@ -75,7 +71,9 @@ const loadOrders = async () => {
       }
       hasMore.value = data.list?.length === pageSize
     }
-  } catch { /* ignore */ } finally {
+  } catch {
+    /* ignore */
+  } finally {
     loading.value = false
   }
 }

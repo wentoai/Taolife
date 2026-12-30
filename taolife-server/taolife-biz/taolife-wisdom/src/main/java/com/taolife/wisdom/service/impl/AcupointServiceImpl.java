@@ -12,19 +12,17 @@ import com.taolife.wisdom.param.AcupointSaveParam;
 import com.taolife.wisdom.service.IAcupointService;
 import com.taolife.wisdom.vo.AcupointDetailVO;
 import com.taolife.wisdom.vo.AcupointListVO;
+import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.List;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-import java.util.Collections;
-import java.util.List;
-import java.util.stream.Collectors;
-
 /**
- * 穴位服务实现类
- * 实现穴位管理的具体业务逻辑
+ * 穴位服务实现类 实现穴位管理的具体业务逻辑
  *
  * @author 文二
  * @date 2026-03-24
@@ -37,8 +35,7 @@ public class AcupointServiceImpl implements IAcupointService {
     private final AcupointMapper acupointMapper;
 
     /**
-     * 获取穴位列表
-     * 根据条件分页获取穴位数据
+     * 获取穴位列表 根据条件分页获取穴位数据
      *
      * @param param 查询参数
      * @return 分页结果
@@ -51,9 +48,7 @@ public class AcupointServiceImpl implements IAcupointService {
         // 转换为VO列表
         List<AcupointListVO> voList;
         if (page.getRecords() != null) {
-            voList = page.getRecords().stream()
-                .map(this::convertToListVO)
-                .collect(Collectors.toList());
+            voList = page.getRecords().stream().map(this::convertToListVO).collect(Collectors.toList());
         } else {
             voList = Collections.emptyList();
         }
@@ -62,8 +57,7 @@ public class AcupointServiceImpl implements IAcupointService {
     }
 
     /**
-     * 获取穴位详情
-     * 根据穴位ID查询穴位详情，如果穴位不存在则抛出业务异常
+     * 获取穴位详情 根据穴位ID查询穴位详情，如果穴位不存在则抛出业务异常
      *
      * @param id 穴位ID
      * @return 穴位详情
@@ -115,7 +109,7 @@ public class AcupointServiceImpl implements IAcupointService {
     /**
      * 修改穴位信息
      *
-     * @param id    穴位ID
+     * @param id 穴位ID
      * @param param 穴位保存参数
      */
     @Override
@@ -195,7 +189,7 @@ public class AcupointServiceImpl implements IAcupointService {
     /**
      * 修改穴位状态
      *
-     * @param id         穴位ID
+     * @param id 穴位ID
      * @param isDisabled 禁用标记（0：启用，1：禁用）
      */
     @Override

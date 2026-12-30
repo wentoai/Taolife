@@ -11,18 +11,16 @@ import com.taolife.aichat.vo.SessionVO;
 import com.taolife.common.exception.BusinessException;
 import com.taolife.common.exception.ExceptionCode;
 import com.taolife.common.utils.PageResult;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.stream.Collectors;
-
 /**
- * 会话管理服务实现
- * 提供会话的创建、查询、删除等功能
+ * 会话管理服务实现 提供会话的创建、查询、删除等功能
  *
  * @author 文二
  * @date 2026-03-26
@@ -36,8 +34,7 @@ public class SessionServiceImpl implements ISessionService {
     private final IAiConfigService aiConfigService;
 
     /**
-     * 创建会话
-     * 初始化新会话，设置用户ID、默认模型配置、会话标题等，并持久化到数据库
+     * 创建会话 初始化新会话，设置用户ID、默认模型配置、会话标题等，并持久化到数据库
      *
      * @param accountId 用户账户ID
      * @param param 创建会话参数（含体质记录ID、聊天模型等）
@@ -57,7 +54,8 @@ public class SessionServiceImpl implements ISessionService {
         var embeddingConfig = aiConfigService.getEmbeddingConfig();
 
         String chatModel = param.getChatModel() != null ? param.getChatModel() : chatConfig.getModel();
-        String embeddingModel = param.getEmbeddingModel() != null ? param.getEmbeddingModel() : embeddingConfig.getModel();
+        String embeddingModel =
+                param.getEmbeddingModel() != null ? param.getEmbeddingModel() : embeddingConfig.getModel();
 
         // 验证模型配置
         if (chatModel == null || chatModel.trim().isEmpty()) {
@@ -85,8 +83,7 @@ public class SessionServiceImpl implements ISessionService {
     }
 
     /**
-     * 分页查询会话列表
-     * 按创建时间倒序分页查询用户的会话列表，并转换为视图对象
+     * 分页查询会话列表 按创建时间倒序分页查询用户的会话列表，并转换为视图对象
      *
      * @param accountId 用户账户ID
      * @param param 分页参数
@@ -95,19 +92,15 @@ public class SessionServiceImpl implements ISessionService {
     @Override
     public PageResult<SessionVO> getSessionPage(String accountId, SessionPageParam param) {
         // 查询会话列表，只查询需要的字段，按创建时间倒序排列
-        Page<ChatSession> page = chatSessionMapper.paginateByAccountId(
-            accountId,
-            param.getPageNo(),
-            param.getPageSize()
-        );
+        Page<ChatSession> page =
+                chatSessionMapper.paginateByAccountId(accountId, param.getPageNo(), param.getPageSize());
 
         // 使用PageResult的of方法转换
         PageResult<ChatSession> pageResult = PageResult.of(page);
 
         // 转换为VO列表
-        List<SessionVO> list = pageResult.getList().stream()
-            .map(this::convertToSessionVO)
-            .collect(Collectors.toList());
+        List<SessionVO> list =
+                pageResult.getList().stream().map(this::convertToSessionVO).collect(Collectors.toList());
 
         // 构造分页结果
         PageResult<SessionVO> result = new PageResult<>();
@@ -120,8 +113,7 @@ public class SessionServiceImpl implements ISessionService {
     }
 
     /**
-     * 删除会话
-     * 验证会话归属后，逻辑删除指定会话（标记isDeleted为1）
+     * 删除会话 验证会话归属后，逻辑删除指定会话（标记isDeleted为1）
      *
      * @param accountId 用户账户ID
      * @param sessionId 会话ID
@@ -146,9 +138,7 @@ public class SessionServiceImpl implements ISessionService {
     }
 
     /**
-     * 更新会话信息
-     * 更新会话的最后一条消息、消息计数、最后消息时间及状态。
-     * 若是第一条消息，则自动生成会话标题
+     * 更新会话信息 更新会话的最后一条消息、消息计数、最后消息时间及状态。 若是第一条消息，则自动生成会话标题
      *
      * @param sessionId 会话ID
      * @param lastMessage 最后一条消息内容
@@ -158,7 +148,12 @@ public class SessionServiceImpl implements ISessionService {
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void updateSession(String sessionId, String lastMessage, int messageIncrement, boolean isFirstMessage, Integer lastMessageStatus) {
+    public void updateSession(
+            String sessionId,
+            String lastMessage,
+            int messageIncrement,
+            boolean isFirstMessage,
+            Integer lastMessageStatus) {
         // 查询会话
         ChatSession session = chatSessionMapper.selectById(sessionId);
         if (session == null) {
@@ -196,8 +191,7 @@ public class SessionServiceImpl implements ISessionService {
     }
 
     /**
-     * 验证会话访问权限
-     * 检查会话是否存在以及当前用户是否有权访问该会话
+     * 验证会话访问权限 检查会话是否存在以及当前用户是否有权访问该会话
      *
      * @param session 会话实体
      * @param accountId 用户账户ID
@@ -217,8 +211,7 @@ public class SessionServiceImpl implements ISessionService {
     }
 
     /**
-     * 更新会话消息计数
-     * 将会话实体的变更持久化到数据库
+     * 更新会话消息计数 将会话实体的变更持久化到数据库
      *
      * @param session 待更新的会话实体（需包含已修改的字段）
      */
@@ -229,8 +222,7 @@ public class SessionServiceImpl implements ISessionService {
     }
 
     /**
-     * 转换为会话VO
-     * 将实体对象转换为视图对象
+     * 转换为会话VO 将实体对象转换为视图对象
      *
      * @param session 会话实体
      * @return 会话VO
@@ -244,8 +236,7 @@ public class SessionServiceImpl implements ISessionService {
     }
 
     /**
-     * 生成会话标题
-     * 根据第一条消息生成会话标题，截取前配置的最大长度字符
+     * 生成会话标题 根据第一条消息生成会话标题，截取前配置的最大长度字符
      *
      * @param firstMessage 第一条消息内容
      * @return 会话标题

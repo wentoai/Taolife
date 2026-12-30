@@ -1,4 +1,5 @@
 <script setup lang="tsx">
+import type { FormInst } from 'naive-ui'
 import { useBoolean } from '@/hooks'
 import {
   createAiSceneConfig,
@@ -23,12 +24,13 @@ const { bool: submitLoading, setTrue: startLoading, setFalse: endLoading } = use
 
 const modalType = ref<'add' | 'edit'>('add')
 const currentData = ref<Entity.AiSceneConfigVO | null>(null)
-const modalRef = ref()
+const modalRef = ref<FormInst | null>(null)
 
 const modelInstanceOptions = ref<{ label: string; value: string }[]>([])
 const promptTemplateOptions = ref<{ label: string; value: string }[]>([])
 
 const formData = ref({
+  id: '',
   sceneCode: '',
   sceneName: '',
   modelInstanceId: '',
@@ -63,7 +65,7 @@ async function loadModelInstanceOptions() {
 
 async function loadPromptTemplateOptions() {
   const res = await getAiPromptTemplatePage({ pageNo: 1, pageSize: 100, templateType: 'system_prompt' })
-  promptTemplateOptions.value = res.data.list.map(item => ({
+  promptTemplateOptions.value = res.data.list.map((item) => ({
     label: `${item.templateName} (${item.templateCode})`,
     value: item.id,
   }))
@@ -88,6 +90,7 @@ function open(type: 'add' | 'edit', data?: Entity.AiSceneConfigVO) {
   } else {
     currentData.value = null
     formData.value = {
+      id: '',
       sceneCode: '',
       sceneName: '',
       modelInstanceId: '',
@@ -112,7 +115,7 @@ async function loadDetail(id: string) {
 defineExpose({ openModal: open })
 
 async function handleSubmit() {
-  modalRef.value?.validate(async (errors: any) => {
+  modalRef.value?.validate(async (errors) => {
     if (errors) return
 
     startLoading()
@@ -146,13 +149,7 @@ function handleClose() {
     style="width: 600px"
     @close="handleClose"
   >
-    <n-form
-      ref="modalRef"
-      :model="formData"
-      :rules="rules"
-      label-placement="left"
-      label-width="120"
-    >
+    <n-form ref="modalRef" :model="formData" :rules="rules" label-placement="left" label-width="120">
       <n-form-item label="场景编码" path="sceneCode">
         <n-input
           v-model:value="formData.sceneCode"

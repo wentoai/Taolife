@@ -9,6 +9,11 @@ import com.taolife.aichat.typehandler.PgVectorTypeHandler;
 import com.taolife.common.exception.BusinessException;
 import com.taolife.common.exception.ExceptionCode;
 import com.taolife.common.utils.PageResult;
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
@@ -17,15 +22,8 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
-import java.sql.Timestamp;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-
 /**
- * 知识库文档仓库（PostgreSQL + pgvector）
- * 同时承担文档存储与向量检索，替代原 Milvus 集合
+ * 知识库文档仓库（PostgreSQL + pgvector） 同时承担文档存储与向量检索，替代原 Milvus 集合
  *
  * @author 文二
  * @date 2026-04-15
@@ -139,8 +137,8 @@ public class PgVectorDocRepo {
     /**
      * 向量检索（pgvector 余弦距离）
      *
-     * @param queryVector    查询向量
-     * @param topK           返回数量
+     * @param queryVector 查询向量
+     * @param topK 返回数量
      * @param categoryFilter 分类过滤（可为空）
      * @return 匹配文档列表（含相似度）
      */
@@ -195,7 +193,7 @@ public class PgVectorDocRepo {
      * 按分类查询文档
      *
      * @param category 分类
-     * @param limit    数量上限
+     * @param limit 数量上限
      * @return 文档列表
      */
     public List<HealthDocument> queryByCategory(String category, int limit) {
@@ -210,10 +208,10 @@ public class PgVectorDocRepo {
     /**
      * 分页查询（管理后台用）
      *
-     * @param pageNo   页码
+     * @param pageNo 页码
      * @param pageSize 每页大小
      * @param category 分类（可为空）
-     * @param keyword  标题关键词（可为空）
+     * @param keyword 标题关键词（可为空）
      * @return 分页结果
      */
     public PageResult<HealthDocument> pageQuery(int pageNo, int pageSize, String category, String keyword) {
@@ -301,7 +299,7 @@ public class PgVectorDocRepo {
     /**
      * 获取行字段字符串值
      *
-     * @param row  结果行
+     * @param row 结果行
      * @param name 字段名
      * @return 字符串值
      */

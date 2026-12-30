@@ -1,9 +1,9 @@
 /**
  * @om/uni-base 统一导出
+ * 说明：请求实现统一由应用层 src/utils/request.ts 提供（含加密/监控/鉴权重试），本包不再提供第二套 request
  */
 
 // Core
-export { request, get, post, configureRequest } from './core/request'
 export type { RequestOptions, PageParam, PageResult } from './core/types'
 export type { ExceptionResult } from './core/result'
 export { BaseExceptionCode, BaseExceptionCodeMsg, isSuccessCode, isBusinessError, isSystemError, isAuthError } from './core/constants'
@@ -13,8 +13,6 @@ export { formatCount, parseTagsJson, parseTagsCsv, formatDate } from './core/for
 // Auth
 export { createAuthManager } from './auth/createAuthManager'
 export type { AuthTokens, AuthManagerOptions, AuthManager } from './auth/createAuthManager'
-export { createWechatAuthStrategy } from './auth/strategies/wechat'
-export type { WechatAuthOptions } from './auth/strategies/wechat'
 
 // Composables
 export { usePageLayout } from './composables/usePageLayout'

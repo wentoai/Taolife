@@ -15,13 +15,9 @@ public class AiPromptTemplatePageParam {
 
     private Integer pageSize = 10;
 
-    /**
-     * 模板类型：system_prompt/user_prompt/assistant_prompt
-     */
+    /** 模板类型：system_prompt/user_prompt/assistant_prompt */
     private String templateType;
 
-    /**
-     * 关键词搜索
-     */
+    /** 关键词搜索 */
     private String keyword;
 }

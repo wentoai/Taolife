@@ -1,31 +1,31 @@
 package com.taolife.common.utils;
 
-import java.time.LocalDate;
-import java.util.Date;
-import java.util.TreeMap;
-
 import com.qcloud.cos.COSClient;
 import com.qcloud.cos.ClientConfig;
 import com.qcloud.cos.auth.BasicCOSCredentials;
 import com.qcloud.cos.http.HttpMethodName;
 import com.qcloud.cos.model.GeneratePresignedUrlRequest;
 import com.qcloud.cos.region.Region;
+import com.taolife.common.exception.BusinessException;
+import com.taolife.common.exception.ExceptionCode;
 import com.taolife.common.properties.CosProperties;
 import com.tencent.cloud.CosStsClient;
 import com.tencent.cloud.Response;
-
+import java.time.LocalDate;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.Locale;
+import java.util.TreeMap;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.util.StringUtils;
 
-/**
- * COS STS临时凭证工具类
- */
+/** COS STS临时凭证工具类 */
 @Slf4j
 public class CosStsUtil {
 
-    /**
-     * 获取STS临时凭证
-     */
-    public static StsCredential getStsCredential(CosProperties cosProperties, String cosKey, String userId) throws Exception {
+    /** 获取STS临时凭证 */
+    public static StsCredential getStsCredential(CosProperties cosProperties, String cosKey, String userId)
+            throws Exception {
         log.debug("获取STS临时凭证, cosKey: {}, userId: {}", cosKey, userId);
 
         try {
@@ -44,21 +44,20 @@ public class CosStsUtil {
             // 换成 bucket 所在地区
             config.put("region", cosProperties.getRegion());
 
-            // 设置允许的前缀（目录下所有文件）
-            String allowPrefix = cosKey.substring(0, cosKey.lastIndexOf('/') + 1) + "*";
-            config.put("allowPrefixes", new String[] { allowPrefix });
+            // 仅允许上传本次凭证对应的精确对象 Key，缩小临时凭证权限范围
+            config.put("allowPrefixes", new String[] {cosKey});
 
             // 密钥的权限列表。简单上传需要以下权限
             String[] allowActions = new String[] {
-                    // 简单上传
-                    "name/cos:PutObject",
-                    "name/cos:PostObject",
-                    // 分块上传
-                    "name/cos:InitiateMultipartUpload",
-                    "name/cos:ListMultipartUploads",
-                    "name/cos:ListParts",
-                    "name/cos:UploadPart",
-                    "name/cos:CompleteMultipartUpload"
+                // 简单上传
+                "name/cos:PutObject",
+                "name/cos:PostObject",
+                // 分块上传
+                "name/cos:InitiateMultipartUpload",
+                "name/cos:ListMultipartUploads",
+                "name/cos:ListParts",
+                "name/cos:UploadPart",
+                "name/cos:CompleteMultipartUpload"
             };
             config.put("allowActions", allowActions);
 
@@ -75,14 +74,16 @@ public class CosStsUtil {
             return credential;
 
         } catch (Exception e) {
-            log.error("调用腾讯云STS API失败, userId: {}, error: {}", userId, e.getClass().getSimpleName(), e.getMessage());
+            log.error(
+                    "调用腾讯云STS API失败, userId: {}, error: {}",
+                    userId,
+                    e.getClass().getSimpleName(),
+                    e.getMessage());
             throw e;
         }
     }
 
-    /**
-     * 获取STS临时凭证（便捷方法，自动生成cosKey）
-     */
+    /** 获取STS临时凭证（便捷方法，自动生成cosKey） */
     public static StsCredential getCredential(CosProperties cosProperties, String fileName, String userId) {
         log.debug("获取STS临时凭证, fileName: {}, userId: {}", fileName, userId);
 
@@ -99,32 +100,85 @@ public class CosStsUtil {
         }
     }
 
-    /**
-     * 生成COS对象键
-     */
+    /** 生成COS对象键 生成前校验文件扩展名白名单并清理文件名，防止路径穿越与任意类型文件上传 */
     public static String generateCosKey(CosProperties cosProperties, String fileName, String userId) {
+        validateFileName(cosProperties, fileName);
+
         // 按照用户/日期/文件名的结构生成路径
         String datePath = LocalDate.now().toString().replace("-", "/");
-        String fileExtension = getFileExtension(fileName);
-        String fileNameWithoutExt = getFileNameWithoutExtension(fileName);
+        String fileExtension = getFileExtension(fileName).toLowerCase(Locale.ROOT);
+        String fileNameWithoutExt = sanitizeSegment(getFileNameWithoutExtension(fileName), "file");
+        String safeUserId = sanitizeSegment(userId, "unknown");
 
-        return String.format("%s/%s/%s/%s_%s.%s",
-                cosProperties.getFilePath(), userId, datePath, fileNameWithoutExt,
-                System.currentTimeMillis(), fileExtension);
+        return String.format(
+                "%s/%s/%s/%s_%s.%s",
+                trimSlashes(cosProperties.getFilePath()),
+                safeUserId,
+                datePath,
+                fileNameWithoutExt,
+                System.currentTimeMillis(),
+                fileExtension);
+    }
+
+    /**
+     * 校验文件扩展名是否在允许列表内
+     *
+     * @param cosProperties COS配置
+     * @param fileName 原始文件名
+     */
+    public static void validateFileName(CosProperties cosProperties, String fileName) {
+        if (!StringUtils.hasText(fileName)) {
+            throw new BusinessException(ExceptionCode.REQUIRED_PARAM_MISSING, "文件名不能为空");
+        }
+        String extension = getFileExtension(fileName).toLowerCase(Locale.ROOT);
+        if (extension.isEmpty() || extension.contains("/") || extension.contains("\\") || extension.contains("..")) {
+            throw new BusinessException(ExceptionCode.FILE_TYPE_NOT_SUPPORTED, "文件类型不合法");
+        }
+        String[] allowedExtensions = cosProperties.getAllowedExtensions();
+        if (allowedExtensions != null && allowedExtensions.length > 0) {
+            boolean allowed = Arrays.stream(allowedExtensions)
+                    .filter(StringUtils::hasText)
+                    .map(ext -> ext.startsWith(".") ? ext.substring(1) : ext)
+                    .anyMatch(ext -> ext.equalsIgnoreCase(extension));
+            if (!allowed) {
+                throw new BusinessException(ExceptionCode.FILE_TYPE_NOT_SUPPORTED, "不支持的文件类型: " + extension);
+            }
+        }
+    }
+
+    /** 清理路径片段，只保留字母/数字/下划线/中划线，避免路径穿越 */
+    private static String sanitizeSegment(String input, String fallback) {
+        if (!StringUtils.hasText(input)) {
+            return fallback;
+        }
+        String cleaned = input.trim().replaceAll("[^a-zA-Z0-9_-]", "_").replaceAll("_+", "_");
+        if (cleaned.isEmpty() || cleaned.equals("_")) {
+            return fallback;
+        }
+        return cleaned.length() > 50 ? cleaned.substring(0, 50) : cleaned;
+    }
+
+    /** 去除首尾斜杠 */
+    private static String trimSlashes(String path) {
+        if (!StringUtils.hasText(path)) {
+            return "uploads";
+        }
+        return path.replaceAll("^/+", "").replaceAll("/+$", "");
     }
 
     /**
      * 将COS完整URL转为预签名URL，非COS URL原样返回
      *
      * @param cosProperties COS配置
-     * @param url           原始URL
+     * @param url 原始URL
      * @return 预签名URL或原始URL
      */
     public static String signCosUrl(CosProperties cosProperties, String url) {
         if (url == null || url.isEmpty()) return url;
         String domain = cosProperties.getDomain();
         if (!url.startsWith(domain)) return url;
-        String cosKey = url.startsWith(domain + "/") ? url.substring(domain.length() + 1) : url.substring(domain.length());
+        String cosKey =
+                url.startsWith(domain + "/") ? url.substring(domain.length() + 1) : url.substring(domain.length());
         return getPresignedUrl(cosProperties, cosKey, 3600);
     }
 
@@ -132,18 +186,19 @@ public class CosStsUtil {
      * 生成预签名下载URL（用于私有bucket的文件访问）
      *
      * @param cosProperties COS配置
-     * @param cosKey        对象键
+     * @param cosKey 对象键
      * @param expiresSeconds 过期时间（秒）
      * @return 预签名URL字符串
      */
     public static String getPresignedUrl(CosProperties cosProperties, String cosKey, int expiresSeconds) {
-        BasicCOSCredentials credentials = new BasicCOSCredentials(cosProperties.getSecretId(), cosProperties.getSecretKey());
+        BasicCOSCredentials credentials =
+                new BasicCOSCredentials(cosProperties.getSecretId(), cosProperties.getSecretKey());
         ClientConfig clientConfig = new ClientConfig(new Region(cosProperties.getRegion()));
         COSClient cosClient = new COSClient(credentials, clientConfig);
 
         try {
-            GeneratePresignedUrlRequest request = new GeneratePresignedUrlRequest(
-                    cosProperties.getBucketName(), cosKey, HttpMethodName.GET);
+            GeneratePresignedUrlRequest request =
+                    new GeneratePresignedUrlRequest(cosProperties.getBucketName(), cosKey, HttpMethodName.GET);
             request.setExpiration(new Date(System.currentTimeMillis() + expiresSeconds * 1000L));
             return cosClient.generatePresignedUrl(request).toString();
         } finally {
@@ -151,9 +206,7 @@ public class CosStsUtil {
         }
     }
 
-    /**
-     * 获取文件扩展名
-     */
+    /** 获取文件扩展名 */
     private static String getFileExtension(String fileName) {
         if (fileName == null || fileName.isEmpty()) {
             return "";
@@ -165,9 +218,7 @@ public class CosStsUtil {
         return fileName.substring(lastDotIndex + 1);
     }
 
-    /**
-     * 获取不带扩展名的文件名
-     */
+    /** 获取不带扩展名的文件名 */
     private static String getFileNameWithoutExtension(String fileName) {
         if (fileName == null || fileName.isEmpty()) {
             return "";
@@ -179,9 +230,7 @@ public class CosStsUtil {
         return fileName.substring(0, lastDotIndex);
     }
 
-    /**
-     * STS凭证内部类
-     */
+    /** STS凭证内部类 */
     public static class StsCredential {
         /** 临时SecretId */
         private String tmpSecretId;

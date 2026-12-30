@@ -23,10 +23,9 @@ public class UserPreferenceAdminServiceImpl implements IUserPreferenceAdminServi
     private final UserPreferenceMapper userPreferenceMapper;
 
     /**
-     * 分页查询用户偏好
-     * 分页获取所有用户的偏好设置
+     * 分页查询用户偏好 分页获取所有用户的偏好设置
      *
-     * @param pageNo   页码
+     * @param pageNo 页码
      * @param pageSize 每页条数
      * @return 分页结果
      */

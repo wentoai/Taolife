@@ -1,5 +1,13 @@
 package com.taolife.fee.service.impl;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import com.taolife.common.exception.BusinessException;
 import com.taolife.fee.entity.PointsRecord;
 import com.taolife.fee.enums.PointsTypeEnum;
@@ -11,18 +19,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
-/**
- * 积分服务单元测试
- * 验证积分变更前锁定账号行、余额计算与不足校验
- */
+/** 积分服务单元测试 验证积分变更前锁定账号行、余额计算与不足校验 */
 class PointsServiceImplTest {
 
     private PointsRecordMapper pointsRecordMapper;
@@ -77,8 +74,8 @@ class PointsServiceImplTest {
         when(accountMapper.selectByIdForUpdate("acc-1")).thenReturn(new Account());
         when(pointsRecordMapper.selectAvailablePointsByAccountId("acc-1")).thenReturn(10);
 
-        assertThrows(BusinessException.class,
-                () -> pointsService.deductPoints("acc-1", 30, "points_exchange", null, "兑换"));
+        assertThrows(
+                BusinessException.class, () -> pointsService.deductPoints("acc-1", 30, "points_exchange", null, "兑换"));
 
         verify(pointsRecordMapper, never()).insert(any(PointsRecord.class));
     }
@@ -87,8 +84,8 @@ class PointsServiceImplTest {
     void shouldThrowWhenAccountNotFound() {
         when(accountMapper.selectByIdForUpdate("missing")).thenReturn(null);
 
-        assertThrows(BusinessException.class,
-                () -> pointsService.addPoints("missing", 10, 1, "daily_checkin", null, "签到"));
+        assertThrows(
+                BusinessException.class, () -> pointsService.addPoints("missing", 10, 1, "daily_checkin", null, "签到"));
 
         verify(pointsRecordMapper, never()).insert(any(PointsRecord.class));
     }

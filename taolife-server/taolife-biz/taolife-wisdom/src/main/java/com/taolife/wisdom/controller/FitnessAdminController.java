@@ -1,5 +1,7 @@
 package com.taolife.wisdom.controller;
 
+import com.taolife.common.exception.ExceptionResult;
+import com.taolife.common.utils.PageResult;
 import com.taolife.wisdom.param.FitnessTypeDetailAdminParam;
 import com.taolife.wisdom.param.FitnessTypePageAdminParam;
 import com.taolife.wisdom.param.FitnessTypeSaveAdminParam;
@@ -7,12 +9,13 @@ import com.taolife.wisdom.param.ModifyFitnessTypeStatusAdminParam;
 import com.taolife.wisdom.param.RemoveFitnessTypeAdminParam;
 import com.taolife.wisdom.service.IFitnessAdminService;
 import com.taolife.wisdom.vo.FitnessTypeAdminVO;
-import org.springframework.security.access.prepost.PreAuthorize;
-import com.taolife.common.exception.ExceptionResult;
-import com.taolife.common.utils.PageResult;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 管理员体质类型管理控制器

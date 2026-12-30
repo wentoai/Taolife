@@ -1,9 +1,8 @@
 package com.taolife.aichat.vo;
 
-import lombok.Data;
-
 import java.time.LocalDateTime;
 import java.util.List;
+import lombok.Data;
 
 /**
  * 管理员文档VO

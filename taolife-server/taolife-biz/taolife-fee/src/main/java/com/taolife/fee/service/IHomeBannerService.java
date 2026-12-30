@@ -5,7 +5,6 @@ import com.taolife.fee.param.BannerPageAdminParam;
 import com.taolife.fee.param.BannerSaveAdminParam;
 import com.taolife.fee.vo.BannerAdminVO;
 import com.taolife.fee.vo.HomeBannerVO;
-
 import java.util.List;
 
 /**
@@ -63,7 +62,7 @@ public interface IHomeBannerService {
     /**
      * 修改轮播状态
      *
-     * @param id     轮播ID
+     * @param id 轮播ID
      * @param status 状态（0：禁用，1：启用）
      */
     void modifyBannerStatus(String id, Integer status);

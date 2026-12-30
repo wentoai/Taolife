@@ -18,7 +18,7 @@ public interface MemberGrowthRecordMapper extends BaseMapper<MemberGrowthRecord>
     /**
      * 分页查询成长值记录（管理员）
      *
-     * @param page      分页参数
+     * @param page 分页参数
      * @param accountId 账号ID（可选，为空则查全部）
      * @return 分页结果
      */

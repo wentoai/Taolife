@@ -91,7 +91,10 @@ ACCESS_TOKEN_EXPIRE_SECONDS=3600
 REFRESH_TOKEN_EXPIRE_SECONDS=2592000
 TAOLIFE_ENCRYPTION_KEY=base64_32_bytes_key
 API_ENCRYPT_ENABLED=false
+# 仅 sign-only 调试模式需要 HMAC 密钥；完整加密模式使用每次请求随机 AES 密钥签名
 API_HMAC_SECRET=your_hmac_secret
+# 管理后台刷新令牌 Cookie（生产环境默认 true，需 HTTPS）
+COOKIE_SECURE=true
 
 # 微信小程序
 WX_MINI_PROGRAM_APPID=your_app_id

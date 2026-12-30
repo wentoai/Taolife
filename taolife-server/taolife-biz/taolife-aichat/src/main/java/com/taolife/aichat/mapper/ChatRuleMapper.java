@@ -5,9 +5,8 @@ import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.taolife.aichat.entity.ChatRule;
 import com.taolife.aichat.param.QuestionRulePageAdminParam;
-import org.apache.ibatis.annotations.Mapper;
-
 import java.util.List;
+import org.apache.ibatis.annotations.Mapper;
 
 /**
  * 问题分类规则Mapper接口
@@ -24,12 +23,12 @@ public interface ChatRuleMapper extends BaseMapper<ChatRule> {
      * @return 规则列表
      */
     default List<ChatRule> selectAllEnabled() {
-        return selectListByQuery(
-            QueryWrapper.create()
-                .where(ChatRule::getIsEnabled).eq(1)
-                .and(ChatRule::getIsDeleted).eq(0)
-                .orderBy(ChatRule::getPriority, false)
-        );
+        return selectListByQuery(QueryWrapper.create()
+                .where(ChatRule::getIsEnabled)
+                .eq(1)
+                .and(ChatRule::getIsDeleted)
+                .eq(0)
+                .orderBy(ChatRule::getPriority, false));
     }
 
     /**
@@ -39,13 +38,14 @@ public interface ChatRuleMapper extends BaseMapper<ChatRule> {
      * @return 规则
      */
     default ChatRule selectByCategoryCode(String categoryCode) {
-        return selectOneByQuery(
-            QueryWrapper.create()
-                .where(ChatRule::getCategoryCode).eq(categoryCode)
-                .and(ChatRule::getIsEnabled).eq(1)
-                .and(ChatRule::getIsDeleted).eq(0)
-                .limit(1)
-        );
+        return selectOneByQuery(QueryWrapper.create()
+                .where(ChatRule::getCategoryCode)
+                .eq(categoryCode)
+                .and(ChatRule::getIsEnabled)
+                .eq(1)
+                .and(ChatRule::getIsDeleted)
+                .eq(0)
+                .limit(1));
     }
 
     /**
@@ -55,8 +55,8 @@ public interface ChatRuleMapper extends BaseMapper<ChatRule> {
      * @return 分页结果
      */
     default Page<ChatRule> selectPageByParam(QuestionRulePageAdminParam param) {
-        QueryWrapper wrapper = QueryWrapper.create()
-                .where(ChatRule::getIsDeleted).eq(0);
+        QueryWrapper wrapper =
+                QueryWrapper.create().where(ChatRule::getIsDeleted).eq(0);
 
         if (param.getKeyword() != null && !param.getKeyword().trim().isEmpty()) {
             wrapper.and(ChatRule::getCategoryName).like(param.getKeyword());

@@ -2,10 +2,7 @@ package com.taolife.common.properties;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-/**
- * API 加密加签配置属性
- * 配置前缀：taolife.security.encrypt
- */
+/** API 加密加签配置属性 配置前缀：taolife.security.encrypt */
 @ConfigurationProperties(prefix = "taolife.security.encrypt")
 public class ApiEncryptionProperties {
 
@@ -15,7 +12,7 @@ public class ApiEncryptionProperties {
     /** 是否仅验签不加密（开启后请求体不加密，但仍需签名，方便调试） */
     private boolean signOnly = false;
 
-    /** HMAC-SHA256 签名密钥（前后端必须一致） */
+    /** HMAC-SHA256 签名密钥（仅 sign-only 调试模式使用；完整加密模式使用每次请求随机 AES 密钥签名） */
     private String hmacSecret;
 
     /** RSA 密钥大小（位），默认 2048 */

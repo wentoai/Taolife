@@ -36,8 +36,6 @@ const ENDPOINT_TYPE_MAP: Record<string, string> = {
   realtime_api: '实时API',
 }
 
-const REQUEST_TYPE_OPTIONS = ['GET', 'POST', 'PUT', 'DELETE', 'WSS']
-
 const columns: DataTableColumns<Entity.AiProviderEndpointVO> = [
   {
     title: '厂商名称',
@@ -197,7 +195,7 @@ function changePage(page: number, size: number) {
             <NSelect
               v-model:value="model.endpointType"
               :options="[
-                { label: '全部', value: null },
+                { label: '全部', value: null as any },
                 { label: '模型API', value: 'model_api' },
                 { label: '工具API', value: 'tool_api' },
                 { label: 'Agent API', value: 'agent_api' },

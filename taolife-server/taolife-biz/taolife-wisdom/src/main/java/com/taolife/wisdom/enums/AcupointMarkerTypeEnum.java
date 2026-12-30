@@ -4,8 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
- * 穴位标注类型枚举
- * 1-普通，2-重要，3-关键
+ * 穴位标注类型枚举 1-普通，2-重要，3-关键
  *
  * @author 文二
  * @date 2026-03-24
@@ -14,29 +13,19 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum AcupointMarkerTypeEnum {
 
-    /**
-     * 普通
-     */
+    /** 普通 */
     NORMAL(1, "普通"),
 
-    /**
-     * 重要
-     */
+    /** 重要 */
     IMPORTANT(2, "重要"),
 
-    /**
-     * 关键
-     */
+    /** 关键 */
     KEY(3, "关键");
 
-    /**
-     * 标注类型值
-     */
+    /** 标注类型值 */
     private final Integer value;
 
-    /**
-     * 标注类型名称
-     */
+    /** 标注类型名称 */
     private final String name;
 
     /**

@@ -14,7 +14,7 @@ public interface IShareRecordAdminService {
     /**
      * 分页查询方案分享记录列表
      *
-     * @param pageNo   页码
+     * @param pageNo 页码
      * @param pageSize 每页大小
      * @return 分页结果
      */

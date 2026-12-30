@@ -26,10 +26,10 @@ public interface IPaymentService {
      * 处理微信支付回调（验签、解密、金额校验、原子幂等处理）
      *
      * @param serialNumber 微信支付平台证书序列号（Wechatpay-Serial）
-     * @param nonce        回调随机串（Wechatpay-Nonce）
-     * @param signature    回调签名（Wechatpay-Signature）
-     * @param timestamp    回调时间戳（Wechatpay-Timestamp）
-     * @param body         回调原始请求体
+     * @param nonce 回调随机串（Wechatpay-Nonce）
+     * @param signature 回调签名（Wechatpay-Signature）
+     * @param timestamp 回调时间戳（Wechatpay-Timestamp）
+     * @param body 回调原始请求体
      */
     void handleWxPayCallback(String serialNumber, String nonce, String signature, String timestamp, String body);
 
@@ -37,7 +37,7 @@ public interface IPaymentService {
      * 查询订单状态
      *
      * @param accountId 当前登录账号ID
-     * @param orderNo   订单编号
+     * @param orderNo 订单编号
      * @return 订单详情
      */
     PayOrderVO getOrderStatus(String accountId, String orderNo);
@@ -56,7 +56,7 @@ public interface IPaymentService {
      * 根据ID查询订单
      *
      * @param accountId 当前登录账号ID
-     * @param id        订单ID
+     * @param id 订单ID
      * @return 订单详情
      */
     PayOrderVO getOrderById(String accountId, String id);
@@ -65,7 +65,7 @@ public interface IPaymentService {
      * 取消订单
      *
      * @param accountId 当前登录账号ID
-     * @param orderNo   订单编号
+     * @param orderNo 订单编号
      */
     void cancelOrder(String accountId, String orderNo);
 }

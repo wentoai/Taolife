@@ -1,27 +1,32 @@
 package com.taolife.wisdom.service.impl;
 
 import com.mybatisflex.core.paginate.Page;
+import com.taolife.common.exception.BusinessException;
+import com.taolife.common.exception.ExceptionCode;
+import com.taolife.common.utils.PageResult;
 import com.taolife.wisdom.entity.FitnessOption;
 import com.taolife.wisdom.entity.FitnessQuestion;
 import com.taolife.wisdom.entity.FitnessType;
 import com.taolife.wisdom.mapper.FitnessOptionMapper;
 import com.taolife.wisdom.mapper.FitnessQuestionMapper;
 import com.taolife.wisdom.mapper.FitnessTypeMapper;
-import com.taolife.wisdom.param.*;
+import com.taolife.wisdom.param.FitnessQuestionSaveAdminParam;
+import com.taolife.wisdom.param.ModifyQuestionStatusAdminParam;
+import com.taolife.wisdom.param.OptionSaveAdminParam;
+import com.taolife.wisdom.param.QuestionDetailAdminParam;
+import com.taolife.wisdom.param.QuestionPageAdminParam;
+import com.taolife.wisdom.param.RemoveOptionAdminParam;
+import com.taolife.wisdom.param.RemoveQuestionAdminParam;
 import com.taolife.wisdom.service.IFitnessQuestionAdminService;
 import com.taolife.wisdom.vo.FitnessQuestionAdminVO;
 import com.taolife.wisdom.vo.OptionAdminVO;
 import com.taolife.wisdom.vo.QuestionDetailAdminVO;
-import com.taolife.common.exception.BusinessException;
-import com.taolife.common.exception.ExceptionCode;
-import com.taolife.common.utils.PageResult;
+import java.time.LocalDateTime;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
-import java.util.List;
 
 /**
  * 管理员体质问卷服务实现
@@ -49,9 +54,8 @@ public class FitnessQuestionAdminServiceImpl implements IFitnessQuestionAdminSer
         Page<FitnessQuestion> page = questionMapper.selectPageByParam(param);
 
         PageResult<FitnessQuestion> pageResult = PageResult.of(page);
-        List<FitnessQuestionAdminVO> list = pageResult.getList().stream()
-                .map(this::convertToQuestionVO)
-                .toList();
+        List<FitnessQuestionAdminVO> list =
+                pageResult.getList().stream().map(this::convertToQuestionVO).toList();
 
         PageResult<FitnessQuestionAdminVO> result = new PageResult<>();
         result.setList(list);
@@ -79,9 +83,8 @@ public class FitnessQuestionAdminServiceImpl implements IFitnessQuestionAdminSer
         detailVO.setQuestion(convertToQuestionVO(question));
 
         List<FitnessOption> options = optionMapper.selectByQuestionId(param.getId());
-        List<OptionAdminVO> optionVOs = options.stream()
-                .map(this::convertToOptionVO)
-                .toList();
+        List<OptionAdminVO> optionVOs =
+                options.stream().map(this::convertToOptionVO).toList();
         detailVO.setOptions(optionVOs);
 
         return detailVO;

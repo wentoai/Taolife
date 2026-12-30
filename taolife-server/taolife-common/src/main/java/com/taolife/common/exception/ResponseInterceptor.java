@@ -1,24 +1,17 @@
 package com.taolife.common.exception;
 
-import java.io.IOException;
-
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-
+import java.io.IOException;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
-
 import tools.jackson.databind.ObjectMapper;
 
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-
-/**
- * 响应拦截器
- * 统一处理响应格式，为空响应体设置默认的成功响应
- */
+/** 响应拦截器 统一处理响应格式，为空响应体设置默认的成功响应 */
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -28,16 +21,20 @@ public class ResponseInterceptor implements HandlerInterceptor {
 
     /**
      * 请求处理完成后执行
-     * 
-     * @param request  HTTP请求对象
+     *
+     * @param request HTTP请求对象
      * @param response HTTP响应对象
-     * @param handler  处理器对象
-     * @param ex       异常对象（如果有）
+     * @param handler 处理器对象
+     * @param ex 异常对象（如果有）
      * @throws Exception 处理异常
      */
     @Override
-    public void afterCompletion(@NonNull HttpServletRequest request, @NonNull HttpServletResponse response,
-            @NonNull Object handler, @Nullable Exception ex) throws Exception {
+    public void afterCompletion(
+            @NonNull HttpServletRequest request,
+            @NonNull HttpServletResponse response,
+            @NonNull Object handler,
+            @Nullable Exception ex)
+            throws Exception {
         // 如果已经有异常处理器处理了异常，这里就不需要再处理
         if (ex != null) {
             return;
@@ -58,7 +55,7 @@ public class ResponseInterceptor implements HandlerInterceptor {
 
     /**
      * 判断是否是API请求
-     * 
+     *
      * @param request HTTP请求对象
      * @return 是否是API请求
      */
@@ -69,8 +66,8 @@ public class ResponseInterceptor implements HandlerInterceptor {
 
     /**
      * 写入响应
-     * 
-     * @param response        HTTP响应对象
+     *
+     * @param response HTTP响应对象
      * @param exceptionResult 响应结果对象
      * @throws IOException IO异常
      */

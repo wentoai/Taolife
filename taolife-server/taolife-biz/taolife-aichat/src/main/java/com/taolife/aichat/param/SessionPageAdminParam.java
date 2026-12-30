@@ -11,23 +11,15 @@ import lombok.Data;
 @Data
 public class SessionPageAdminParam {
 
-    /**
-     * 页码
-     */
+    /** 页码 */
     private Integer pageNo;
 
-    /**
-     * 每页数量
-     */
+    /** 每页数量 */
     private Integer pageSize;
 
-    /**
-     * 用户账号ID（精确搜索）
-     */
+    /** 用户账号ID（精确搜索） */
     private String accountId;
 
-    /**
-     * 关键词搜索（标题或最后消息）
-     */
+    /** 关键词搜索（标题或最后消息） */
     private String keyword;
 }

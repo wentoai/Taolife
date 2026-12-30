@@ -2,51 +2,32 @@ package com.taolife.common.properties;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-/**
- * 腾讯云COS配置属性
- * 用于配置腾讯云对象存储服务的相关参数
- */
+/** 腾讯云COS配置属性 用于配置腾讯云对象存储服务的相关参数 */
 @ConfigurationProperties(prefix = "taolife.cos")
 public class CosProperties {
 
-    /**
-     * secretId
-     */
+    /** secretId */
     private String secretId;
 
-    /**
-     * secretKey
-     */
+    /** secretKey */
     private String secretKey;
 
-    /**
-     * 所属地域
-     */
+    /** 所属地域 */
     private String region;
 
-    /**
-     * 存储桶名称
-     */
+    /** 存储桶名称 */
     private String bucketName;
 
-    /**
-     * 访问域名
-     */
+    /** 访问域名 */
     private String domain;
 
-    /**
-     * 文件存储目录
-     */
+    /** 文件存储目录 */
     private String filePath;
 
-    /**
-     * 文件大小限制
-     */
+    /** 文件大小限制 */
     private long maxFileSize;
 
-    /**
-     * 允许上传的文件类型
-     */
+    /** 允许上传的文件类型 */
     private String[] allowedExtensions;
 
     public String getSecretId() {

@@ -7,15 +7,20 @@ const props = defineProps<{
   userPlanId: string
 }>()
 
-const { bool: visible, setTrue: show, setFalse: hide } = useBoolean(false)
+const { bool: visible, setTrue: show } = useBoolean(false)
 const { bool: loading, setTrue: startLoading, setFalse: endLoading } = useBoolean(false)
 
 const planTypeMap: Record<number, string> = { 1: '饮食', 2: '运动', 3: '穴位', 4: '生活' }
 const adjustmentTypeMap: Record<number, string> = { 1: 'AI', 2: '手动', 3: '系统' }
 
 const columns: DataTableColumns<Entity.PlanAdjustmentRecord> = [
-  { title: '方案类型', key: 'planType', width: 80, render: row => planTypeMap[row.planType ?? 0] ?? '-' },
-  { title: '调整类型', key: 'adjustmentType', width: 80, render: row => adjustmentTypeMap[row.adjustmentType ?? 0] ?? '-' },
+  { title: '方案类型', key: 'planType', width: 80, render: (row) => planTypeMap[row.planType ?? 0] ?? '-' },
+  {
+    title: '调整类型',
+    key: 'adjustmentType',
+    width: 80,
+    render: (row) => adjustmentTypeMap[row.adjustmentType ?? 0] ?? '-',
+  },
   { title: '调整原因', key: 'adjustmentReason', ellipsis: { tooltip: true } },
   { title: '效果评分', key: 'effectivenessScore', width: 80, align: 'center' },
   { title: '创建时间', key: 'createTime', width: 180 },

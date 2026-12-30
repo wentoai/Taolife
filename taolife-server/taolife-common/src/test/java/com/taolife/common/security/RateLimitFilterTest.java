@@ -1,5 +1,13 @@
 package com.taolife.common.security;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
+
 import com.taolife.common.properties.SecurityProperties;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -9,17 +17,7 @@ import org.springframework.mock.web.MockFilterChain;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.mock;
-
-/**
- * 限流过滤器单元测试
- */
+/** 限流过滤器单元测试 */
 class RateLimitFilterTest {
 
     private StringRedisTemplate redisTemplate;
@@ -58,7 +56,7 @@ class RateLimitFilterTest {
 
     @Test
     void shouldUseRightmostUntrustedIpFromTrustedProxy() {
-        config.setTrustedProxies(new String[]{"10.0.0.0/8"});
+        config.setTrustedProxies(new String[] {"10.0.0.0/8"});
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.setRemoteAddr("10.1.2.3");
         request.addHeader("X-Forwarded-For", "9.9.9.9, 8.8.8.8, 10.2.2.2");

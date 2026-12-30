@@ -4,8 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
- * 问题类型枚举
- * 1-体质类，2-食疗类，3-穴位类，4-养生类，5-其他
+ * 问题类型枚举 1-体质类，2-食疗类，3-穴位类，4-养生类，5-其他
  *
  * @author 文二
  * @date 2026-03-26
@@ -14,39 +13,25 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum QuestionTypeEnum {
 
-    /**
-     * 体质类
-     */
+    /** 体质类 */
     CONSTITUTION(1, "体质类"),
 
-    /**
-     * 食疗类
-     */
+    /** 食疗类 */
     FOOD_THERAPY(2, "食疗类"),
 
-    /**
-     * 穴位类
-     */
+    /** 穴位类 */
     ACUPOINT(3, "穴位类"),
 
-    /**
-     * 养生类
-     */
+    /** 养生类 */
     HEALTH(4, "养生类"),
 
-    /**
-     * 其他
-     */
+    /** 其他 */
     OTHER(5, "其他");
 
-    /**
-     * 类型值
-     */
+    /** 类型值 */
     private final Integer value;
 
-    /**
-     * 类型名称
-     */
+    /** 类型名称 */
     private final String name;
 
     /**

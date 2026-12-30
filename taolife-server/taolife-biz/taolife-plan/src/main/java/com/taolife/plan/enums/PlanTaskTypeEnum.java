@@ -4,8 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
- * 健康计划任务类型枚举
- * 1-饮食任务，2-运动任务，3-穴位任务，4-经络任务，5-生活任务
+ * 健康计划任务类型枚举 1-饮食任务，2-运动任务，3-穴位任务，4-经络任务，5-生活任务
  *
  * @author 文二
  * @date 2026-04-02
@@ -14,54 +13,34 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum PlanTaskTypeEnum {
 
-    /**
-     * 饮食任务
-     */
+    /** 饮食任务 */
     DIET(1, "饮食任务", 15),
 
-    /**
-     * 运动任务
-     */
+    /** 运动任务 */
     EXERCISE(2, "运动任务", 20),
 
-    /**
-     * 穴位任务
-     */
+    /** 穴位任务 */
     ACUPOINT(3, "穴位任务", 15),
 
-    /**
-     * 经络任务
-     */
+    /** 经络任务 */
     MERIDIAN(4, "经络任务", 15),
 
-    /**
-     * 生活任务
-     */
+    /** 生活任务 */
     LIFESTYLE(5, "生活任务", 10),
 
-    /**
-     * 其他任务
-     */
+    /** 其他任务 */
     OTHER(9, "其他任务", 10);
 
-    /**
-     * 类型值
-     */
+    /** 类型值 */
     private final Integer value;
 
-    /**
-     * 类型名称
-     */
+    /** 类型名称 */
     private final String name;
 
-    /**
-     * 任务积分
-     */
+    /** 任务积分 */
     private final Integer points;
 
-    /**
-     * 全部完成奖励积分
-     */
+    /** 全部完成奖励积分 */
     public static final int ALL_COMPLETED_BONUS = 30;
 
     /**
@@ -81,5 +60,4 @@ public enum PlanTaskTypeEnum {
         }
         return OTHER;
     }
-
 }

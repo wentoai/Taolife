@@ -4,14 +4,19 @@ import { request } from '../http'
  * 分页查询账号列表
  */
 export function getAccountPage(params: Entity.AccountPageParam) {
-  return request.Get<Service.ResponseResult<Api.PageResult<Entity.AccountVO>>>('/api/identity/admin/account/getAccountPage', { params })
+  return request.Get<Service.ResponseResult<Api.PageResult<Entity.AccountVO>>>(
+    '/api/identity/admin/account/getAccountPage',
+    { params },
+  )
 }
 
 /**
  * 获取账号详情
  */
 export function getAccountDetail(id: string) {
-  return request.Get<Service.ResponseResult<Entity.AccountDetailVO>>('/api/identity/admin/account/getAccountDetail', { params: { id } })
+  return request.Get<Service.ResponseResult<Entity.AccountDetailVO>>('/api/identity/admin/account/getAccountDetail', {
+    params: { id },
+  })
 }
 
 /**

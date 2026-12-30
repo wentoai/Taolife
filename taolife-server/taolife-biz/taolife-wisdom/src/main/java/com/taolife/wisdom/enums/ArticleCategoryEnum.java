@@ -4,8 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
- * 文章分类枚举
- * 1-养生方法，2-四季养生，3-节气养生，4-食疗方案，5-中医知识
+ * 文章分类枚举 1-养生方法，2-四季养生，3-节气养生，4-食疗方案，5-中医知识
  *
  * @author 文二
  * @date 2026-03-21
@@ -14,39 +13,25 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum ArticleCategoryEnum {
 
-    /**
-     * 养生方法
-     */
+    /** 养生方法 */
     HEALTH_METHOD(1, "养生方法"),
 
-    /**
-     * 四季养生
-     */
+    /** 四季养生 */
     SEASONAL_HEALTH(2, "四季养生"),
 
-    /**
-     * 节气养生
-     */
+    /** 节气养生 */
     SOLAR_TERM_HEALTH(3, "节气养生"),
 
-    /**
-     * 食疗方案
-     */
+    /** 食疗方案 */
     DIET_PLAN(4, "食疗方案"),
 
-    /**
-     * 中医知识
-     */
+    /** 中医知识 */
     TCM_KNOWLEDGE(5, "中医知识");
 
-    /**
-     * 分类值
-     */
+    /** 分类值 */
     private final Integer value;
 
-    /**
-     * 分类名称
-     */
+    /** 分类名称 */
     private final String name;
 
     /**

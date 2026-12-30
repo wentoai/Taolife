@@ -1,13 +1,10 @@
 package com.taolife.common.monitor.vo;
 
-import lombok.Data;
-
 import java.util.List;
 import java.util.Map;
+import lombok.Data;
 
-/**
- * 客户端指标上报请求
- */
+/** 客户端指标上报请求 */
 @Data
 public class ClientMetricReportVO {
     /** 来源：admin / miniapp */

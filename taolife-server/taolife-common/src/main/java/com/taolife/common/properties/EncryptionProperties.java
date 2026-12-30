@@ -8,8 +8,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
 /**
- * 加密配置属性
- * 用于配置AES-256-GCM加密密钥
+ * 加密配置属性 用于配置AES-256-GCM加密密钥
  *
  * @author 文二
  * @date 2026-04-14
@@ -20,16 +19,10 @@ import org.springframework.stereotype.Component;
 @ConfigurationProperties(prefix = "taolife.encryption")
 public class EncryptionProperties {
 
-    /**
-     * AES-256-GCM加密密钥（Base64编码，32字节）
-     * 可以通过环境变量 TAOLIFE_ENCRYPTION_KEY 覆盖
-     */
+    /** AES-256-GCM加密密钥（Base64编码，32字节） 可以通过环境变量 TAOLIFE_ENCRYPTION_KEY 覆盖 */
     private String aesKey;
 
-    /**
-     * 是否启用加密
-     * 设为false时，加密和解密操作直接返回原文（用于测试）
-     */
+    /** 是否启用加密 设为false时，加密和解密操作直接返回原文（用于测试） */
     private boolean enabled = true;
 
     @PostConstruct

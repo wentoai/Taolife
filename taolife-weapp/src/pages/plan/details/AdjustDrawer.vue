@@ -83,7 +83,11 @@ import chatMarkdown from '@tdesign/uniapp-chat/chat-markdown/chat-markdown.vue'
 import { getAdjustmentSuggestions, aiAdjust, confirmAiAdjust } from '@/api/plan/adjustment'
 
 const PLAN_TYPE_NAME: Record<number, string> = {
-  1: '饮食方案', 2: '运动方案', 3: '穴位按摩', 4: '经络调理', 5: '生活起居',
+  1: '饮食方案',
+  2: '运动方案',
+  3: '穴位按摩',
+  4: '经络调理',
+  5: '生活起居',
 }
 
 const props = defineProps<{
@@ -106,12 +110,15 @@ const previewMode = ref(false)
 const previewContent = ref('')
 const currentAdjustmentId = ref('')
 
-watch(() => props.visible, (val) => {
-  if (val) {
-    resetState()
-    loadSuggestions()
-  }
-})
+watch(
+  () => props.visible,
+  (val) => {
+    if (val) {
+      resetState()
+      loadSuggestions()
+    }
+  },
+)
 
 const resetState = () => {
   inputText.value = ''

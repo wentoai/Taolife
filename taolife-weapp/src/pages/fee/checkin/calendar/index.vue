@@ -50,7 +50,7 @@
             :class="{
               'date-empty': !date,
               'date-checked': date && isDateChecked(date),
-              'date-today': date && isToday(date)
+              'date-today': date && isToday(date),
             }"
           >
             <text v-if="date" class="date-text">{{ date }}</text>
@@ -92,7 +92,7 @@ const calendarData = ref<CheckinCalendar>({
   checkedDays: [],
   consecutiveDays: 0,
   totalDays: 0,
-  currentMonthPoints: 0
+  currentMonthPoints: 0,
 })
 
 // 加载状态
@@ -140,9 +140,9 @@ const isDateChecked = (date: number): boolean => {
  */
 const isToday = (date: number): boolean => {
   const today = new Date()
-  return today.getFullYear() === currentYear.value &&
-         today.getMonth() + 1 === currentMonth.value &&
-         today.getDate() === date
+  return (
+    today.getFullYear() === currentYear.value && today.getMonth() + 1 === currentMonth.value && today.getDate() === date
+  )
 }
 
 /**
@@ -156,14 +156,14 @@ const fetchCalendarData = async () => {
   try {
     const result = await getCheckinCalendar({
       year: currentYear.value,
-      month: currentMonth.value
+      month: currentMonth.value,
     })
     calendarData.value = result
-  } catch (error: any) {
+  } catch (error) {
     console.error('获取签到日历失败:', error)
     uni.showToast({
       title: '加载失败，请重试',
-      icon: 'none'
+      icon: 'none',
     })
   } finally {
     loading.value = false
@@ -192,11 +192,10 @@ const nextMonth = () => {
   const maxMonth = today.getMonth() + 1
 
   // 不允许查看未来月份
-  if (currentYear.value > maxYear ||
-      (currentYear.value === maxYear && currentMonth.value >= maxMonth)) {
+  if (currentYear.value > maxYear || (currentYear.value === maxYear && currentMonth.value >= maxMonth)) {
     uni.showToast({
       title: '暂无未来数据',
-      icon: 'none'
+      icon: 'none',
     })
     return
   }

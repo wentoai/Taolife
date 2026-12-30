@@ -18,11 +18,14 @@
 </template>
 
 <script setup lang="ts">
-withDefaults(defineProps<{
-  inline?: boolean;
-}>(), {
-  inline: false,
-});
+withDefaults(
+  defineProps<{
+    inline?: boolean
+  }>(),
+  {
+    inline: false,
+  },
+)
 </script>
 
 <style lang="scss">
@@ -69,7 +72,9 @@ withDefaults(defineProps<{
 }
 
 @keyframes loading {
-  0%, 80%, 100% {
+  0%,
+  80%,
+  100% {
     transform: scale(0);
   }
   40% {

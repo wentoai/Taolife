@@ -1,6 +1,5 @@
 package com.taolife.fee.controller;
 
-import org.springframework.security.access.prepost.PreAuthorize;
 import com.taolife.common.exception.ExceptionResult;
 import com.taolife.common.utils.PageResult;
 import com.taolife.fee.param.PointsExchangePageParam;
@@ -13,6 +12,7 @@ import com.taolife.fee.vo.PointsGoodsAdminVO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -21,8 +21,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 积分商品管理控制器
- * 负责处理管理端积分商品相关的HTTP请求
+ * 积分商品管理控制器 负责处理管理端积分商品相关的HTTP请求
  *
  * @author 文二
  * @date 2026-04-18
@@ -38,8 +37,7 @@ public class PointsGoodsAdminController {
     private final IPointsExchangeAdminService pointsExchangeAdminService;
 
     /**
-     * 分页获取积分商品列表
-     * 根据条件分页获取积分商品信息列表
+     * 分页获取积分商品列表 根据条件分页获取积分商品信息列表
      *
      * @param param 查询参数
      * @return 分页结果
@@ -51,8 +49,7 @@ public class PointsGoodsAdminController {
     }
 
     /**
-     * 获取积分商品详情
-     * 根据ID获取积分商品详细信息
+     * 获取积分商品详情 根据ID获取积分商品详细信息
      *
      * @param id 积分商品ID
      * @return 积分商品详情
@@ -64,8 +61,7 @@ public class PointsGoodsAdminController {
     }
 
     /**
-     * 创建积分商品
-     * 新增一条积分商品记录
+     * 创建积分商品 新增一条积分商品记录
      *
      * @param param 积分商品参数
      * @return 操作结果
@@ -78,40 +74,37 @@ public class PointsGoodsAdminController {
     }
 
     /**
-     * 修改积分商品
-     * 根据ID修改积分商品信息
+     * 修改积分商品 根据ID修改积分商品信息
      *
      * @param id 积分商品ID
      * @param param 积分商品参数
      * @return 操作结果
      */
     @PostMapping("/modifyGoods")
-    public ExceptionResult<Void> modifyGoods(@RequestParam("id") String id,
-                                            @Valid @RequestBody PointsGoodsSaveParam param) {
+    public ExceptionResult<Void> modifyGoods(
+            @RequestParam("id") String id, @Valid @RequestBody PointsGoodsSaveParam param) {
         log.info("修改积分商品，id：{}，参数：{}", id, param);
         pointsGoodsAdminService.modifyGoods(id, param);
         return ExceptionResult.success();
     }
 
     /**
-     * 修改积分商品状态
-     * 启用或禁用积分商品
+     * 修改积分商品状态 启用或禁用积分商品
      *
      * @param id 积分商品ID
      * @param isEnabled 是否启用（0-禁用，1-启用）
      * @return 操作结果
      */
     @PostMapping("/modifyGoodsStatus")
-    public ExceptionResult<Void> modifyGoodsStatus(@RequestParam("id") String id,
-                                                  @RequestParam("isEnabled") Integer isEnabled) {
+    public ExceptionResult<Void> modifyGoodsStatus(
+            @RequestParam("id") String id, @RequestParam("isEnabled") Integer isEnabled) {
         log.info("修改积分商品状态，id：{}，isEnabled：{}", id, isEnabled);
         pointsGoodsAdminService.modifyGoodsStatus(id, isEnabled);
         return ExceptionResult.success();
     }
 
     /**
-     * 删除积分商品
-     * 根据ID删除积分商品（逻辑删除）
+     * 删除积分商品 根据ID删除积分商品（逻辑删除）
      *
      * @param id 积分商品ID
      * @return 操作结果
@@ -124,8 +117,7 @@ public class PointsGoodsAdminController {
     }
 
     /**
-     * 分页获取积分兑换记录列表
-     * 根据条件分页获取积分兑换记录信息列表
+     * 分页获取积分兑换记录列表 根据条件分页获取积分兑换记录信息列表
      *
      * @param param 查询参数
      * @return 分页结果

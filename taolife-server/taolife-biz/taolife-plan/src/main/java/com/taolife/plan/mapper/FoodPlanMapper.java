@@ -21,13 +21,14 @@ public interface FoodPlanMapper extends BaseMapper<FoodPlan> {
      * @return 食材方案对象
      */
     default FoodPlan selectById(String id) {
-        return selectOneByQuery(
-            QueryWrapper.create()
-                .where(FoodPlan::getId).eq(id)
-                .and(FoodPlan::getIsDeleted).eq(0)
-                .and(FoodPlan::getIsDisabled).eq(0)
-                .limit(1)
-        );
+        return selectOneByQuery(QueryWrapper.create()
+                .where(FoodPlan::getId)
+                .eq(id)
+                .and(FoodPlan::getIsDeleted)
+                .eq(0)
+                .and(FoodPlan::getIsDisabled)
+                .eq(0)
+                .limit(1));
     }
 
     /**
@@ -39,9 +40,13 @@ public interface FoodPlanMapper extends BaseMapper<FoodPlan> {
     default String selectTagsById(String id) {
         QueryWrapper queryWrapper = QueryWrapper.create();
         queryWrapper.select("tags");
-        queryWrapper.where(FoodPlan::getId).eq(id)
-         .and(FoodPlan::getIsDeleted).eq(0)
-         .and(FoodPlan::getIsDisabled).eq(0);
+        queryWrapper
+                .where(FoodPlan::getId)
+                .eq(id)
+                .and(FoodPlan::getIsDeleted)
+                .eq(0)
+                .and(FoodPlan::getIsDisabled)
+                .eq(0);
         FoodPlan plan = selectOneByQuery(queryWrapper);
         return plan != null ? plan.getTags() : null;
     }
@@ -53,11 +58,11 @@ public interface FoodPlanMapper extends BaseMapper<FoodPlan> {
      * @return 食材方案对象
      */
     default FoodPlan selectByIdForAdmin(String id) {
-        return selectOneByQuery(
-            QueryWrapper.create()
-                .where(FoodPlan::getId).eq(id)
-                .and(FoodPlan::getIsDeleted).eq(0)
-                .limit(1)
-        );
+        return selectOneByQuery(QueryWrapper.create()
+                .where(FoodPlan::getId)
+                .eq(id)
+                .and(FoodPlan::getIsDeleted)
+                .eq(0)
+                .limit(1));
     }
 }

@@ -14,12 +14,11 @@ import com.taolife.common.exception.ExceptionCode;
 import com.taolife.common.properties.EncryptionProperties;
 import com.taolife.common.utils.AesEncryptionUtil;
 import com.taolife.common.utils.PageResult;
+import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
 
 /**
  * AI模型厂商服务实现
@@ -86,7 +85,8 @@ public class AiProviderServiceImpl implements IAiProviderService {
         provider.setApiEndpoint(param.getApiEndpoint());
 
         // 如果启用加密，则加密API Key
-        boolean shouldEncrypt = encryptionProperties.isEnabled() && (param.getIsEncrypted() == null || param.getIsEncrypted() == 1);
+        boolean shouldEncrypt =
+                encryptionProperties.isEnabled() && (param.getIsEncrypted() == null || param.getIsEncrypted() == 1);
         if (shouldEncrypt && param.getApiKey() != null && !param.getApiKey().isEmpty()) {
             provider.setApiKey(AesEncryptionUtil.encrypt(param.getApiKey()));
             provider.setIsEncrypted(1);
@@ -130,7 +130,10 @@ public class AiProviderServiceImpl implements IAiProviderService {
         provider.setApiEndpoint(param.getApiEndpoint());
         if (param.getApiKey() != null && !param.getApiKey().isEmpty()) {
             // 如果启用加密，则加密API Key
-            boolean shouldEncrypt = encryptionProperties.isEnabled() && (param.getIsEncrypted() == null || param.getIsEncrypted() == 1 || provider.getIsEncrypted() == 1);
+            boolean shouldEncrypt = encryptionProperties.isEnabled()
+                    && (param.getIsEncrypted() == null
+                            || param.getIsEncrypted() == 1
+                            || provider.getIsEncrypted() == 1);
             if (shouldEncrypt) {
                 provider.setApiKey(AesEncryptionUtil.encrypt(param.getApiKey()));
                 provider.setIsEncrypted(1);
@@ -204,8 +207,9 @@ public class AiProviderServiceImpl implements IAiProviderService {
      */
     @Override
     public java.util.List<AiProviderVO> getEnabledProvidersByType(String providerType) {
-        return aiProviderMapper.selectByProviderType(providerType)
-                .stream().map(this::convertToVO).toList();
+        return aiProviderMapper.selectByProviderType(providerType).stream()
+                .map(this::convertToVO)
+                .toList();
     }
 
     /**

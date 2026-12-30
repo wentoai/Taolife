@@ -88,7 +88,7 @@ export function useEcharts(ref: string, chartOptions: Ref<ECOption>) {
 
   async function update(updateOptions: ECOption) {
     if (isRendered()) {
-      chart!.setOption({ backgroundColor: 'transparent', ...updateOptions })
+      chart?.setOption({ backgroundColor: 'transparent', ...updateOptions })
     }
   }
 

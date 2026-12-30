@@ -1,22 +1,33 @@
 <script setup lang="ts">
+import type { DropdownOption } from 'naive-ui'
+import type { RouteLocationNormalized } from 'vue-router'
 import { useTabStore } from '@/store'
 import { renderIcon } from '@/utils'
+
+interface DropTabOption {
+  name?: string
+  meta?: { title?: string; icon?: string }
+  fullPath?: string
+}
 
 const tabStore = useTabStore()
 
 const { t } = useI18n()
 
-function renderDropTabsLabel(option: any) {
-  return t(`route.${String(option.name)}`, option.meta.title)
+function renderDropTabsLabel(option: DropdownOption) {
+  const tab = option as unknown as DropTabOption
+  return t(`route.${String(tab.name)}`, tab.meta?.title ?? '')
 }
 
-function renderDropTabsIcon(option: any) {
-  return renderIcon(option.meta.icon)!()
+function renderDropTabsIcon(option: DropdownOption) {
+  const tab = option as unknown as DropTabOption
+  return renderIcon(tab.meta?.icon)?.()
 }
 
 const router = useRouter()
-function handleDropTabs(key: string, option: any) {
-  router.push(option.path)
+function handleDropTabs(_key: string, option: DropdownOption) {
+  const tab = option as unknown as RouteLocationNormalized
+  router.push(tab.fullPath ?? tab.path)
 }
 </script>
 

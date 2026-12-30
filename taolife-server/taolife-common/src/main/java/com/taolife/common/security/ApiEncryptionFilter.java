@@ -8,35 +8,30 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.MediaType;
+import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerExecutionChain;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-
 /**
  * API 加密加签过滤器
  *
- * 处理流程：
- * 1. 检查是否启用加密 + 端点是否有 @Encrypted 注解
- * 2. 验证时间戳有效性
- * 3. 验证 nonce（防重放攻击）
- * 4. RSA 解密 AES 密钥，AES-GCM 解密请求体
- * 5. 验证 HMAC 签名
- * 6. 将解密后的请求体和 AES 密钥存入 request attribute，供后续使用
+ * <p>处理流程： 1. 检查是否启用加密 + 端点是否有 @Encrypted 注解 2. 验证时间戳有效性 3. 验证 nonce（防重放攻击） 4. RSA 解密 AES 密钥，AES-GCM 解密请求体 5. 验证 HMAC
+ * 签名 6. 将解密后的请求体和 AES 密钥存入 request attribute，供后续使用
  */
 @Slf4j
 public class ApiEncryptionFilter extends OncePerRequestFilter {
 
-    private static final String HEADER_ENCRYPT_KEY = "X-Encrypt-Key";   // RSA 加密的 AES 密钥头
-    private static final String HEADER_TIMESTAMP = "X-Timestamp";       // 请求时间戳头
-    private static final String HEADER_NONCE = "X-Nonce";               // 防重放随机字符串头
-    private static final String HEADER_SIGN = "X-Sign";                 // HMAC 签名头
+    private static final String HEADER_ENCRYPT_KEY = "X-Encrypt-Key"; // RSA 加密的 AES 密钥头
+    private static final String HEADER_TIMESTAMP = "X-Timestamp"; // 请求时间戳头
+    private static final String HEADER_NONCE = "X-Nonce"; // 防重放随机字符串头
+    private static final String HEADER_SIGN = "X-Sign"; // HMAC 签名头
 
     /** Request attribute: 解密后的请求体 */
     public static final String ATTR_DECRYPTED_BODY = "api.encrypted.decryptedBody";
@@ -51,28 +46,26 @@ public class ApiEncryptionFilter extends OncePerRequestFilter {
     /**
      * 构造方法
      *
-     * @param properties      加密配置属性
-     * @param rsaKeyManager   RSA 密钥管理器
-     * @param redisTemplate   Redis 模板（用于 nonce 防重放）
-     * @param handlerMapping  请求映射处理器（用于检查 @Encrypted 注解）
+     * @param properties 加密配置属性
+     * @param rsaKeyManager RSA 密钥管理器
+     * @param redisTemplate Redis 模板（用于 nonce 防重放）
+     * @param handlerMapping 请求映射处理器（用于检查 @Encrypted 注解）
      */
-    public ApiEncryptionFilter(ApiEncryptionProperties properties,
-                               RsaKeyManager rsaKeyManager,
-                               StringRedisTemplate redisTemplate,
-                               RequestMappingHandlerMapping handlerMapping) {
+    public ApiEncryptionFilter(
+            ApiEncryptionProperties properties,
+            RsaKeyManager rsaKeyManager,
+            StringRedisTemplate redisTemplate,
+            RequestMappingHandlerMapping handlerMapping) {
         this.properties = properties;
         this.rsaKeyManager = rsaKeyManager;
         this.nonceManager = new NonceManager(redisTemplate, properties.getNonceExpireSeconds());
         this.handlerMapping = handlerMapping;
     }
 
-    /**
-     * 过滤器核心逻辑
-     * 按顺序执行：注解检查 → 时间戳验证 → nonce 防重放 → 解密 → 签名验证
-     */
+    /** 过滤器核心逻辑 按顺序执行：注解检查 → 时间戳验证 → nonce 防重放 → 解密 → 签名验证 */
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
-                                    FilterChain filterChain) throws ServletException, IOException {
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+            throws ServletException, IOException {
         String path = request.getRequestURI();
 
         // 检查是否启用
@@ -114,11 +107,15 @@ public class ApiEncryptionFilter extends OncePerRequestFilter {
 
             String method = request.getMethod();
             String body = "";
+            String signBody;
+            String signSecret;
 
             // 4. 根据模式处理加密体
             if (properties.isSignOnly()) {
-                // 仅验签模式：请求体不加密，直接读取
+                // 仅验签模式（调试用）：请求体不加密，使用配置的 hmac-secret 验签
                 body = readBody(request);
+                signBody = body;
+                signSecret = properties.getHmacSecret();
             } else {
                 // 完整加密模式
                 String encryptedKey = request.getHeader(HEADER_ENCRYPT_KEY);
@@ -130,9 +127,12 @@ public class ApiEncryptionFilter extends OncePerRequestFilter {
 
                 // RSA 解密 AES 密钥
                 byte[] aesKey = rsaKeyManager.decryptBase64WithPrivateKey(encryptedKey);
+                // 使用本次请求随机生成的 AES 密钥（Base64）作为 HMAC 密钥，避免客户端内置共享密钥
+                signSecret = java.util.Base64.getEncoder().encodeToString(aesKey);
 
                 // 读取加密请求体并解密
                 String encryptedBody = readBody(request);
+                signBody = encryptedBody;
                 if (encryptedBody != null && !encryptedBody.isEmpty()) {
                     byte[] decryptedBytes = AesGcmApiUtil.decrypt(encryptedBody, aesKey);
                     body = new String(decryptedBytes, StandardCharsets.UTF_8);
@@ -145,10 +145,9 @@ public class ApiEncryptionFilter extends OncePerRequestFilter {
                 log.debug("请求解密成功 - 路径: {}, 方法: {}", path, method);
             }
 
-            // 5. 验证 HMAC 签名
-            String signContent = HmacSignUtil.buildSignContent(timestamp, nonce, method, path,
-                    properties.isSignOnly() ? body : readBody(request));
-            if (!HmacSignUtil.verify(properties.getHmacSecret(), signContent, sign)) {
+            // 5. 验证 HMAC 签名（加密模式下使用 RSA 解密出的随机 AES 密钥作为签名密钥）
+            String signContent = HmacSignUtil.buildSignContent(timestamp, nonce, method, path, signBody);
+            if (!StringUtils.hasText(signSecret) || !HmacSignUtil.verify(signSecret, signContent, sign)) {
                 log.warn("签名验证失败 - 路径: {}, IP: {}", path, request.getRemoteAddr());
                 writeError(response, 400, "签名验证失败");
                 return;
@@ -156,8 +155,8 @@ public class ApiEncryptionFilter extends OncePerRequestFilter {
 
             // 6. 包装请求，用解密后的 body 替换原始 body
             if (request.getAttribute(ATTR_DECRYPTED_BODY) != null) {
-                DecryptedBodyHttpServletRequest wrappedRequest = new DecryptedBodyHttpServletRequest(
-                        request, body.getBytes(StandardCharsets.UTF_8));
+                DecryptedBodyHttpServletRequest wrappedRequest =
+                        new DecryptedBodyHttpServletRequest(request, body.getBytes(StandardCharsets.UTF_8));
                 filterChain.doFilter(wrappedRequest, response);
             } else {
                 filterChain.doFilter(request, response);
@@ -172,8 +171,7 @@ public class ApiEncryptionFilter extends OncePerRequestFilter {
     }
 
     /**
-     * 检查当前请求的端点是否有 @Encrypted 注解
-     * 方法级别注解优先于类级别注解
+     * 检查当前请求的端点是否有 @Encrypted 注解 方法级别注解优先于类级别注解
      *
      * @param request HTTP 请求
      * @return 是否为加密端点
@@ -210,8 +208,8 @@ public class ApiEncryptionFilter extends OncePerRequestFilter {
      * 写入错误响应
      *
      * @param response HTTP 响应
-     * @param status   HTTP 状态码
-     * @param message  错误信息
+     * @param status HTTP 状态码
+     * @param message 错误信息
      */
     private void writeError(HttpServletResponse response, int status, String message) throws IOException {
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
@@ -220,10 +218,7 @@ public class ApiEncryptionFilter extends OncePerRequestFilter {
         response.getWriter().write("{\"code\":\"F10005\",\"msg\":\"" + message + "\"}");
     }
 
-    /**
-     * 解密请求体包装器
-     * 将解密后的内容替换原始请求体，使后续 Filter 和 Controller 能正常读取
-     */
+    /** 解密请求体包装器 将解密后的内容替换原始请求体，使后续 Filter 和 Controller 能正常读取 */
     private static class DecryptedBodyHttpServletRequest extends jakarta.servlet.http.HttpServletRequestWrapper {
         private final byte[] body; // 解密后的请求体
 

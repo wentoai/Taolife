@@ -1,28 +1,24 @@
 package com.taolife.common.utils;
 
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
-
 import com.taolife.common.properties.WxApiProperties;
 import com.taolife.common.properties.WxMiniAppProperties;
-
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import javax.crypto.Cipher;
+import javax.crypto.spec.IvParameterSpec;
+import javax.crypto.spec.SecretKeySpec;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
-
-import javax.crypto.Cipher;
-import javax.crypto.spec.IvParameterSpec;
-import javax.crypto.spec.SecretKeySpec;
-import java.nio.charset.StandardCharsets;
-import java.util.Base64;
-import java.util.LinkedHashMap;
-import java.util.Map;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
- * 微信小程序API工具类
- * 提供微信小程序登录相关的API调用功能
+ * 微信小程序API工具类 提供微信小程序登录相关的API调用功能
  *
  * @author 文二
  * @date 2026-03-16
@@ -38,8 +34,7 @@ public class WxMiniAppUtil {
     private final ObjectMapper objectMapper;
 
     /**
-     * 小程序登录凭证校验
-     * 通过code获取openid和session_key
+     * 小程序登录凭证校验 通过code获取openid和session_key
      *
      * @param code 小程序wx.login()返回的code
      * @return 包含openid、session_key、unionid的Map，失败返回null
@@ -53,8 +48,8 @@ public class WxMiniAppUtil {
 
         try {
             // 构建URL
-            StringBuilder urlBuilder = new StringBuilder(
-                wxApiProperties.getApiUrl() + wxApiProperties.getCode2SessionUrl());
+            StringBuilder urlBuilder =
+                    new StringBuilder(wxApiProperties.getApiUrl() + wxApiProperties.getCode2SessionUrl());
             urlBuilder.append("?");
             boolean first = true;
             for (Map.Entry<String, String> entry : params.entrySet()) {
@@ -67,7 +62,8 @@ public class WxMiniAppUtil {
 
             String requestUrl = urlBuilder.toString();
             log.info("code2Session请求URL：{}", requestUrl);
-            String response = restTemplate.getForEntity(requestUrl, String.class).getBody();
+            String response =
+                    restTemplate.getForEntity(requestUrl, String.class).getBody();
             log.info("code2Session响应：{}", response);
 
             JsonNode jsonNode = objectMapper.readTree(response);
@@ -99,8 +95,7 @@ public class WxMiniAppUtil {
     }
 
     /**
-     * 获取接口调用凭证
-     * 用于调用微信小程序的业务接口
+     * 获取接口调用凭证 用于调用微信小程序的业务接口
      *
      * @return access_token，失败返回null
      */
@@ -111,12 +106,15 @@ public class WxMiniAppUtil {
         params.put("secret", wxProperties.getAppSecret());
 
         try {
-            StringBuilder urlBuilder = new StringBuilder(
-                wxApiProperties.getApiUrl() + wxApiProperties.getGetAccessTokenUrl());
+            StringBuilder urlBuilder =
+                    new StringBuilder(wxApiProperties.getApiUrl() + wxApiProperties.getGetAccessTokenUrl());
             urlBuilder.append("?");
-            params.forEach((key, value) -> urlBuilder.append(key).append("=").append(value).append("&"));
+            params.forEach((key, value) ->
+                    urlBuilder.append(key).append("=").append(value).append("&"));
 
-            String response = restTemplate.getForEntity(urlBuilder.toString(), String.class).getBody();
+            String response = restTemplate
+                    .getForEntity(urlBuilder.toString(), String.class)
+                    .getBody();
             log.debug("getAccessToken响应：{}", response);
 
             JsonNode jsonNode = objectMapper.readTree(response);
@@ -140,8 +138,7 @@ public class WxMiniAppUtil {
     }
 
     /**
-     * 获取用户手机号
-     * 用于获取用户绑定的手机号
+     * 获取用户手机号 用于获取用户绑定的手机号
      *
      * @param accessToken 接口调用凭证
      * @param code 手机号获取凭证
@@ -149,7 +146,8 @@ public class WxMiniAppUtil {
      */
     public String getPhoneNumber(String accessToken, String code) {
         try {
-            String url = wxApiProperties.getApiUrl() + wxApiProperties.getGetPhoneNumberUrl() + "?access_token=" + accessToken;
+            String url = wxApiProperties.getApiUrl() + wxApiProperties.getGetPhoneNumberUrl() + "?access_token="
+                    + accessToken;
 
             Map<String, Object> body = new LinkedHashMap<>();
             body.put("code", code);
@@ -173,9 +171,13 @@ public class WxMiniAppUtil {
                 return null;
             }
 
-            String phoneNumber = phoneInfo.has("phoneNumber") ? phoneInfo.get("phoneNumber").asString() : null;
-            String purePhoneNumber = phoneInfo.has("purePhoneNumber") ? phoneInfo.get("purePhoneNumber").asString() : null;
-            String countryCode = phoneInfo.has("countryCode") ? phoneInfo.get("countryCode").asString() : null;
+            String phoneNumber =
+                    phoneInfo.has("phoneNumber") ? phoneInfo.get("phoneNumber").asString() : null;
+            String purePhoneNumber = phoneInfo.has("purePhoneNumber")
+                    ? phoneInfo.get("purePhoneNumber").asString()
+                    : null;
+            String countryCode =
+                    phoneInfo.has("countryCode") ? phoneInfo.get("countryCode").asString() : null;
 
             log.info("getPhoneNumber成功：countryCode={}, purePhoneNumber={}", countryCode, purePhoneNumber);
             return purePhoneNumber != null ? purePhoneNumber : phoneNumber;
@@ -186,12 +188,11 @@ public class WxMiniAppUtil {
     }
 
     /**
-     * 解密用户敏感数据
-     * 用于解密用户头像、昵称等敏感信息
+     * 解密用户敏感数据 用于解密用户头像、昵称等敏感信息
      *
-     * @param sessionKey    会话密钥
+     * @param sessionKey 会话密钥
      * @param encryptedData 加密数据
-     * @param iv            加密算法的初始向量
+     * @param iv 加密算法的初始向量
      * @return 解密后的JSON字符串，失败返回null
      */
     public String decryptUserData(String sessionKey, String encryptedData, String iv) {
@@ -210,12 +211,11 @@ public class WxMiniAppUtil {
     }
 
     /**
-     * 解密手机号数据
-     * 用于解密通过button组件获取的加密手机号
+     * 解密手机号数据 用于解密通过button组件获取的加密手机号
      *
-     * @param sessionKey    会话密钥
+     * @param sessionKey 会话密钥
      * @param encryptedData 加密数据
-     * @param iv            加密算法的初始向量
+     * @param iv 加密算法的初始向量
      * @return 解密后的手机号，失败返回null
      */
     public String decryptPhoneNumber(String sessionKey, String encryptedData, String iv) {
@@ -226,8 +226,11 @@ public class WxMiniAppUtil {
             }
 
             JsonNode jsonNode = objectMapper.readTree(userData);
-            String phoneNumber = jsonNode.has("phoneNumber") ? jsonNode.get("phoneNumber").asString() : null;
-            String purePhoneNumber = jsonNode.has("purePhoneNumber") ? jsonNode.get("purePhoneNumber").asString() : null;
+            String phoneNumber =
+                    jsonNode.has("phoneNumber") ? jsonNode.get("phoneNumber").asString() : null;
+            String purePhoneNumber = jsonNode.has("purePhoneNumber")
+                    ? jsonNode.get("purePhoneNumber").asString()
+                    : null;
 
             log.info("解密手机号成功：purePhoneNumber={}", purePhoneNumber);
             return purePhoneNumber != null ? purePhoneNumber : phoneNumber;
@@ -240,9 +243,9 @@ public class WxMiniAppUtil {
     /**
      * AES解密
      *
-     * @param sessionKey    会话密钥
+     * @param sessionKey 会话密钥
      * @param encryptedData 加密数据
-     * @param iv            加密算法的初始向量
+     * @param iv 加密算法的初始向量
      * @return 解密后的字符串
      */
     private String decrypt(String sessionKey, String encryptedData, String iv) {
@@ -267,9 +270,7 @@ public class WxMiniAppUtil {
         }
     }
 
-    /**
-     * 根据错误码获取错误消息
-     */
+    /** 根据错误码获取错误消息 */
     private String getWxErrMsg(int errCode) {
         return switch (errCode) {
             case 0 -> "成功";

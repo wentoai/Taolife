@@ -3,8 +3,7 @@ package com.taolife.aichat.service;
 import java.util.List;
 
 /**
- * 上下文构建服务接口
- * 支持会话隔离：每个会话独立上下文，不串上下文
+ * 上下文构建服务接口 支持会话隔离：每个会话独立上下文，不串上下文
  *
  * @author 文二
  * @date 2026-03-26
@@ -29,9 +28,7 @@ public interface IContextBuilderService {
      */
     List<ConversationMessage> getConversationHistory(String sessionId, int limit);
 
-    /**
-     * Prompt上下文
-     */
+    /** Prompt上下文 */
     class PromptContext {
         /** 用户体质信息 */
         private String userConstitution;
@@ -48,35 +45,56 @@ public interface IContextBuilderService {
         /** 完整Prompt */
         private String fullPrompt;
 
-        public String getUserConstitution() { return userConstitution; }
-        public void setUserConstitution(String userConstitution) { this.userConstitution = userConstitution; }
-        public String getUserPreferenceSummary() { return userPreferenceSummary; }
-        public void setUserPreferenceSummary(String userPreferenceSummary) { this.userPreferenceSummary = userPreferenceSummary; }
-        public String getKnowledgeContext() { return knowledgeContext; }
-        public void setKnowledgeContext(String knowledgeContext) { this.knowledgeContext = knowledgeContext; }
-        public String getConversationHistory() { return conversationHistory; }
-        public void setConversationHistory(String conversationHistory) { this.conversationHistory = conversationHistory; }
-        public String getFullPrompt() { return fullPrompt; }
-        public void setFullPrompt(String fullPrompt) { this.fullPrompt = fullPrompt; }
+        public String getUserConstitution() {
+            return userConstitution;
+        }
+
+        public void setUserConstitution(String userConstitution) {
+            this.userConstitution = userConstitution;
+        }
+
+        public String getUserPreferenceSummary() {
+            return userPreferenceSummary;
+        }
+
+        public void setUserPreferenceSummary(String userPreferenceSummary) {
+            this.userPreferenceSummary = userPreferenceSummary;
+        }
+
+        public String getKnowledgeContext() {
+            return knowledgeContext;
+        }
+
+        public void setKnowledgeContext(String knowledgeContext) {
+            this.knowledgeContext = knowledgeContext;
+        }
+
+        public String getConversationHistory() {
+            return conversationHistory;
+        }
+
+        public void setConversationHistory(String conversationHistory) {
+            this.conversationHistory = conversationHistory;
+        }
+
+        public String getFullPrompt() {
+            return fullPrompt;
+        }
+
+        public void setFullPrompt(String fullPrompt) {
+            this.fullPrompt = fullPrompt;
+        }
     }
 
-    /**
-     * 对话消息
-     */
+    /** 对话消息 */
     class ConversationMessage {
-        /**
-         * 角色：user/assistant
-         */
+        /** 角色：user/assistant */
         private String role;
 
-        /**
-         * 内容
-         */
+        /** 内容 */
         private String content;
 
-        /**
-         * 时间
-         */
+        /** 时间 */
         private String time;
 
         public String getRole() {

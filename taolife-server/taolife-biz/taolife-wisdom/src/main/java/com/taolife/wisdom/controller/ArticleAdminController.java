@@ -1,6 +1,5 @@
 package com.taolife.wisdom.controller;
 
-import org.springframework.security.access.prepost.PreAuthorize;
 import com.taolife.common.exception.ExceptionResult;
 import com.taolife.common.utils.PageResult;
 import com.taolife.wisdom.param.ArticleQueryParam;
@@ -11,6 +10,7 @@ import com.taolife.wisdom.vo.ArticleListVO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -19,8 +19,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 文章管理控制器（管理端）
- * 负责处理管理端文章相关的HTTP请求
+ * 文章管理控制器（管理端） 负责处理管理端文章相关的HTTP请求
  *
  * @author 文二
  * @date 2026-04-12
@@ -74,13 +73,13 @@ public class ArticleAdminController {
     /**
      * 修改文章信息
      *
-     * @param id    文章ID
+     * @param id 文章ID
      * @param param 文章修改参数
      * @return 操作结果
      */
     @PostMapping("/modifyArticleInfo")
-    public ExceptionResult<Void> modifyArticleInfo(@RequestParam("id") String id,
-                                                    @Valid @RequestBody ArticleSaveParam param) {
+    public ExceptionResult<Void> modifyArticleInfo(
+            @RequestParam("id") String id, @Valid @RequestBody ArticleSaveParam param) {
         log.info("管理端修改文章信息，id：{}，参数：{}", id, param);
         healthArticleService.modifyArticleInfo(id, param);
         return ExceptionResult.success();
@@ -102,13 +101,13 @@ public class ArticleAdminController {
     /**
      * 修改文章状态
      *
-     * @param id         文章ID
+     * @param id 文章ID
      * @param isDisabled 禁用标记（0：启用，1：禁用）
      * @return 操作结果
      */
     @PostMapping("/modifyArticleStatus")
-    public ExceptionResult<Void> modifyArticleStatus(@RequestParam("id") String id,
-                                                      @RequestParam("isDisabled") Integer isDisabled) {
+    public ExceptionResult<Void> modifyArticleStatus(
+            @RequestParam("id") String id, @RequestParam("isDisabled") Integer isDisabled) {
         log.info("管理端修改文章状态，id：{}，isDisabled：{}", id, isDisabled);
         healthArticleService.modifyArticleStatus(id, isDisabled);
         return ExceptionResult.success();

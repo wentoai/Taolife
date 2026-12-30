@@ -7,25 +7,40 @@ interface ILogin {
 
 /** 管理员登录 */
 export function fetchLogin(data: ILogin) {
-  const methodInstance = request.Post<Service.ResponseResult<Api.Login.LoginResult>>('/api/identity/admin/auth/adminLogin', data)
+  const methodInstance = request.Post<Service.ResponseResult<Api.Login.LoginResult>>(
+    '/api/identity/admin/auth/adminLogin',
+    data,
+  )
   methodInstance.meta = {
     authRole: null,
   }
   return methodInstance
 }
 
-/** 刷新令牌 */
-export function fetchUpdateToken(refreshToken: string) {
-  const method = request.Post<Service.ResponseResult<Api.Login.LoginResult>>('/api/identity/admin/auth/refreshToken', { refreshToken })
+/**
+ * 刷新令牌
+ * 刷新令牌保存在 HttpOnly Cookie 中，由浏览器自动携带，无需前端传递
+ */
+export function fetchUpdateToken() {
+  const method = request.Post<Service.ResponseResult<Api.Login.LoginResult>>(
+    '/api/identity/admin/auth/refreshToken',
+    {},
+  )
   method.meta = {
     authRole: null,
+    silent: true,
   }
   return method
 }
 
 /** 管理员登出 */
 export function fetchLogout() {
-  return request.Post<Service.ResponseResult<void>>('/api/identity/admin/auth/adminLogout')
+  const method = request.Post<Service.ResponseResult<void>>('/api/identity/admin/auth/adminLogout')
+  method.meta = {
+    silent: true,
+    isExpired: true,
+  }
+  return method
 }
 
 /** 获取当前管理员信息 */
@@ -35,7 +50,7 @@ export function fetchUserInfo() {
 
 /** 获取权限树 */
 export function fetchPermissionTree() {
-  return request.Get<Service.ResponseResult<any>>('/api/identity/admin/auth/getAdminPermissionTree')
+  return request.Get<Service.ResponseResult<Entity.Menu[]>>('/api/identity/admin/auth/getAdminPermissionTree')
 }
 
 /** 获取用户路由（动态路由模式使用） */

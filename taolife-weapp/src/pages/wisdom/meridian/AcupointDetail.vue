@@ -1,6 +1,5 @@
 <template>
   <view class="page-container">
-
     <!-- 加载失败时显示 -->
     <TLReload v-if="loadFailed" @reload="handleReload" />
 
@@ -17,11 +16,13 @@
             <text class="acupoint-pinyin">{{ acupointDetail?.namePinyin }}</text>
           </view>
         </view>
-        
+
         <view class="tags-row">
           <view class="tag-meridian">{{ acupointDetail?.meridianName }}</view>
           <view class="tag-category">{{ acupointDetail?.categoryName }}</view>
-          <view class="tag-marker" :class="'marker-' + acupointDetail?.markerType">{{ acupointDetail?.markerTypeName }}</view>
+          <view class="tag-marker" :class="'marker-' + acupointDetail?.markerType">{{
+            acupointDetail?.markerTypeName
+          }}</view>
         </view>
       </view>
 
@@ -31,22 +32,22 @@
           <text class="info-label">定位描述</text>
           <text class="info-content">{{ acupointDetail?.locationDescription }}</text>
         </view>
-        
+
         <view class="info-item">
           <text class="info-label">功效作用</text>
           <text class="info-content">{{ acupointDetail?.efficacy }}</text>
         </view>
-        
+
         <view class="info-item">
           <text class="info-label">主治病症</text>
           <text class="info-content">{{ acupointDetail?.indications }}</text>
         </view>
-        
+
         <view class="info-item">
           <text class="info-label">操作方法</text>
           <text class="info-content">{{ acupointDetail?.operationMethod }}</text>
         </view>
-        
+
         <view class="info-item">
           <text class="info-label">按摩提示</text>
           <text class="info-content massage-tips">{{ acupointDetail?.massageTips }}</text>
@@ -58,12 +59,9 @@
         <text>以上信息仅供参考，如有不适请咨询专业医师</text>
       </view>
     </view>
-    
+
     <!-- 底部导航栏 -->
-    <TLNavBar
-      ref="navBarRef"
-      :title="acupointDetail?.name || '穴位详情'"
-    />
+    <TLNavBar ref="navBarRef" :title="acupointDetail?.name || '穴位详情'" />
 
     <!-- 悬浮问AI按钮 -->
     <view v-if="acupointDetail" class="fab-ask-ai" @click="askAiAboutAcupoint">
@@ -73,19 +71,19 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted } from 'vue';
-import { onLoad } from '@dcloudio/uni-app';
-import TLNavBar from '@/components/TLNavBar/index.vue';
-import TLReload from '@/components/TLReload/index.vue';
-import { getAcupointDetail } from '@/api/wisdom/meridian';
-import { usePageLayout } from '@/composables/usePageLayout';
-import { useDetailLoader } from '@/composables/useDetailLoader';
-import type { AcupointDetail } from '@/types/biz/wisdom/meridian';
-import { useUserProfile } from '@/composables/useUserProfile';
+import { onMounted } from 'vue'
+import { onLoad } from '@dcloudio/uni-app'
+import TLNavBar from '@/components/TLNavBar/index.vue'
+import TLReload from '@/components/TLReload/index.vue'
+import { getAcupointDetail } from '@/api/wisdom/meridian'
+import { usePageLayout } from '@/composables/usePageLayout'
+import { useDetailLoader } from '@/composables/useDetailLoader'
+import type { AcupointDetail } from '@/types/biz/wisdom/meridian'
+import { useUserProfile } from '@/composables/useUserProfile'
 
-const { constitution, fetchConstitution } = useUserProfile();
+const { constitution, fetchConstitution } = useUserProfile()
 
-const { navBarRef, capsulePosition } = usePageLayout();
+const { navBarRef, capsulePosition } = usePageLayout()
 
 let id = ''
 
@@ -93,22 +91,24 @@ onLoad((options) => {
   id = options?.id || ''
 })
 
-const { data: acupointDetail, loadFailed, load: fetchAcupointDetail } = useDetailLoader<AcupointDetail>(
-  () => getAcupointDetail(id)
-);
+const {
+  data: acupointDetail,
+  loadFailed,
+  load: fetchAcupointDetail,
+} = useDetailLoader<AcupointDetail>(() => getAcupointDetail(id))
 
 /**
  * 重新加载
  */
 const handleReload = () => {
-  fetchAcupointDetail();
-};
+  fetchAcupointDetail()
+}
 
 // 页面加载
 onMounted(() => {
-  fetchAcupointDetail();
-  fetchConstitution();
-});
+  fetchAcupointDetail()
+  fetchConstitution()
+})
 
 // 问AI穴位按摩方法
 const askAiAboutAcupoint = () => {
@@ -119,7 +119,7 @@ const askAiAboutAcupoint = () => {
     ? `我是${constitutionName}，${name}（${meridianName}）怎么按摩？有什么功效？`
     : `${name}（${meridianName}）怎么按摩？有什么功效？`
   uni.navigateTo({
-    url: `/pages/ai/chat/index?presetQuestion=${encodeURIComponent(question)}`
+    url: `/pages/ai/chat/index?presetQuestion=${encodeURIComponent(question)}`,
   })
 }
 </script>
@@ -162,7 +162,7 @@ const askAiAboutAcupoint = () => {
 
 // 穴位信息卡片
 .acupoint-card {
-  background: #FFFFFF;
+  background: #ffffff;
   margin: 24rpx;
   border-radius: 24rpx;
   padding: 32rpx;
@@ -187,11 +187,11 @@ const askAiAboutAcupoint = () => {
 }
 
 .acupoint-icon.marker-2 {
-  background: #FEF3C7;
+  background: #fef3c7;
 }
 
 .acupoint-icon.marker-3 {
-  background: #FFE4E6;
+  background: #ffe4e6;
 }
 
 .icon-text {
@@ -201,11 +201,11 @@ const askAiAboutAcupoint = () => {
 }
 
 .marker-2 .icon-text {
-  color: #D97706;
+  color: #d97706;
 }
 
 .marker-3 .icon-text {
-  color: #E11D48;
+  color: #e11d48;
 }
 
 .acupoint-info {
@@ -256,18 +256,18 @@ const askAiAboutAcupoint = () => {
 }
 
 .tag-marker.marker-2 {
-  color: #D97706;
-  background: #FEF3C7;
+  color: #d97706;
+  background: #fef3c7;
 }
 
 .tag-marker.marker-3 {
-  color: #E11D48;
-  background: #FFE4E6;
+  color: #e11d48;
+  background: #ffe4e6;
 }
 
 // 详细信息
 .detail-section {
-  background: #FFFFFF;
+  background: #ffffff;
   margin: 0 24rpx 24rpx 24rpx;
   border-radius: 24rpx;
   padding: 32rpx;

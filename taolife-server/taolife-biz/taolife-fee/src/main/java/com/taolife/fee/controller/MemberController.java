@@ -3,22 +3,21 @@ package com.taolife.fee.controller;
 import com.taolife.common.exception.ExceptionResult;
 import com.taolife.common.security.UserContext;
 import com.taolife.common.utils.PageResult;
+import com.taolife.fee.service.IMemberGrowthService;
 import com.taolife.fee.service.IMemberPlanService;
 import com.taolife.fee.service.IMemberService;
-import com.taolife.fee.service.IMemberGrowthService;
 import com.taolife.fee.vo.GrowthDetailVO;
 import com.taolife.fee.vo.MemberGrowthRecordAdminVO;
 import com.taolife.fee.vo.MemberGrowthStatusVO;
 import com.taolife.fee.vo.MemberPlanVO;
 import com.taolife.fee.vo.MemberStatusVO;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 /**
  * 会员信息控制器（用户端）
@@ -72,7 +71,7 @@ public class MemberController {
     /**
      * 分页查询当前登录用户的成长值变动记录
      *
-     * @param pageNo   页码
+     * @param pageNo 页码
      * @param pageSize 每页条数
      * @return 成长值记录分页结果
      */

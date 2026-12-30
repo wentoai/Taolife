@@ -4,9 +4,8 @@ import com.mybatisflex.core.BaseMapper;
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.taolife.fee.entity.MemberPlan;
-import org.apache.ibatis.annotations.Mapper;
-
 import java.util.List;
+import org.apache.ibatis.annotations.Mapper;
 
 /**
  * 会员套餐Mapper接口
@@ -23,9 +22,8 @@ public interface MemberPlanMapper extends BaseMapper<MemberPlan> {
      * @return 会员套餐列表
      */
     default List<MemberPlan> selectEnabledList() {
-        QueryWrapper wrapper = QueryWrapper.create()
-                .where(MemberPlan::getIsEnabled).eq(1)
-                .orderBy(MemberPlan::getSortOrder, true);
+        QueryWrapper wrapper =
+                QueryWrapper.create().where(MemberPlan::getIsEnabled).eq(1).orderBy(MemberPlan::getSortOrder, true);
         return selectListByQuery(wrapper);
     }
 
@@ -37,8 +35,10 @@ public interface MemberPlanMapper extends BaseMapper<MemberPlan> {
      */
     default MemberPlan selectByPlanCode(String planCode) {
         QueryWrapper wrapper = QueryWrapper.create()
-                .where(MemberPlan::getPlanCode).eq(planCode)
-                .and(MemberPlan::getIsEnabled).eq(1)
+                .where(MemberPlan::getPlanCode)
+                .eq(planCode)
+                .and(MemberPlan::getIsEnabled)
+                .eq(1)
                 .limit(1);
         return selectOneByQuery(wrapper);
     }
@@ -51,7 +51,8 @@ public interface MemberPlanMapper extends BaseMapper<MemberPlan> {
      */
     default MemberPlan selectByPlanCodeIgnoreEnabled(String planCode) {
         QueryWrapper wrapper = QueryWrapper.create()
-                .where(MemberPlan::getPlanCode).eq(planCode)
+                .where(MemberPlan::getPlanCode)
+                .eq(planCode)
                 .limit(1);
         return selectOneByQuery(wrapper);
     }
@@ -65,10 +66,10 @@ public interface MemberPlanMapper extends BaseMapper<MemberPlan> {
      * @param isEnabled 启用状态（可为null）
      * @return 分页结果
      */
-    default Page<MemberPlan> selectMemberPlanPage(Integer pageNo, Integer pageSize, String planCode, Integer isEnabled) {
-        QueryWrapper wrapper = QueryWrapper.create()
-                .orderBy(MemberPlan::getSortOrder, true)
-                .orderBy(MemberPlan::getCreateTime, false);
+    default Page<MemberPlan> selectMemberPlanPage(
+            Integer pageNo, Integer pageSize, String planCode, Integer isEnabled) {
+        QueryWrapper wrapper =
+                QueryWrapper.create().orderBy(MemberPlan::getSortOrder, true).orderBy(MemberPlan::getCreateTime, false);
         if (planCode != null) {
             wrapper.and(MemberPlan::getPlanCode).eq(planCode);
         }

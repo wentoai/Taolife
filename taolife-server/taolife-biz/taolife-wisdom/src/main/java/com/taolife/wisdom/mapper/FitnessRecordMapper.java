@@ -3,9 +3,8 @@ package com.taolife.wisdom.mapper;
 import com.mybatisflex.core.BaseMapper;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.taolife.wisdom.entity.FitnessRecord;
-import org.apache.ibatis.annotations.Mapper;
-
 import java.util.List;
+import org.apache.ibatis.annotations.Mapper;
 
 /**
  * 体质测评记录Mapper接口
@@ -23,12 +22,12 @@ public interface FitnessRecordMapper extends BaseMapper<FitnessRecord> {
      * @return 测评记录列表
      */
     default List<FitnessRecord> selectByAccountId(String accountId) {
-        return selectListByQuery(
-            QueryWrapper.create()
-                .where(FitnessRecord::getAccountId).eq(accountId)
-                .and(FitnessRecord::getIsDeleted).eq(0)
-                .orderBy(FitnessRecord::getCreateTime, false)
-        );
+        return selectListByQuery(QueryWrapper.create()
+                .where(FitnessRecord::getAccountId)
+                .eq(accountId)
+                .and(FitnessRecord::getIsDeleted)
+                .eq(0)
+                .orderBy(FitnessRecord::getCreateTime, false));
     }
 
     /**
@@ -38,13 +37,14 @@ public interface FitnessRecordMapper extends BaseMapper<FitnessRecord> {
      * @return 测评记录
      */
     default FitnessRecord selectLatestByAccountId(String accountId) {
-        return selectOneByQuery(
-            QueryWrapper.create()
-                .where(FitnessRecord::getAccountId).eq(accountId)
-                .and(FitnessRecord::getIsLatest).eq(1)
-                .and(FitnessRecord::getIsDeleted).eq(0)
-                .limit(1)
-        );
+        return selectOneByQuery(QueryWrapper.create()
+                .where(FitnessRecord::getAccountId)
+                .eq(accountId)
+                .and(FitnessRecord::getIsLatest)
+                .eq(1)
+                .and(FitnessRecord::getIsDeleted)
+                .eq(0)
+                .limit(1));
     }
 
     /**
@@ -54,12 +54,12 @@ public interface FitnessRecordMapper extends BaseMapper<FitnessRecord> {
      * @return 测评记录
      */
     default FitnessRecord selectById(String id) {
-        return selectOneByQuery(
-            QueryWrapper.create()
-                .where(FitnessRecord::getId).eq(id)
-                .and(FitnessRecord::getIsDeleted).eq(0)
-                .limit(1)
-        );
+        return selectOneByQuery(QueryWrapper.create()
+                .where(FitnessRecord::getId)
+                .eq(id)
+                .and(FitnessRecord::getIsDeleted)
+                .eq(0)
+                .limit(1));
     }
 
     /**
@@ -72,10 +72,11 @@ public interface FitnessRecordMapper extends BaseMapper<FitnessRecord> {
         FitnessRecord update = new FitnessRecord();
         update.setIsLatest(0);
         return updateByQuery(
-            update,
-            QueryWrapper.create()
-                .where(FitnessRecord::getAccountId).eq(accountId)
-                .and(FitnessRecord::getIsLatest).eq(1)
-        );
+                update,
+                QueryWrapper.create()
+                        .where(FitnessRecord::getAccountId)
+                        .eq(accountId)
+                        .and(FitnessRecord::getIsLatest)
+                        .eq(1));
     }
 }

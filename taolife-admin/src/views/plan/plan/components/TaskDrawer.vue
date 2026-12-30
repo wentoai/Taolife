@@ -8,11 +8,11 @@ const props = defineProps<{
   userPlanId: string
 }>()
 
-const { bool: visible, setTrue: show, setFalse: hide } = useBoolean(false)
+const { bool: visible, setTrue: show } = useBoolean(false)
 const { bool: loading, setTrue: startLoading, setFalse: endLoading } = useBoolean(false)
 
 const planTypeMap: Record<number, string> = { 1: '饮食', 2: '运动', 3: '穴位', 4: '生活' }
-const statusMap: Record<number, { label: string, type: string }> = {
+const statusMap: Record<number, { label: string, type: NaiveUI.ThemeColor }> = {
   1: { label: '待完成', type: 'info' },
   2: { label: '已完成', type: 'success' },
   3: { label: '已跳过', type: 'warning' },
@@ -27,7 +27,7 @@ const columns: DataTableColumns<Entity.PlanTask> = [
     title: '状态', key: 'status', width: 80,
     render: (row) => {
       const s = statusMap[row.status ?? 0]
-      return s ? <NTag size="small" type={s.type as any}>{s.label}</NTag> : '-'
+      return s ? <NTag size="small" type={s.type}>{s.label}</NTag> : '-'
     },
   },
   { title: '创建时间', key: 'createTime', width: 180 },

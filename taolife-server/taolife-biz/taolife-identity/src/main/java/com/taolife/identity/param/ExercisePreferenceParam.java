@@ -2,9 +2,7 @@ package com.taolife.identity.param;
 
 import lombok.Data;
 
-/**
- * 运动偏好参数
- */
+/** 运动偏好参数 */
 @Data
 public class ExercisePreferenceParam {
 

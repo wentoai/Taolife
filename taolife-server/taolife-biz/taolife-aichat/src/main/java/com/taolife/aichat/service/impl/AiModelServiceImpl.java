@@ -14,13 +14,12 @@ import com.taolife.aichat.vo.AiModelVO;
 import com.taolife.common.exception.BusinessException;
 import com.taolife.common.exception.ExceptionCode;
 import com.taolife.common.utils.PageResult;
+import java.time.LocalDateTime;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
-import java.util.List;
 
 /**
  * AI模型服务实现
@@ -45,7 +44,11 @@ public class AiModelServiceImpl implements IAiModelService {
     @Override
     public PageResult<AiModelVO> getModelPage(AiModelPageParam param) {
         Page<AiModel> page = aiModelMapper.selectPageByParam(
-                param.getPageNo(), param.getPageSize(), param.getProviderId(), param.getModelType(), param.getKeyword());
+                param.getPageNo(),
+                param.getPageSize(),
+                param.getProviderId(),
+                param.getModelType(),
+                param.getKeyword());
 
         PageResult<AiModel> pageResult = PageResult.of(page);
         PageResult<AiModelVO> result = new PageResult<>();
@@ -183,8 +186,9 @@ public class AiModelServiceImpl implements IAiModelService {
 
     @Override
     public List<AiModelVO> getModelListByProviderId(String providerId) {
-        return aiModelMapper.selectByProviderId(providerId)
-                .stream().map(this::convertToVO).toList();
+        return aiModelMapper.selectByProviderId(providerId).stream()
+                .map(this::convertToVO)
+                .toList();
     }
 
     private AiModelVO convertToVO(AiModel instance) {

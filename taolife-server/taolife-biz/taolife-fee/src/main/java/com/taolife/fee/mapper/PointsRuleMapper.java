@@ -3,9 +3,8 @@ package com.taolife.fee.mapper;
 import com.mybatisflex.core.BaseMapper;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.taolife.fee.entity.PointsRule;
-import org.apache.ibatis.annotations.Mapper;
-
 import java.util.List;
+import org.apache.ibatis.annotations.Mapper;
 
 /**
  * 积分规则 Mapper 接口
@@ -23,12 +22,12 @@ public interface PointsRuleMapper extends BaseMapper<PointsRule> {
      * @return 积分规则
      */
     default PointsRule selectByRuleCode(String ruleCode) {
-        return selectOneByQuery(
-            QueryWrapper.create()
-                .where(PointsRule::getRuleCode).eq(ruleCode)
-                .and(PointsRule::getIsEnabled).eq(1)
-                .limit(1)
-        );
+        return selectOneByQuery(QueryWrapper.create()
+                .where(PointsRule::getRuleCode)
+                .eq(ruleCode)
+                .and(PointsRule::getIsEnabled)
+                .eq(1)
+                .limit(1));
     }
 
     /**
@@ -38,10 +37,7 @@ public interface PointsRuleMapper extends BaseMapper<PointsRule> {
      */
     default List<PointsRule> selectEnabledRules() {
         return selectListByQuery(
-            QueryWrapper.create()
-                .where(PointsRule::getIsEnabled).eq(1)
-                .orderBy(PointsRule::getSortOrder, true)
-        );
+                QueryWrapper.create().where(PointsRule::getIsEnabled).eq(1).orderBy(PointsRule::getSortOrder, true));
     }
 
     /**
@@ -51,12 +47,12 @@ public interface PointsRuleMapper extends BaseMapper<PointsRule> {
      * @return 积分规则列表
      */
     default List<PointsRule> selectByConditionType(Integer conditionType) {
-        return selectListByQuery(
-            QueryWrapper.create()
-                .where(PointsRule::getConditionType).eq(conditionType)
-                .and(PointsRule::getIsEnabled).eq(1)
-                .orderBy(PointsRule::getConditionValue, true)
-        );
+        return selectListByQuery(QueryWrapper.create()
+                .where(PointsRule::getConditionType)
+                .eq(conditionType)
+                .and(PointsRule::getIsEnabled)
+                .eq(1)
+                .orderBy(PointsRule::getConditionValue, true));
     }
 
     /**
@@ -67,9 +63,6 @@ public interface PointsRuleMapper extends BaseMapper<PointsRule> {
      */
     default PointsRule selectByIdForAdmin(String id) {
         return selectOneByQuery(
-            QueryWrapper.create()
-                .where(PointsRule::getId).eq(id)
-                .limit(1)
-        );
+                QueryWrapper.create().where(PointsRule::getId).eq(id).limit(1));
     }
 }

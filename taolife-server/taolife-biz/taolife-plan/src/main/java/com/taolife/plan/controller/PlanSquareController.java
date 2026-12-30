@@ -2,22 +2,25 @@ package com.taolife.plan.controller;
 
 import com.taolife.common.exception.ExceptionResult;
 import com.taolife.common.security.UserContext;
+import com.taolife.common.utils.PageResult;
 import com.taolife.plan.param.PlanSquareActionParam;
 import com.taolife.plan.param.PlanSquareQueryParam;
 import com.taolife.plan.param.PlanSquareShareParam;
 import com.taolife.plan.service.IPlanSquareService;
 import com.taolife.plan.vo.PlanSquareDetailVO;
 import com.taolife.plan.vo.PlanSquareListVO;
-import com.taolife.common.utils.PageResult;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.*;
-
-import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 方案广场控制器
- * 处理方案广场相关的HTTP请求
+ * 方案广场控制器 处理方案广场相关的HTTP请求
  *
  * @author 文二
  * @date 2026-04-06
@@ -31,8 +34,7 @@ public class PlanSquareController {
     private final IPlanSquareService planSquareService;
 
     /**
-     * 分页查询方案广场列表
-     * 根据条件分页查询方案广场中的方案
+     * 分页查询方案广场列表 根据条件分页查询方案广场中的方案
      *
      * @param param 查询参数
      * @return 分页结果
@@ -44,8 +46,7 @@ public class PlanSquareController {
     }
 
     /**
-     * 获取方案广场详情
-     * 根据方案广场ID获取详细信息
+     * 获取方案广场详情 根据方案广场ID获取详细信息
      *
      * @param id 方案广场ID
      * @return 方案广场详情
@@ -57,8 +58,7 @@ public class PlanSquareController {
     }
 
     /**
-     * 分享方案到广场
-     * 将用户的方案分享到方案广场
+     * 分享方案到广场 将用户的方案分享到方案广场
      *
      * @param param 分享参数
      * @return 操作结果
@@ -72,8 +72,7 @@ public class PlanSquareController {
     }
 
     /**
-     * 方案广场操作（点赞/收藏）
-     * 统一处理点赞、取消点赞、收藏、取消收藏操作
+     * 方案广场操作（点赞/收藏） 统一处理点赞、取消点赞、收藏、取消收藏操作
      *
      * @param param 操作参数（actionType：1-点赞，2-取消点赞，3-收藏，4-取消收藏）
      * @return 操作结果

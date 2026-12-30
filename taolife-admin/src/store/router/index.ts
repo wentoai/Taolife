@@ -1,4 +1,3 @@
-import type { MenuOption } from 'naive-ui'
 import { router } from '@/router'
 import { fetchUserRoutes } from '@/service'
 import { $t } from '@/utils'
@@ -7,7 +6,7 @@ import { createMenus, createRoutes, generateCacheRoutes } from './helper'
 /** 将后端字段转换为前端 RowRoute 格式 */
 /** 将后端字段转换为前端 RowRoute 格式 */
 function transformApiRoutes(data: Entity.Menu[]): AppRoute.RowRoute[] {
-  return data.map(item => ({
+  return data.map((item) => ({
     id: item.id ?? '',
     pid: item.parentId ?? null,
     name: item.permissionCode ?? '',
@@ -17,7 +16,7 @@ function transformApiRoutes(data: Entity.Menu[]): AppRoute.RowRoute[] {
     componentPath: item.component || undefined,
     order: item.sortOrder,
     requiresAuth: true,
-    menuType: item.component ? 'page' as const : 'dir' as const,
+    menuType: item.component ? ('page' as const) : ('dir' as const),
   }))
 }
 
@@ -38,7 +37,7 @@ const builtinRoutes: AppRoute.RowRoute[] = [
 
 interface RoutesStatus {
   isInitAuthRoute: boolean
-  menus: MenuOption[]
+  menus: unknown[]
   rowRoutes: AppRoute.RowRoute[]
   activeMenu: string | null
   cacheRoutes: string[]

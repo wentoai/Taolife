@@ -2,7 +2,22 @@
 import { useAppStore } from '@/store'
 import { useBoolean } from '@/hooks'
 import { getSessionDetail } from '@/service/api/ai'
-import { NBadge, NButton, NCard, NDescriptions, NDescriptionsItem, NDivider, NEmpty, NGrid, NGi, NScrollbar, NSpace, NSpin, NTag, NText } from 'naive-ui'
+import {
+  NBadge,
+  NButton,
+  NCard,
+  NDescriptions,
+  NDescriptionsItem,
+  NDivider,
+  NEmpty,
+  NGrid,
+  NGi,
+  NScrollbar,
+  NSpace,
+  NSpin,
+  NTag,
+  NText,
+} from 'naive-ui'
 import { MdPreview } from 'md-editor-v3'
 import 'md-editor-v3/lib/preview.css'
 
@@ -26,26 +41,33 @@ async function loadDetail() {
   })
 }
 
-watch(() => props.sessionId, () => {
-  if (visible.value) {
-    loadDetail()
-  }
-})
+watch(
+  () => props.sessionId,
+  () => {
+    if (visible.value) {
+      loadDetail()
+    }
+  },
+)
 
 defineExpose({
   open: () => {
     open()
     loadDetail()
   },
-  close
+  close,
 })
 
 function getRoleTagType(role: number) {
   switch (role) {
-    case 1: return 'info'
-    case 2: return 'success'
-    case 3: return 'warning'
-    default: return 'default'
+    case 1:
+      return 'info'
+    case 2:
+      return 'success'
+    case 3:
+      return 'warning'
+    default:
+      return 'default'
   }
 }
 </script>
@@ -108,7 +130,9 @@ function getRoleTagType(role: number) {
                           </n-text>
                         </n-space>
                       </template>
-                      <pre style="margin: 0 0 8px 0; white-space: pre-wrap; word-break: break-word; font-size: 14px">{{ msg.content }}</pre>
+                      <pre style="margin: 0 0 8px 0; white-space: pre-wrap; word-break: break-word; font-size: 14px">{{
+                        msg.content
+                      }}</pre>
                       <n-space :size="16" class="msg-meta">
                         <n-text v-if="msg.modelUsed" depth="3" style="font-size: 12px">
                           模型: {{ msg.modelUsed }}
@@ -120,16 +144,13 @@ function getRoleTagType(role: number) {
                           耗时: {{ msg.responseTime }}ms
                         </n-text>
                       </n-space>
-
                     </n-card>
                   </n-gi>
                   <n-gi>
                     <n-card class="role-card role-2-markdown" size="small">
                       <template #header>
                         <n-space align="center" :size="12">
-                          <n-tag type="success" size="small">
-                            Markdown
-                          </n-tag>
+                          <n-tag type="success" size="small"> Markdown </n-tag>
                         </n-space>
                       </template>
                       <MdPreview :model-value="msg.content" :theme="appStore.colorMode" />
@@ -159,13 +180,12 @@ function getRoleTagType(role: number) {
                     </n-space>
                   </template>
 
-                  <pre
-                    style="margin: 0; white-space: pre-wrap; word-break: break-word; font-size: 14px">{{ msg.content }}</pre>
+                  <pre style="margin: 0; white-space: pre-wrap; word-break: break-word; font-size: 14px">{{
+                    msg.content
+                  }}</pre>
 
                   <template v-if="msg.riskReason" #footer>
-                    <n-tag type="error" size="small">
-                      风险原因: {{ msg.riskReason }}
-                    </n-tag>
+                    <n-tag type="error" size="small"> 风险原因: {{ msg.riskReason }} </n-tag>
                   </template>
                 </n-card>
               </template>

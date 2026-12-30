@@ -24,7 +24,7 @@ const columns: DataTableColumns<Entity.BannerVO> = [
           value={row.status}
           checked-value={1}
           unchecked-value={0}
-          onUpdateValue={(value: 0 | 1) => handleStatusChange(value, row.id!)}
+          onUpdateValue={(value: 0 | 1) => handleStatusChange(value, row.id)}
         >
           {{ checked: () => '启用', unchecked: () => '禁用' }}
         </NSwitch>
@@ -37,7 +37,7 @@ const columns: DataTableColumns<Entity.BannerVO> = [
     render: (row) => (
       <NSpace justify="center">
         <NButton size="small" onClick={() => modalRef.value.openModal('edit', row)}>编辑</NButton>
-        <NPopconfirm onPositiveClick={() => handleDelete(row.id!)}>
+        <NPopconfirm onPositiveClick={() => handleDelete(row.id)}>
           {{
             default: () => '确认删除？',
             trigger: () => <NButton size="small" type="error">删除</NButton>,

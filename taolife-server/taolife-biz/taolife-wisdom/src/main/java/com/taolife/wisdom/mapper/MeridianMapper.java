@@ -23,13 +23,14 @@ public interface MeridianMapper extends BaseMapper<Meridian> {
      * @return 经络对象
      */
     default Meridian selectById(String id) {
-        return selectOneByQuery(
-            QueryWrapper.create()
-                .where(Meridian::getId).eq(id)
-                .and(Meridian::getIsDeleted).eq(0)
-                .and(Meridian::getIsDisabled).eq(0)
-                .limit(1)
-        );
+        return selectOneByQuery(QueryWrapper.create()
+                .where(Meridian::getId)
+                .eq(id)
+                .and(Meridian::getIsDeleted)
+                .eq(0)
+                .and(Meridian::getIsDisabled)
+                .eq(0)
+                .limit(1));
     }
 
     /**
@@ -39,12 +40,12 @@ public interface MeridianMapper extends BaseMapper<Meridian> {
      * @return 经络对象
      */
     default Meridian selectByIdForAdmin(String id) {
-        return selectOneByQuery(
-            QueryWrapper.create()
-                .where(Meridian::getId).eq(id)
-                .and(Meridian::getIsDeleted).eq(0)
-                .limit(1)
-        );
+        return selectOneByQuery(QueryWrapper.create()
+                .where(Meridian::getId)
+                .eq(id)
+                .and(Meridian::getIsDeleted)
+                .eq(0)
+                .limit(1));
     }
 
     /**
@@ -103,12 +104,13 @@ public interface MeridianMapper extends BaseMapper<Meridian> {
      * @return 经络对象
      */
     default Meridian selectByName(String name) {
-        return selectOneByQuery(
-            QueryWrapper.create()
-                .where(Meridian::getName).eq(name)
-                .and(Meridian::getIsDeleted).eq(0)
-                .and(Meridian::getIsDisabled).eq(0)
-                .limit(1)
-        );
+        return selectOneByQuery(QueryWrapper.create()
+                .where(Meridian::getName)
+                .eq(name)
+                .and(Meridian::getIsDeleted)
+                .eq(0)
+                .and(Meridian::getIsDisabled)
+                .eq(0)
+                .limit(1));
     }
 }

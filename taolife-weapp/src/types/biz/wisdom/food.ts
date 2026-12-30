@@ -8,31 +8,31 @@
  */
 export interface FoodListItem {
   /** 食材ID */
-  id: string;
+  id: string
   /** 食材名称 */
-  name: string;
+  name: string
   /** 拼音 */
-  namePinyin: string;
+  namePinyin: string
   /** 分类：1-谷物，2-蔬菜，3-水果，4-肉类，5-药材 */
-  category: number;
+  category: number
   /** 分类名称 */
-  categoryName: string;
+  categoryName: string
   /** 性质：1-寒，2-凉，3-平，4-温，5-热 */
-  nature: number;
+  nature: number
   /** 性质名称 */
-  natureName: string;
+  natureName: string
   /** 味道 */
-  flavor: string;
+  flavor: string
   /** 归经 */
-  meridianEntry: string;
+  meridianEntry: string
   /** 功效（简要） */
-  efficacy: string;
+  efficacy: string
   /** 图片 */
-  imageUrl: string;
+  imageUrl: string
   /** 浏览次数 */
-  viewCount: number;
+  viewCount: number
   /** 收藏次数 */
-  collectCount: number;
+  collectCount: number
 }
 
 /**
@@ -40,13 +40,13 @@ export interface FoodListItem {
  */
 export interface FoodDetail extends FoodListItem {
   /** 适宜人群/症状 */
-  indications: string;
+  indications: string
   /** 禁忌人群 */
-  contraindications: string;
+  contraindications: string
   /** 用法用量 */
-  usage: string;
+  usage: string
   /** 养生食谱 */
-  recipes: string;
+  recipes: string
 }
 
 /**
@@ -54,19 +54,19 @@ export interface FoodDetail extends FoodListItem {
  */
 export interface FoodQueryParam {
   /** 分类：1-谷物，2-蔬菜，3-水果，4-肉类，5-药材 */
-  category?: number;
+  category?: number
   /** 性质：1-寒，2-凉，3-平，4-温，5-热 */
-  nature?: number;
+  nature?: number
   /** 味道 */
-  flavor?: string;
+  flavor?: string
   /** 归经 */
-  meridianEntry?: string;
+  meridianEntry?: string
   /** 关键词搜索（名称或拼音） */
-  keyword?: string;
+  keyword?: string
   /** 页码，默认1 */
-  page?: number;
+  page?: number
   /** 每页数量，默认10 */
-  pageSize?: number;
+  pageSize?: number
 }
 
 /**
@@ -74,11 +74,11 @@ export interface FoodQueryParam {
  */
 export interface FoodPageResult {
   /** 数据列表 */
-  list: FoodListItem[];
+  list: FoodListItem[]
   /** 总数 */
-  total: number;
+  total: number
   /** 当前页码 */
-  page: number;
+  page: number
   /** 每页数量 */
-  pageSize: number;
+  pageSize: number
 }

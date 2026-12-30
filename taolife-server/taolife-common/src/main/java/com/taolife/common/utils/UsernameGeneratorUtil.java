@@ -3,8 +3,7 @@ package com.taolife.common.utils;
 import java.security.SecureRandom;
 
 /**
- * 用户名生成工具类
- * 生成随机字母数字组合的用户名
+ * 用户名生成工具类 生成随机字母数字组合的用户名
  *
  * @author 文二
  * @date 2026-04-18

@@ -64,6 +64,9 @@ management:
 # 安全配置
 taolife:
   security:
+    # 生产环境刷新令牌 Cookie 仅通过 HTTPS 传输
+    cookie:
+      secure: ${COOKIE_SECURE:true}
     # JWT相关配置
     jwt:
       # JWT密钥，用于签名和验证JWT令牌（必须配置）

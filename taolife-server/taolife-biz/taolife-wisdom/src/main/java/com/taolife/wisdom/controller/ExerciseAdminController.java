@@ -1,6 +1,5 @@
 package com.taolife.wisdom.controller;
 
-import org.springframework.security.access.prepost.PreAuthorize;
 import com.taolife.common.exception.ExceptionResult;
 import com.taolife.common.utils.PageResult;
 import com.taolife.wisdom.entity.Exercise;
@@ -9,6 +8,7 @@ import com.taolife.wisdom.service.IExerciseService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -34,10 +34,10 @@ public class ExerciseAdminController {
     /**
      * 分页查询运动项目列表
      *
-     * @param pageNo   页码
+     * @param pageNo 页码
      * @param pageSize 每页条数
      * @param category 分类（可选）
-     * @param keyword  关键词（可选）
+     * @param keyword 关键词（可选）
      * @return 分页结果
      */
     @GetMapping("/getExercisePage")
@@ -78,13 +78,13 @@ public class ExerciseAdminController {
     /**
      * 修改运动项目信息
      *
-     * @param id    运动项目ID
+     * @param id 运动项目ID
      * @param param 修改参数
      * @return 操作结果
      */
     @PostMapping("/modifyExerciseInfo")
-    public ExceptionResult<Void> modifyExerciseInfo(@RequestParam("id") String id,
-                                                     @Valid @RequestBody ExerciseSaveParam param) {
+    public ExceptionResult<Void> modifyExerciseInfo(
+            @RequestParam("id") String id, @Valid @RequestBody ExerciseSaveParam param) {
         log.info("修改运动项目信息，id：{}，参数：{}", id, param);
         exerciseService.modifyExerciseInfo(id, param);
         return ExceptionResult.success();
@@ -106,13 +106,13 @@ public class ExerciseAdminController {
     /**
      * 修改运动项目状态
      *
-     * @param id         运动项目ID
+     * @param id 运动项目ID
      * @param isDisabled 禁用标记（0：启用，1：禁用）
      * @return 操作结果
      */
     @PostMapping("/modifyExerciseStatus")
-    public ExceptionResult<Void> modifyExerciseStatus(@RequestParam("id") String id,
-                                                       @RequestParam("isDisabled") Integer isDisabled) {
+    public ExceptionResult<Void> modifyExerciseStatus(
+            @RequestParam("id") String id, @RequestParam("isDisabled") Integer isDisabled) {
         log.info("修改运动项目状态，id：{}，isDisabled：{}", id, isDisabled);
         exerciseService.modifyExerciseStatus(id, isDisabled);
         return ExceptionResult.success();

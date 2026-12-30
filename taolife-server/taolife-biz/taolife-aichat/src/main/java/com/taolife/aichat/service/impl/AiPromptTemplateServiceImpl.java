@@ -13,14 +13,13 @@ import com.taolife.aichat.vo.AiPromptTemplateVO;
 import com.taolife.common.exception.BusinessException;
 import com.taolife.common.exception.ExceptionCode;
 import com.taolife.common.utils.PageResult;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Map;
 
 /**
  * AI提示词模板服务实现
@@ -117,7 +116,8 @@ public class AiPromptTemplateServiceImpl implements IAiPromptTemplateService {
 
         // 如果修改的是全局上下文类型且启用状态变为1，禁用其他全局上下文
         if ("global_context".equals(template.getTemplateType())
-                && param.getIsEnabled() != null && param.getIsEnabled() == 1) {
+                && param.getIsEnabled() != null
+                && param.getIsEnabled() == 1) {
             disableOtherGlobalContextTemplates(param.getId());
         }
 
@@ -193,7 +193,7 @@ public class AiPromptTemplateServiceImpl implements IAiPromptTemplateService {
      * 渲染提示词模板（替换变量占位符）
      *
      * @param templateCode 模板编码
-     * @param variables    模板变量
+     * @param variables 模板变量
      * @return 渲染后的文本
      */
     @Override

@@ -1,4 +1,5 @@
 <script setup lang="tsx">
+import type { UploadCustomRequestOptions } from 'naive-ui'
 import { useBoolean } from '@/hooks'
 import { importSensitiveWords } from '@/service/api/ai'
 import { NAlert, NButton, NUpload, NSpace, NSpin, NUploadDragger } from 'naive-ui'
@@ -19,7 +20,7 @@ function open() {
 
 defineExpose({ openModal: open })
 
-async function handleUpload(options: { file: any }) {
+async function handleUpload(options: UploadCustomRequestOptions) {
   const file = options.file.file
   if (!file) return
 
@@ -57,19 +58,12 @@ function handleClose() {
     @close="handleClose"
   >
     <NSpin :show="uploading">
-      <n-upload
-        :max="1"
-        accept=".xlsx,.xls"
-        :custom-request="handleUpload"
-        :show-file-list="false"
-      >
+      <n-upload :max="1" accept=".xlsx,.xls" :custom-request="handleUpload" :show-file-list="false">
         <NUploadDragger>
           <NSpace vertical align="center" :size="20">
             <icon-park-outline-upload-one style="font-size: 48px; color: #999" />
             <div>点击或拖拽上传 Excel 文件</div>
-            <div style="font-size: 12px; color: #999">
-              支持 .xlsx, .xls 格式
-            </div>
+            <div style="font-size: 12px; color: #999">支持 .xlsx, .xls 格式</div>
           </NSpace>
         </NUploadDragger>
       </n-upload>

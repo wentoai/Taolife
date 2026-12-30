@@ -9,7 +9,12 @@ import com.taolife.identity.vo.UserStatsVO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 用户互动控制器
@@ -26,40 +31,41 @@ public class UserInteractionController {
     private final IUserInteractionService interactionService;
 
     /**
-     * 切换互动状态
-     * 对目标进行点赞/收藏等互动操作，重复操作将取消
+     * 切换互动状态 对目标进行点赞/收藏等互动操作，重复操作将取消
      *
      * @param param 互动切换参数（目标类型、目标ID、互动类型）
      * @return 当前互动状态
      */
     @PostMapping("/toggleInteraction")
-    public ExceptionResult<UserInteractionStatusVO> toggleInteraction(@Valid @RequestBody InteractionToggleParam param) {
+    public ExceptionResult<UserInteractionStatusVO> toggleInteraction(
+            @Valid @RequestBody InteractionToggleParam param) {
         String accountId = UserContext.getAccountId();
-        log.info("互动切换：accountId={}, targetType={}, targetId={}, interactionType={}",
-                accountId, param.getTargetType(), param.getTargetId(), param.getInteractionType());
+        log.info(
+                "互动切换：accountId={}, targetType={}, targetId={}, interactionType={}",
+                accountId,
+                param.getTargetType(),
+                param.getTargetId(),
+                param.getInteractionType());
         return ExceptionResult.success(interactionService.toggleInteraction(
                 accountId, param.getTargetType(), param.getTargetId(), param.getInteractionType()));
     }
 
     /**
-     * 获取互动状态
-     * 查询当前用户对指定目标的互动状态
+     * 获取互动状态 查询当前用户对指定目标的互动状态
      *
      * @param targetType 目标类型
-     * @param targetId   目标ID
+     * @param targetId 目标ID
      * @return 互动状态
      */
     @GetMapping("/getInteractionStatus")
     public ExceptionResult<UserInteractionStatusVO> getInteractionStatus(
-            @RequestParam("targetType") Integer targetType,
-            @RequestParam("targetId") String targetId) {
+            @RequestParam("targetType") Integer targetType, @RequestParam("targetId") String targetId) {
         String accountId = UserContext.getAccountId();
         return ExceptionResult.success(interactionService.getInteractionStatus(accountId, targetType, targetId));
     }
 
     /**
-     * 获取互动统计数据
-     * 查询当前用户的互动统计信息（点赞数、收藏数等）
+     * 获取互动统计数据 查询当前用户的互动统计信息（点赞数、收藏数等）
      *
      * @return 互动统计数据
      */

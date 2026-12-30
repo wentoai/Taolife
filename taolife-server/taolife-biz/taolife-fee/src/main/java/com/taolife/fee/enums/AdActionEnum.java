@@ -12,7 +12,6 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum AdActionEnum {
-
     SHOW(1, "展示"),
     CLICK(2, "点击"),
     CLOSE(3, "关闭"),

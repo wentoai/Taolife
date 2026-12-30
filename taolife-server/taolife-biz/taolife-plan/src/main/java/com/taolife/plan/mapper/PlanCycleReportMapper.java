@@ -22,32 +22,32 @@ public interface PlanCycleReportMapper extends BaseMapper<PlanCycleReport> {
      * @return 最新的未读报告，无则返回null
      */
     default PlanCycleReport selectUnreadByAccountId(String accountId) {
-        return selectOneByQuery(
-            QueryWrapper.create()
-                .where(PlanCycleReport::getAccountId).eq(accountId)
-                .and(PlanCycleReport::getIsRead).eq(0)
+        return selectOneByQuery(QueryWrapper.create()
+                .where(PlanCycleReport::getAccountId)
+                .eq(accountId)
+                .and(PlanCycleReport::getIsRead)
+                .eq(0)
                 .orderBy(PlanCycleReport::getCreateTime, false)
-                .limit(1)
-        );
+                .limit(1));
     }
 
     /**
-     * 查询用户指定方案关联的未读周期报告
-     * 用于只返回当前活跃方案对应的上周期报告
+     * 查询用户指定方案关联的未读周期报告 用于只返回当前活跃方案对应的上周期报告
      *
      * @param accountId 账号ID
      * @param newPlanId 当前活跃方案ID
      * @return 未读报告，无则返回null
      */
     default PlanCycleReport selectUnreadByAccountIdAndNewPlanId(String accountId, String newPlanId) {
-        return selectOneByQuery(
-            QueryWrapper.create()
-                .where(PlanCycleReport::getAccountId).eq(accountId)
-                .and(PlanCycleReport::getIsRead).eq(0)
-                .and(PlanCycleReport::getNewPlanId).eq(newPlanId)
+        return selectOneByQuery(QueryWrapper.create()
+                .where(PlanCycleReport::getAccountId)
+                .eq(accountId)
+                .and(PlanCycleReport::getIsRead)
+                .eq(0)
+                .and(PlanCycleReport::getNewPlanId)
+                .eq(newPlanId)
                 .orderBy(PlanCycleReport::getCreateTime, false)
-                .limit(1)
-        );
+                .limit(1));
     }
 
     /**
@@ -58,18 +58,17 @@ public interface PlanCycleReportMapper extends BaseMapper<PlanCycleReport> {
      * @return 周期报告，无则返回null
      */
     default PlanCycleReport selectByPlanIdAndAccountId(String planId, String accountId) {
-        return selectOneByQuery(
-            QueryWrapper.create()
-                .where(PlanCycleReport::getPlanId).eq(planId)
-                .and(PlanCycleReport::getAccountId).eq(accountId)
+        return selectOneByQuery(QueryWrapper.create()
+                .where(PlanCycleReport::getPlanId)
+                .eq(planId)
+                .and(PlanCycleReport::getAccountId)
+                .eq(accountId)
                 .orderBy(PlanCycleReport::getCreateTime, false)
-                .limit(1)
-        );
+                .limit(1));
     }
 
     /**
-     * 管理后台分页查询方案周期报告列表
-     * 注意：PlanCycleReport没有isDeleted字段，无需逻辑删除过滤
+     * 管理后台分页查询方案周期报告列表 注意：PlanCycleReport没有isDeleted字段，无需逻辑删除过滤
      *
      * @param page 分页参数
      * @return 分页结果

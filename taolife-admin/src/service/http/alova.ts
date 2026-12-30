@@ -1,4 +1,3 @@
-import { local } from '@/utils'
 import { createAlova } from 'alova'
 import { createServerTokenAuthentication } from 'alova/client'
 import adapterFetch from 'alova/fetch'
@@ -7,19 +6,24 @@ import type { VueHookType } from 'alova/vue'
 import { DEFAULT_ALOVA_OPTIONS, DEFAULT_BACKEND_OPTIONS } from './config'
 import { handleBusinessError, handleRefreshToken, handleResponseError, handleServiceResult } from './handle'
 import { encryptRequest, decryptResponse } from './crypto'
+import { getAccessToken } from './authToken'
 
 // 存储当前请求的 AES 密钥，用于响应解密
-const requestAesKeyMap = new WeakMap<any, Uint8Array>()
+const requestAesKeyMap = new WeakMap<object, Uint8Array>()
 
 const { onAuthRequired, onResponseRefreshToken } = createServerTokenAuthentication<VueHookType>({
   // 服务端判定token过期
   refreshTokenOnSuccess: {
     // 当服务端返回401时，表示token过期
     isExpired: async (response, method) => {
-      const res = await response.clone().json()
-
-      const isExpired = method.meta && method.meta.isExpired
-      return (response.status === 401 || res.code === 401) && !isExpired
+      if (method.meta?.isExpired) return false
+      if (response.status === 401) return true
+      try {
+        const res = await response.clone().json()
+        return res?.code === 401
+      } catch {
+        return false
+      }
     },
 
     // 当token过期时触发，在此函数中触发刷新token
@@ -28,26 +32,34 @@ const { onAuthRequired, onResponseRefreshToken } = createServerTokenAuthenticati
       if (!method.meta) method.meta = { isExpired: true }
       else method.meta.isExpired = true
 
-      await handleRefreshToken()
+      const success = await handleRefreshToken()
+      // 刷新失败时静默处理，避免重试请求再次弹出错误提示
+      if (!success) method.meta.silent = true
     },
   },
-  // 添加token到请求头
+  // 添加token到请求头（访问令牌仅存内存，刷新令牌由 HttpOnly Cookie 携带）
   assignToken: (method) => {
-    method.config.headers.Authorization = `Bearer ${local.get('tf_access_token')}`
+    const token = getAccessToken()
+    if (token) {
+      method.config.headers.Authorization = `Bearer ${token}`
+    }
   },
 })
 
 // docs path of alova.js https://alova.js.org/
 export function createAlovaInstance(alovaConfig: Service.AlovaConfig, backendConfig?: Service.BackendConfig) {
-  const _backendConfig = { ...DEFAULT_BACKEND_OPTIONS, ...backendConfig }
-  const _alovaConfig = { ...DEFAULT_ALOVA_OPTIONS, ...alovaConfig }
+  const resolvedBackendConfig = { ...DEFAULT_BACKEND_OPTIONS, ...backendConfig }
+  const resolvedAlovaConfig = { ...DEFAULT_ALOVA_OPTIONS, ...alovaConfig }
 
   return createAlova({
     statesHook: VueHook,
-    requestAdapter: adapterFetch(),
+    // 携带 HttpOnly 刷新令牌 Cookie
+    requestAdapter: adapterFetch({
+      customFetch: (input, init) => fetch(input, { ...init, credentials: 'include' }),
+    }),
     cacheFor: null,
-    baseURL: _alovaConfig.baseURL,
-    timeout: _alovaConfig.timeout,
+    baseURL: resolvedAlovaConfig.baseURL,
+    timeout: resolvedAlovaConfig.timeout,
 
     beforeRequest: onAuthRequired(async (method) => {
       if (method.meta?.isFormPost) {
@@ -87,19 +99,24 @@ export function createAlovaInstance(alovaConfig: Service.AlovaConfig, backendCon
             requestAesKeyMap.delete(method)
           }
           // 请求成功
-          if (apiData[_backendConfig.codeKey] === _backendConfig.successCode) return handleServiceResult(apiData)
+          if (apiData[resolvedBackendConfig.codeKey] === resolvedBackendConfig.successCode)
+            return handleServiceResult(apiData)
 
           // 业务请求失败
-          const errorResult = handleBusinessError(apiData, _backendConfig)
+          const errorResult = handleBusinessError(apiData, resolvedBackendConfig, Boolean(method.meta?.silent))
           return handleServiceResult(errorResult, false)
         }
         // 接口请求失败
-        const errorResult = handleResponseError(response)
+        const errorResult = handleResponseError(response, Boolean(method.meta?.silent))
         return handleServiceResult(errorResult, false)
       },
       onError: (error, method) => {
-        const tip = `[${method.type}] - [${method.url}] - ${error.message}`
-        window.$message?.warning(tip)
+        if (!method.meta?.silent) {
+          const tip = `[${method.type}] - [${method.url}] - ${error.message}`
+          window.$message?.warning(tip)
+        }
+        // 抛出错误，避免调用方把失败的请求当成成功响应继续解构
+        throw error
       },
 
       onComplete: async (_method) => {

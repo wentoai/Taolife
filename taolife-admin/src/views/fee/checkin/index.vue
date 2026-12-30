@@ -22,13 +22,15 @@ const currentPageSize = ref(10)
 
 async function getCheckinList() {
   startLoading()
-  await getCheckinRecordPage({ pageNo: currentPage.value, pageSize: currentPageSize.value }).then((res) => {
-    listData.value = res.data?.list ?? []
-    count.value = res.data?.totalRow ?? 0
-    endLoading()
-  }).catch(() => {
-    endLoading()
-  })
+  await getCheckinRecordPage({ pageNo: currentPage.value, pageSize: currentPageSize.value })
+    .then((res) => {
+      listData.value = res.data?.list ?? []
+      count.value = res.data?.totalRow ?? 0
+      endLoading()
+    })
+    .catch(() => {
+      endLoading()
+    })
 }
 
 function changePage(page: number, size: number) {
@@ -45,7 +47,12 @@ onMounted(() => {
 <template>
   <n-card>
     <NSpace vertical>
-      <n-data-table :columns="columns" :data="listData" :loading="loading" :row-key="(row: Entity.CheckinRecord) => row.id ?? ''" />
+      <n-data-table
+        :columns="columns"
+        :data="listData"
+        :loading="loading"
+        :row-key="(row: Entity.CheckinRecord) => row.id ?? ''"
+      />
       <Pagination :count="count" @change="changePage" />
     </NSpace>
   </n-card>

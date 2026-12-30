@@ -4,8 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
- * 方案类型枚举
- * 1-饮食方案，2-运动方案，3-穴位方案，4-经络方案，5-生活方案
+ * 方案类型枚举 1-饮食方案，2-运动方案，3-穴位方案，4-经络方案，5-生活方案
  *
  * @author 文二
  * @date 2026-04-16
@@ -14,44 +13,28 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum PlanTypeEnum {
 
-    /**
-     * 饮食方案
-     */
+    /** 饮食方案 */
     DIET(1, "food", "饮食方案"),
 
-    /**
-     * 运动方案
-     */
+    /** 运动方案 */
     EXERCISE(2, "exercise", "运动方案"),
 
-    /**
-     * 穴位方案
-     */
+    /** 穴位方案 */
     ACUPOINT(3, "acupoint", "穴位按摩"),
 
-    /**
-     * 经络方案
-     */
+    /** 经络方案 */
     MERIDIAN(4, "meridian", "经络调理"),
 
-    /**
-     * 生活方案
-     */
+    /** 生活方案 */
     LIFESTYLE(5, "lifestyle", "生活起居");
 
-    /**
-     * 类型值
-     */
+    /** 类型值 */
     private final Integer value;
 
-    /**
-     * 方案key（用于批量调整JSON映射）
-     */
+    /** 方案key（用于批量调整JSON映射） */
     private final String key;
 
-    /**
-     * 方案显示名称（用于AI提示词和前端展示）
-     */
+    /** 方案显示名称（用于AI提示词和前端展示） */
     private final String displayName;
 
     /**

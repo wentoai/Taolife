@@ -8,10 +8,13 @@ import com.taolife.common.utils.CosStsUtil;
 import com.taolife.common.vo.CosCredentialVO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
 /**
- * 文件上传控制器
- * 提供COS临时凭证，用于前端直传文件到腾讯云对象存储
+ * 文件上传控制器 提供COS临时凭证，用于前端直传文件到腾讯云对象存储
  *
  * @author 文二
  * @date 2026-04-13
@@ -60,5 +63,4 @@ public class FileUploadController {
 
         return ExceptionResult.success(vo);
     }
-
 }

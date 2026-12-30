@@ -6,6 +6,20 @@ const adConfigs = ref<AdConfigVO[]>([])
 const loaded = ref(false)
 const splashShownToday = ref(false)
 
+const reportAction = async (configKey: string, action: number, duration?: number) => {
+  try {
+    await reportAdAction({ adConfigKey: configKey, action, duration })
+  } catch {
+    // 静默失败
+  }
+}
+
+const canShowSplash = (): boolean => {
+  const lastDate = uni.getStorageSync('ad_splash_shown_date')
+  const today = new Date().toDateString()
+  return lastDate !== today
+}
+
 // Composable 入口使用 function 声明，符合 Vue 社区命名约定
 export function useAd() {
   const loadAdConfigs = async () => {
@@ -19,31 +33,16 @@ export function useAd() {
     }
   }
 
-  const getConfig = (key: string): AdConfigVO | undefined =>
-    adConfigs.value.find(c => c.configKey === key)
+  const getConfig = (key: string): AdConfigVO | undefined => adConfigs.value.find((c) => c.configKey === key)
 
   const shouldShowAd = (configKey: string): boolean => {
     const config = getConfig(configKey)
     return !!config
   }
 
-  const reportAction = async (configKey: string, action: number, duration?: number) => {
-    try {
-      await reportAdAction({ adConfigKey: configKey, action, duration })
-    } catch {
-      // 静默失败
-    }
-  }
-
   const markSplashShown = () => {
     splashShownToday.value = true
     uni.setStorageSync('ad_splash_shown_date', new Date().toDateString())
-  }
-
-  const canShowSplash = (): boolean => {
-    const lastDate = uni.getStorageSync('ad_splash_shown_date')
-    const today = new Date().toDateString()
-    return lastDate !== today
   }
 
   return {

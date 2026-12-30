@@ -1,19 +1,5 @@
 package com.taolife.aichat.service.impl;
 
-import com.taolife.aichat.service.IAiConfigService;
-import com.taolife.aichat.service.IAnswerGenerationService;
-import com.taolife.aichat.service.IContextBuilderService;
-import com.taolife.aichat.service.IModelConcurrencyService;
-import com.taolife.aicore.client.AiClient;
-import com.taolife.aicore.config.ChatConfigVO;
-import com.taolife.aicore.model.StreamChunk;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import reactor.core.publisher.Flux;
-
-import java.util.ArrayList;
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -22,10 +8,20 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/**
- * AI 回答生成服务单元测试
- * 验证流式生成期间正确占用并释放模型并发槽位
- */
+import com.taolife.aichat.service.IAiConfigService;
+import com.taolife.aichat.service.IAnswerGenerationService;
+import com.taolife.aichat.service.IContextBuilderService;
+import com.taolife.aichat.service.IModelConcurrencyService;
+import com.taolife.aicore.client.AiClient;
+import com.taolife.aicore.config.ChatConfigVO;
+import com.taolife.aicore.model.StreamChunk;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import reactor.core.publisher.Flux;
+
+/** AI 回答生成服务单元测试 验证流式生成期间正确占用并释放模型并发槽位 */
 class AnswerGenerationServiceImplTest {
 
     private AiClient aiClient;
@@ -51,8 +47,7 @@ class AnswerGenerationServiceImplTest {
 
     @Test
     void shouldAcquireAndReleaseConcurrencySlotOnCompletion() {
-        when(aiClient.chatCompletionsStream(any(), eq(config)))
-                .thenReturn(Flux.just(StreamChunk.answer("你好")));
+        when(aiClient.chatCompletionsStream(any(), eq(config))).thenReturn(Flux.just(StreamChunk.answer("你好")));
 
         List<String> chunks = new ArrayList<>();
         List<Boolean> doneFlags = new ArrayList<>();

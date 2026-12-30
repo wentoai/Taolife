@@ -1,9 +1,13 @@
 package com.taolife.aichat.service;
 
-import com.taolife.aichat.param.*;
 import com.taolife.aichat.param.ImportAdminParam;
-import com.taolife.aichat.vo.QuestionRuleAdminVO;
+import com.taolife.aichat.param.ModifyQuestionRuleStatusAdminParam;
+import com.taolife.aichat.param.QuestionRuleDetailAdminParam;
+import com.taolife.aichat.param.QuestionRulePageAdminParam;
+import com.taolife.aichat.param.QuestionRuleSaveAdminParam;
+import com.taolife.aichat.param.RemoveQuestionRuleAdminParam;
 import com.taolife.aichat.vo.ImportResultVO;
+import com.taolife.aichat.vo.QuestionRuleAdminVO;
 import com.taolife.common.utils.PageResult;
 
 /**

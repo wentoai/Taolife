@@ -1,5 +1,7 @@
 package com.taolife.identity.service.impl;
 
+import com.taolife.common.exception.BusinessException;
+import com.taolife.common.exception.ExceptionCode;
 import com.taolife.identity.entity.SysRole;
 import com.taolife.identity.entity.SysRolePermission;
 import com.taolife.identity.mapper.SysRoleMapper;
@@ -8,19 +10,15 @@ import com.taolife.identity.param.SysRoleSaveParam;
 import com.taolife.identity.service.ISysRoleService;
 import com.taolife.identity.vo.SysRoleDetailVO;
 import com.taolife.identity.vo.SysRoleVO;
-import com.taolife.common.exception.BusinessException;
-import com.taolife.common.exception.ExceptionCode;
+import java.time.LocalDateTime;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-import java.util.List;
-
 /**
- * 系统角色服务实现类
- * 实现系统角色管理的具体业务逻辑
+ * 系统角色服务实现类 实现系统角色管理的具体业务逻辑
  *
  * @author 文二
  * @date 2026-04-11
@@ -34,8 +32,7 @@ public class SysRoleServiceImpl implements ISysRoleService {
     private final SysRolePermissionMapper sysRolePermissionMapper;
 
     /**
-     * 获取角色列表
-     * 查询所有角色信息
+     * 获取角色列表 查询所有角色信息
      *
      * @return 角色VO列表
      */
@@ -45,8 +42,7 @@ public class SysRoleServiceImpl implements ISysRoleService {
     }
 
     /**
-     * 获取角色详情
-     * 根据ID查询角色信息及关联的权限ID列表
+     * 获取角色详情 根据ID查询角色信息及关联的权限ID列表
      *
      * @param id 角色ID
      * @return 角色详情VO
@@ -60,13 +56,13 @@ public class SysRoleServiceImpl implements ISysRoleService {
         SysRoleDetailVO vo = convertToDetailVO(role);
         // 查询角色关联的权限ID列表
         List<SysRolePermission> rolePermissions = sysRolePermissionMapper.selectByRoleId(id);
-        vo.setPermissionIds(rolePermissions.stream().map(SysRolePermission::getPermissionId).toList());
+        vo.setPermissionIds(
+                rolePermissions.stream().map(SysRolePermission::getPermissionId).toList());
         return vo;
     }
 
     /**
-     * 创建角色
-     * 新增角色并保存角色权限关联
+     * 创建角色 新增角色并保存角色权限关联
      *
      * @param param 角色创建参数
      */
@@ -101,10 +97,9 @@ public class SysRoleServiceImpl implements ISysRoleService {
     }
 
     /**
-     * 修改角色信息
-     * 根据ID修改角色名称、编码、描述等信息
+     * 修改角色信息 根据ID修改角色名称、编码、描述等信息
      *
-     * @param id    角色ID
+     * @param id 角色ID
      * @param param 角色修改参数
      */
     @Override
@@ -138,10 +133,9 @@ public class SysRoleServiceImpl implements ISysRoleService {
     }
 
     /**
-     * 修改角色权限
-     * 重新设置角色关联的权限列表（先删后插）
+     * 修改角色权限 重新设置角色关联的权限列表（先删后插）
      *
-     * @param id            角色ID
+     * @param id 角色ID
      * @param permissionIds 权限ID列表
      */
     @Override
@@ -156,8 +150,7 @@ public class SysRoleServiceImpl implements ISysRoleService {
     }
 
     /**
-     * 删除角色
-     * 根据ID删除角色（逻辑删除）
+     * 删除角色 根据ID删除角色（逻辑删除）
      *
      * @param id 角色ID
      */
@@ -176,10 +169,9 @@ public class SysRoleServiceImpl implements ISysRoleService {
     }
 
     /**
-     * 修改角色状态
-     * 启用或禁用指定角色
+     * 修改角色状态 启用或禁用指定角色
      *
-     * @param id         角色ID
+     * @param id 角色ID
      * @param isDisabled 禁用标记（0：启用，1：禁用）
      */
     @Override
@@ -196,9 +188,7 @@ public class SysRoleServiceImpl implements ISysRoleService {
         log.info("修改角色状态成功：id={}, isDisabled={}", id, isDisabled);
     }
 
-    /**
-     * 保存角色权限关联（先删后插）
-     */
+    /** 保存角色权限关联（先删后插） */
     private void saveRolePermissions(String roleId, List<String> permissionIds) {
         sysRolePermissionMapper.deleteByRoleId(roleId);
         if (permissionIds != null && !permissionIds.isEmpty()) {

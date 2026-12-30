@@ -5,10 +5,9 @@ import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.taolife.wisdom.entity.SolarTerm;
 import com.taolife.wisdom.param.SolarTermPageAdminParam;
-import org.apache.ibatis.annotations.Mapper;
-
 import java.time.LocalDate;
 import java.util.List;
+import org.apache.ibatis.annotations.Mapper;
 
 /**
  * 节气Mapper接口
@@ -26,12 +25,12 @@ public interface SolarTermMapper extends BaseMapper<SolarTerm> {
      * @return 节气对象
      */
     default SolarTerm selectById(String id) {
-        return selectOneByQuery(
-            QueryWrapper.create()
-                .where(SolarTerm::getId).eq(id)
-                .and(SolarTerm::getIsDeleted).eq(0)
-                .limit(1)
-        );
+        return selectOneByQuery(QueryWrapper.create()
+                .where(SolarTerm::getId)
+                .eq(id)
+                .and(SolarTerm::getIsDeleted)
+                .eq(0)
+                .limit(1));
     }
 
     /**
@@ -41,9 +40,8 @@ public interface SolarTermMapper extends BaseMapper<SolarTerm> {
      * @return 分页结果
      */
     default Page<SolarTerm> selectPageByParam(SolarTermPageAdminParam param) {
-        QueryWrapper wrapper = QueryWrapper.create()
-                .where(SolarTerm::getIsDeleted).eq(0)
-                .orderBy(SolarTerm::getTermOrder, true);
+        QueryWrapper wrapper =
+                QueryWrapper.create().where(SolarTerm::getIsDeleted).eq(0).orderBy(SolarTerm::getTermOrder, true);
         return paginate(param.getPageNo(), param.getPageSize(), wrapper);
     }
 
@@ -58,11 +56,11 @@ public interface SolarTermMapper extends BaseMapper<SolarTerm> {
         int currentDay = currentDate.getDayOfMonth();
 
         // 先查询所有节气，然后在Service层进行日期匹配
-        List<SolarTerm> allTerms = selectListByQuery(
-            QueryWrapper.create()
-                .where(SolarTerm::getIsDeleted).eq(0)
-                .orderBy(SolarTerm::getTermOrder).asc()
-        );
+        List<SolarTerm> allTerms = selectListByQuery(QueryWrapper.create()
+                .where(SolarTerm::getIsDeleted)
+                .eq(0)
+                .orderBy(SolarTerm::getTermOrder)
+                .asc());
 
         // 查找匹配当前日期的节气
         for (SolarTerm term : allTerms) {
@@ -92,9 +90,8 @@ public interface SolarTermMapper extends BaseMapper<SolarTerm> {
      * @param endDay 结束日期
      * @return 是否在范围内
      */
-    private boolean isDateInRange(int currentMonth, int currentDay,
-                               int startMonth, int startDay,
-                               int endMonth, int endDay) {
+    private boolean isDateInRange(
+            int currentMonth, int currentDay, int startMonth, int startDay, int endMonth, int endDay) {
         // 如果开始和结束月份相同
         if (startMonth == endMonth) {
             return currentMonth == startMonth && currentDay >= startDay && currentDay <= endDay;
@@ -124,11 +121,11 @@ public interface SolarTermMapper extends BaseMapper<SolarTerm> {
      * @return 节气列表
      */
     default List<SolarTerm> selectAllSolarTerms() {
-        return selectListByQuery(
-            QueryWrapper.create()
-                .where(SolarTerm::getIsDeleted).eq(0)
-                .orderBy(SolarTerm::getTermOrder).asc()
-        );
+        return selectListByQuery(QueryWrapper.create()
+                .where(SolarTerm::getIsDeleted)
+                .eq(0)
+                .orderBy(SolarTerm::getTermOrder)
+                .asc());
     }
 
     /**
@@ -137,11 +134,11 @@ public interface SolarTermMapper extends BaseMapper<SolarTerm> {
      * @return 节气对象
      */
     default SolarTerm selectFirstSolarTerm() {
-        return selectOneByQuery(
-            QueryWrapper.create()
-                .where(SolarTerm::getIsDeleted).eq(0)
-                .and(SolarTerm::getTermOrder).eq(1)
-                .limit(1)
-        );
+        return selectOneByQuery(QueryWrapper.create()
+                .where(SolarTerm::getIsDeleted)
+                .eq(0)
+                .and(SolarTerm::getTermOrder)
+                .eq(1)
+                .limit(1));
     }
 }

@@ -24,8 +24,7 @@ public class SysAgreementController {
     private final ISysAgreementService agreementService;
 
     /**
-     * 根据编码获取协议
-     * 通过协议编码获取公开的协议内容（无需认证）
+     * 根据编码获取协议 通过协议编码获取公开的协议内容（无需认证）
      *
      * @param code 协议编码
      * @return 协议内容

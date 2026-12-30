@@ -1,5 +1,5 @@
 import { useAuthStore } from '@/store'
-import { isArray, isString } from 'radash'
+import { isArray } from 'radash'
 
 /** 权限判断类型 */
 type PermissionType = 'role' | 'permission'
@@ -25,14 +25,12 @@ export function usePermission() {
     if (type === 'permission') {
       // 基于权限码判断
       if (!permissions || permissions.length === 0) return false
-      if (isArray(permission))
-        return permission.some(p => permissions.includes(p))
+      if (isArray(permission)) return permission.some((p) => permissions.includes(p))
       return permissions.includes(permission)
     }
 
     // 基于角色判断（默认）
-    if (isArray(permission))
-      return permission.some(r => roleCodes.includes(r))
+    if (isArray(permission)) return permission.some((r) => roleCodes.includes(r))
     return roleCodes.includes(permission)
   }
 
@@ -54,7 +52,7 @@ export function usePermission() {
 
     // 路由权限码格式通常为 "xxx:view"，也需要检查对应的编辑/删除等权限
     const basePermission = permission.replace(/:(view|add|edit|delete|import|export)$/, '')
-    return permissions?.some(p => p.startsWith(basePermission)) ?? false
+    return permissions?.some((p) => p.startsWith(basePermission)) ?? false
   }
 
   return {

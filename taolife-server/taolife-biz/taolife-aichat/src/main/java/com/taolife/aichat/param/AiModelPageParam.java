@@ -15,18 +15,12 @@ public class AiModelPageParam {
 
     private Integer pageSize = 10;
 
-    /**
-     * 厂商ID
-     */
+    /** 厂商ID */
     private String providerId;
 
-    /**
-     * 模型类型：chat/embedding
-     */
+    /** 模型类型：chat/embedding */
     private String modelType;
 
-    /**
-     * 关键词搜索
-     */
+    /** 关键词搜索 */
     private String keyword;
 }

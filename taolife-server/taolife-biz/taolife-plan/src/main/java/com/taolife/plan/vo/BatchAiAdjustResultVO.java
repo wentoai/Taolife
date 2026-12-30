@@ -1,8 +1,7 @@
 package com.taolife.plan.vo;
 
-import lombok.Data;
-
 import java.util.List;
+import lombok.Data;
 
 /**
  * 批量AI调整结果VO

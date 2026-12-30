@@ -1,4 +1,5 @@
 <script setup lang="tsx">
+import type { FormInst } from 'naive-ui'
 import { useBoolean } from '@/hooks'
 import { createAiProvider, getAiProviderDetail, modifyAiProviderInfo } from '@/service/api/ai'
 import { NButton, NForm, NFormItem, NInput, NSelect, NSpace, NSwitch } from 'naive-ui'
@@ -16,7 +17,7 @@ const { bool: submitLoading, setTrue: startLoading, setFalse: endLoading } = use
 
 const modalType = ref<'add' | 'edit'>('add')
 const currentData = ref<Entity.AiProviderVO | null>(null)
-const modalRef = ref()
+const modalRef = ref<FormInst | null>(null)
 
 const formData = ref({
   id: '',
@@ -88,7 +89,7 @@ async function loadDetail(id: string) {
 defineExpose({ openModal: open })
 
 async function handleSubmit() {
-  modalRef.value?.validate(async (errors: any) => {
+  modalRef.value?.validate(async (errors) => {
     if (errors) return
 
     startLoading()
@@ -122,13 +123,7 @@ function handleClose() {
     style="width: 600px"
     @close="handleClose"
   >
-    <n-form
-      ref="modalRef"
-      :model="formData"
-      :rules="rules"
-      label-placement="left"
-      label-width="120"
-    >
+    <n-form ref="modalRef" :model="formData" :rules="rules" label-placement="left" label-width="120">
       <n-form-item label="厂商编码" path="providerCode">
         <n-input v-model:value="formData.providerCode" placeholder="如: glm/openai/claude/qwen" />
       </n-form-item>

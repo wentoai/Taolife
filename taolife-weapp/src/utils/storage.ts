@@ -1,7 +1,13 @@
 export {
-  setToken, getToken, removeToken,
-  setRefreshToken, getRefreshToken, removeRefreshToken,
+  setToken,
+  getToken,
+  removeToken,
+  setRefreshToken,
+  getRefreshToken,
+  removeRefreshToken,
   clearUserInfo,
-  setTokenExpiry, getTokenExpiry, removeTokenExpiry,
+  setTokenExpiry,
+  getTokenExpiry,
+  removeTokenExpiry,
   setStorageKeyPrefix,
 } from '@om/uni-base'

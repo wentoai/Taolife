@@ -4,16 +4,14 @@ import com.taolife.aichat.entity.HealthDocument;
 import com.taolife.aichat.repository.PgVectorDocRepo;
 import com.taolife.aichat.service.IDocStoreService;
 import com.taolife.aichat.service.IEmbeddingService;
+import java.time.LocalDateTime;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
-import java.util.List;
-
 /**
- * 文档存储服务实现
- * 基于 PostgreSQL + pgvector
+ * 文档存储服务实现 基于 PostgreSQL + pgvector
  *
  * @author 文二
  * @date 2026-03-26
@@ -27,8 +25,7 @@ public class DocStoreServiceImpl implements IDocStoreService {
     private final IEmbeddingService embeddingService;
 
     /**
-     * 添加文档并生成向量
-     * 将文档标题和内容拼接后调用向量化服务生成向量，存入 PostgreSQL 文档表
+     * 添加文档并生成向量 将文档标题和内容拼接后调用向量化服务生成向量，存入 PostgreSQL 文档表
      *
      * @param document 健康文档实体（需包含标题和内容）
      */
@@ -46,8 +43,7 @@ public class DocStoreServiceImpl implements IDocStoreService {
     }
 
     /**
-     * 批量添加文档并生成向量
-     * 遍历文档列表，逐条调用添加文档方法
+     * 批量添加文档并生成向量 遍历文档列表，逐条调用添加文档方法
      *
      * @param documents 健康文档实体列表
      */
@@ -58,8 +54,7 @@ public class DocStoreServiceImpl implements IDocStoreService {
     }
 
     /**
-     * 删除文档
-     * 根据文档ID从 PostgreSQL 文档表中删除指定的文档记录
+     * 删除文档 根据文档ID从 PostgreSQL 文档表中删除指定的文档记录
      *
      * @param docId 文档ID
      */
@@ -70,8 +65,7 @@ public class DocStoreServiceImpl implements IDocStoreService {
     }
 
     /**
-     * 更新文档
-     * 内容变更时重新生成向量，并更新 PostgreSQL 中的文档记录
+     * 更新文档 内容变更时重新生成向量，并更新 PostgreSQL 中的文档记录
      *
      * @param document 待更新的健康文档实体
      */
@@ -88,8 +82,7 @@ public class DocStoreServiceImpl implements IDocStoreService {
     }
 
     /**
-     * 按分类查询文档
-     * 根据指定的分类从 PostgreSQL 文档表中查询文档列表
+     * 按分类查询文档 根据指定的分类从 PostgreSQL 文档表中查询文档列表
      *
      * @param category 文档分类名称
      * @return 属于该分类的健康文档列表

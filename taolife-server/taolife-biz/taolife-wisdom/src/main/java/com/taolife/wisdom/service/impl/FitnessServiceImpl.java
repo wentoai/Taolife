@@ -1,5 +1,7 @@
 package com.taolife.wisdom.service.impl;
 
+import com.taolife.common.exception.BusinessException;
+import com.taolife.common.exception.ExceptionCode;
 import com.taolife.wisdom.entity.FitnessOption;
 import com.taolife.wisdom.entity.FitnessQuestion;
 import com.taolife.wisdom.entity.FitnessRecord;
@@ -16,25 +18,26 @@ import com.taolife.wisdom.vo.FitnessQuestionVO;
 import com.taolife.wisdom.vo.FitnessRecordVO;
 import com.taolife.wisdom.vo.FitnessResultVO;
 import com.taolife.wisdom.vo.FitnessTypeVO;
-import com.taolife.common.exception.BusinessException;
-import com.taolife.common.exception.ExceptionCode;
-import tools.jackson.core.type.TypeReference;
-import tools.jackson.databind.ObjectMapper;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.time.format.DateTimeFormatter;
-import java.util.*;
-import java.util.stream.Collectors;
-import java.time.LocalDateTime;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 /**
- * 体质辨识服务实现类
- * 实现体质测评相关的业务逻辑
+ * 体质辨识服务实现类 实现体质测评相关的业务逻辑
  *
  * @author 文二
  * @date 2026-03-22
@@ -51,8 +54,7 @@ public class FitnessServiceImpl implements IFitnessService {
     private final ObjectMapper objectMapper;
 
     /**
-     * 获取体质类型列表
-     * 查询所有可用的体质类型
+     * 获取体质类型列表 查询所有可用的体质类型
      *
      * @return 体质类型列表
      */
@@ -63,8 +65,7 @@ public class FitnessServiceImpl implements IFitnessService {
     }
 
     /**
-     * 获取问卷题目列表
-     * 根据指定模式获取对应的问卷题目（含选项）
+     * 获取问卷题目列表 根据指定模式获取对应的问卷题目（含选项）
      *
      * @param mode 测评模式：1-简易模式，2-精细模式
      * @return 题目列表
@@ -78,42 +79,42 @@ public class FitnessServiceImpl implements IFitnessService {
         }
 
         // 获取题目ID列表
-        List<String> questionIds = questions.stream()
-            .map(FitnessQuestion::getId)
-            .collect(Collectors.toList());
+        List<String> questionIds =
+                questions.stream().map(FitnessQuestion::getId).collect(Collectors.toList());
 
         // 批量查询选项
         List<FitnessOption> options = constitutionOptionMapper.selectByQuestionIds(questionIds);
 
         // 按题目ID分组
-        Map<String, List<FitnessOption>> optionsMap = options.stream()
-            .collect(Collectors.groupingBy(FitnessOption::getQuestionId));
+        Map<String, List<FitnessOption>> optionsMap =
+                options.stream().collect(Collectors.groupingBy(FitnessOption::getQuestionId));
 
         // 组装VO
-        return questions.stream().map(q -> {
-            FitnessQuestionVO vo = new FitnessQuestionVO();
-            vo.setId(q.getId());
-            vo.setQuestionNo(q.getQuestionNo());
-            vo.setQuestionText(q.getQuestionText());
-            vo.setQuestionTextSecondary(q.getQuestionTextSecondary());
-            vo.setCategory(q.getCategory());
-            vo.setAnswerType(q.getAnswerType());
-            vo.setIsRequired(q.getIsRequired());
+        return questions.stream()
+                .map(q -> {
+                    FitnessQuestionVO vo = new FitnessQuestionVO();
+                    vo.setId(q.getId());
+                    vo.setQuestionNo(q.getQuestionNo());
+                    vo.setQuestionText(q.getQuestionText());
+                    vo.setQuestionTextSecondary(q.getQuestionTextSecondary());
+                    vo.setCategory(q.getCategory());
+                    vo.setAnswerType(q.getAnswerType());
+                    vo.setIsRequired(q.getIsRequired());
 
-            List<FitnessOption> opts = optionsMap.getOrDefault(q.getId(), Collections.emptyList());
-            vo.setOptions(opts.stream().map(this::convertToOptionVO).collect(Collectors.toList()));
+                    List<FitnessOption> opts = optionsMap.getOrDefault(q.getId(), Collections.emptyList());
+                    vo.setOptions(opts.stream().map(this::convertToOptionVO).collect(Collectors.toList()));
 
-            return vo;
-        }).collect(Collectors.toList());
+                    return vo;
+                })
+                .collect(Collectors.toList());
     }
 
     /**
-     * 提交测评答案
-     * 用户完成问卷后提交答案，系统计算体质结果并保存记录
+     * 提交测评答案 用户完成问卷后提交答案，系统计算体质结果并保存记录
      *
      * @param accountId 账号ID
-     * @param mode      测评模式
-     * @param param     提交参数
+     * @param mode 测评模式
+     * @param param 提交参数
      * @return 测评结果
      */
     @Override
@@ -131,8 +132,7 @@ public class FitnessServiceImpl implements IFitnessService {
         }
 
         BigDecimal mainScore = scores.get(constitutionCode);
-        BigDecimal confidence = mainScore.multiply(BigDecimal.valueOf(20))
-            .setScale(2, RoundingMode.HALF_UP);
+        BigDecimal confidence = mainScore.multiply(BigDecimal.valueOf(20)).setScale(2, RoundingMode.HALF_UP);
 
         // 3. 保存测评记录
         FitnessRecord record = new FitnessRecord();
@@ -163,8 +163,7 @@ public class FitnessServiceImpl implements IFitnessService {
     }
 
     /**
-     * 获取测评结果
-     * 根据记录ID查询测评结果详情
+     * 获取测评结果 根据记录ID查询测评结果详情
      *
      * @param recordId 记录ID
      * @return 测评结果
@@ -186,8 +185,7 @@ public class FitnessServiceImpl implements IFitnessService {
     }
 
     /**
-     * 获取最新测评结果
-     * 查询用户最近一次测评的结果
+     * 获取最新测评结果 查询用户最近一次测评的结果
      *
      * @param accountId 账号ID
      * @return 测评结果
@@ -213,8 +211,7 @@ public class FitnessServiceImpl implements IFitnessService {
     }
 
     /**
-     * 获取测评历史记录
-     * 查询用户所有测评历史记录
+     * 获取测评历史记录 查询用户所有测评历史记录
      *
      * @param accountId 账号ID
      * @return 历史记录列表
@@ -226,8 +223,7 @@ public class FitnessServiceImpl implements IFitnessService {
     }
 
     /**
-     * 检查用户是否有测评记录
-     * 查询用户是否有做过的体质测评，有记录返回1，无记录返回0
+     * 检查用户是否有测评记录 查询用户是否有做过的体质测评，有记录返回1，无记录返回0
      *
      * @param accountId 账号ID
      * @return 评估状态VO
@@ -248,8 +244,7 @@ public class FitnessServiceImpl implements IFitnessService {
     }
 
     /**
-     * 计算体质得分
-     * 根据用户答案计算每种体质的得分，并基于年龄和性别进行倾向性加权调整
+     * 计算体质得分 根据用户答案计算每种体质的得分，并基于年龄和性别进行倾向性加权调整
      *
      * @param answers 用户答案列表
      * @return 体质得分Map
@@ -305,8 +300,13 @@ public class FitnessServiceImpl implements IFitnessService {
                 continue;
             }
 
-            log.info("题目ID: {}, category: {}, 映射编码: {}, 原始分值: {}, 最终分值: {}",
-                answer.getQuestionId(), category, constitutionCode, answer.getOptionValue(), score);
+            log.info(
+                    "题目ID: {}, category: {}, 映射编码: {}, 原始分值: {}, 最终分值: {}",
+                    answer.getQuestionId(),
+                    category,
+                    constitutionCode,
+                    answer.getOptionValue(),
+                    score);
 
             if (typeScores.containsKey(constitutionCode)) {
                 typeScores.get(constitutionCode).add(score);
@@ -323,7 +323,8 @@ public class FitnessServiceImpl implements IFitnessService {
                 result.put(entry.getKey(), BigDecimal.ZERO);
                 log.info("体质类型 {} 没有得分，设为0", entry.getKey());
             } else {
-                double avg = scores.stream().mapToInt(Integer::intValue).average().orElse(0);
+                double avg =
+                        scores.stream().mapToInt(Integer::intValue).average().orElse(0);
                 result.put(entry.getKey(), BigDecimal.valueOf(avg).setScale(2, RoundingMode.HALF_UP));
                 log.info("体质类型 {} 得分列表: {}, 平均分: {}", entry.getKey(), scores, avg);
             }
@@ -339,15 +340,15 @@ public class FitnessServiceImpl implements IFitnessService {
     }
 
     /**
-     * 基于年龄和性别进行体质倾向性加权调整
-     * 根据中医理论和统计学数据，对特定体质得分进行微调
+     * 基于年龄和性别进行体质倾向性加权调整 根据中医理论和统计学数据，对特定体质得分进行微调
      *
      * @param scores 原始体质得分
      * @param ageRange 年龄范围：1-18-30岁，2-31-45岁，3-46-60岁，4-60岁以上
      * @param gender 性别：1-男性，2-女性
      * @return 调整后的体质得分
      */
-    private Map<String, BigDecimal> applyTendencyAdjustment(Map<String, BigDecimal> scores, Integer ageRange, Integer gender) {
+    private Map<String, BigDecimal> applyTendencyAdjustment(
+            Map<String, BigDecimal> scores, Integer ageRange, Integer gender) {
         log.info("开始应用体质倾向性调整 - 年龄范围: {}, 性别: {}", ageRange, gender);
 
         Map<String, BigDecimal> adjusted = new HashMap<>(scores);
@@ -360,20 +361,22 @@ public class FitnessServiceImpl implements IFitnessService {
         // 60岁以上：阴虚质、阳虚质倾向较高（阴阳两虚）
         switch (ageRange) {
             case 1: // 18-30岁
-                tendencyWeights.put("qiyu", BigDecimal.valueOf(0.10));   // 气郁质 +10%
-                tendencyWeights.put("shire", BigDecimal.valueOf(0.08));   // 湿热质 +8%
+                tendencyWeights.put("qiyu", BigDecimal.valueOf(0.10)); // 气郁质 +10%
+                tendencyWeights.put("shire", BigDecimal.valueOf(0.08)); // 湿热质 +8%
                 break;
             case 2: // 31-45岁
-                tendencyWeights.put("tanshi", BigDecimal.valueOf(0.10));  // 痰湿质 +10%
-                tendencyWeights.put("yuxu", BigDecimal.valueOf(0.08));    // 血瘀质 +8%
+                tendencyWeights.put("tanshi", BigDecimal.valueOf(0.10)); // 痰湿质 +10%
+                tendencyWeights.put("yuxu", BigDecimal.valueOf(0.08)); // 血瘀质 +8%
                 break;
             case 3: // 46-60岁
-                tendencyWeights.put("qixu", BigDecimal.valueOf(0.10));   // 气虚质 +10%
-                tendencyWeights.put("yangxu", BigDecimal.valueOf(0.08));  // 阳虚质 +8%
+                tendencyWeights.put("qixu", BigDecimal.valueOf(0.10)); // 气虚质 +10%
+                tendencyWeights.put("yangxu", BigDecimal.valueOf(0.08)); // 阳虚质 +8%
                 break;
             case 4: // 60岁以上
-                tendencyWeights.put("yinxu", BigDecimal.valueOf(0.10));  // 阴虚质 +10%
-                tendencyWeights.put("yangxu", BigDecimal.valueOf(0.12));  // 阳虚质 +12%
+                tendencyWeights.put("yinxu", BigDecimal.valueOf(0.10)); // 阴虚质 +10%
+                tendencyWeights.put("yangxu", BigDecimal.valueOf(0.12)); // 阳虚质 +12%
+                break;
+            default:
                 break;
         }
 
@@ -381,11 +384,19 @@ public class FitnessServiceImpl implements IFitnessService {
         // 男性：湿热质、痰湿质倾向较高
         // 女性：血瘀质、气郁质倾向较高
         if (gender == 1) { // 男性
-            tendencyWeights.put("shire", tendencyWeights.getOrDefault("shire", BigDecimal.ZERO).add(BigDecimal.valueOf(0.05)));  // 湿热质 +5%
-            tendencyWeights.put("tanshi", tendencyWeights.getOrDefault("tanshi", BigDecimal.ZERO).add(BigDecimal.valueOf(0.05))); // 痰湿质 +5%
+            tendencyWeights.put(
+                    "shire",
+                    tendencyWeights.getOrDefault("shire", BigDecimal.ZERO).add(BigDecimal.valueOf(0.05))); // 湿热质 +5%
+            tendencyWeights.put(
+                    "tanshi",
+                    tendencyWeights.getOrDefault("tanshi", BigDecimal.ZERO).add(BigDecimal.valueOf(0.05))); // 痰湿质 +5%
         } else if (gender == 2) { // 女性
-            tendencyWeights.put("yuxu", tendencyWeights.getOrDefault("yuxu", BigDecimal.ZERO).add(BigDecimal.valueOf(0.05)));    // 血瘀质 +5%
-            tendencyWeights.put("qiyu", tendencyWeights.getOrDefault("qiyu", BigDecimal.ZERO).add(BigDecimal.valueOf(0.05)));    // 气郁质 +5%
+            tendencyWeights.put(
+                    "yuxu",
+                    tendencyWeights.getOrDefault("yuxu", BigDecimal.ZERO).add(BigDecimal.valueOf(0.05))); // 血瘀质 +5%
+            tendencyWeights.put(
+                    "qiyu",
+                    tendencyWeights.getOrDefault("qiyu", BigDecimal.ZERO).add(BigDecimal.valueOf(0.05))); // 气郁质 +5%
         }
 
         // 应用权重调整
@@ -396,15 +407,16 @@ public class FitnessServiceImpl implements IFitnessService {
             if (adjusted.containsKey(constitutionCode)) {
                 BigDecimal originalScore = adjusted.get(constitutionCode);
                 // 加权公式：新得分 = 原得分 * (1 + 权重)
-                BigDecimal adjustedScore = originalScore.multiply(BigDecimal.ONE.add(weight))
-                    .setScale(2, RoundingMode.HALF_UP);
+                BigDecimal adjustedScore =
+                        originalScore.multiply(BigDecimal.ONE.add(weight)).setScale(2, RoundingMode.HALF_UP);
 
                 // 确保得分不超过5分
                 adjustedScore = adjustedScore.min(BigDecimal.valueOf(5.0));
 
                 adjusted.put(constitutionCode, adjustedScore);
-                log.info("体质 {} 倾向性调整: 原得分 {} -> 调整后 {} (权重: {}%)",
-                    constitutionCode, originalScore, adjustedScore, weight.multiply(BigDecimal.valueOf(100)));
+                log.info(
+                        "体质 {} 倾向性调整: 原得分 {} -> 调整后 {} (权重: {}%)",
+                        constitutionCode, originalScore, adjustedScore, weight.multiply(BigDecimal.valueOf(100)));
             }
         }
 
@@ -413,8 +425,7 @@ public class FitnessServiceImpl implements IFitnessService {
     }
 
     /**
-     * 判定体质类型
-     * 根据得分计算结果判定用户的体质类型
+     * 判定体质类型 根据得分计算结果判定用户的体质类型
      *
      * @param scores 体质得分Map
      * @return 体质编码
@@ -423,29 +434,28 @@ public class FitnessServiceImpl implements IFitnessService {
         // 平和质特殊判定：平和质得分>=3分 且 其他体质最高分<2.5分
         BigDecimal pingheScore = scores.getOrDefault("pinghe", BigDecimal.ZERO);
         BigDecimal maxOtherScore = scores.entrySet().stream()
-            .filter(e -> !"pinghe".equals(e.getKey()))
-            .max(Comparator.comparing(Map.Entry::getValue))
-            .map(Map.Entry::getValue)
-            .orElse(BigDecimal.ZERO);
+                .filter(e -> !"pinghe".equals(e.getKey()))
+                .max(Comparator.comparing(Map.Entry::getValue))
+                .map(Map.Entry::getValue)
+                .orElse(BigDecimal.ZERO);
 
         if (pingheScore.compareTo(BigDecimal.valueOf(3.0)) >= 0
-            && maxOtherScore.compareTo(BigDecimal.valueOf(2.5)) < 0) {
+                && maxOtherScore.compareTo(BigDecimal.valueOf(2.5)) < 0) {
             return "pinghe";
         }
 
         // 找出最高分体质
         return scores.entrySet().stream()
-            .max(Comparator.comparing(Map.Entry::getValue))
-            .map(Map.Entry::getKey)
-            .orElse("qixu");
+                .max(Comparator.comparing(Map.Entry::getValue))
+                .map(Map.Entry::getKey)
+                .orElse("qixu");
     }
 
     /**
-     * 构建结果VO
-     * 将记录和体质类型组装成返回结果
+     * 构建结果VO 将记录和体质类型组装成返回结果
      *
      * @param record 测评记录
-     * @param type  体质类型
+     * @param type 体质类型
      * @param scores 体质得分
      * @return 结果VO
      */

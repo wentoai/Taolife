@@ -11,6 +11,14 @@ import com.taolife.aicore.model.ChatCompletionResponse;
 import com.taolife.aicore.model.Message;
 import com.taolife.aicore.model.StreamChunk;
 import io.micrometer.core.instrument.MeterRegistry;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.messages.AssistantMessage;
@@ -27,18 +35,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import reactor.core.publisher.Flux;
 
-import java.time.Duration;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-
 /**
- * 统一LLM客户端实现（基于 Spring AI + OpenAI 官方 Java SDK）
- * 保留业务层的数据库驱动动态配置、多厂商路由与并发控制，协议适配统一交由 Spring AI 处理
+ * 统一LLM客户端实现（基于 Spring AI + OpenAI 官方 Java SDK） 保留业务层的数据库驱动动态配置、多厂商路由与并发控制，协议适配统一交由 Spring AI 处理
  *
  * @author 文二
  */
@@ -54,8 +52,8 @@ public class AiClientImpl implements AiClient {
     private final MeterRegistry meterRegistry;
 
     /** 按配置签名缓存的 ChatModel（底层复用 OpenAIClient/连接池） */
-    private final Map<String, OpenAiChatModel> chatModelCache = Collections.synchronizedMap(
-            new LinkedHashMap<>(16, 0.75f, true) {
+    private final Map<String, OpenAiChatModel> chatModelCache =
+            Collections.synchronizedMap(new LinkedHashMap<>(16, 0.75f, true) {
                 @Override
                 protected boolean removeEldestEntry(Map.Entry<String, OpenAiChatModel> eldest) {
                     return size() > MAX_CACHED_MODELS;
@@ -63,8 +61,8 @@ public class AiClientImpl implements AiClient {
             });
 
     /** 按配置签名缓存的 EmbeddingModel */
-    private final Map<String, OpenAiEmbeddingModel> embeddingModelCache = Collections.synchronizedMap(
-            new LinkedHashMap<>(16, 0.75f, true) {
+    private final Map<String, OpenAiEmbeddingModel> embeddingModelCache =
+            Collections.synchronizedMap(new LinkedHashMap<>(16, 0.75f, true) {
                 @Override
                 protected boolean removeEldestEntry(Map.Entry<String, OpenAiEmbeddingModel> eldest) {
                     return size() > MAX_CACHED_MODELS;
@@ -75,15 +73,18 @@ public class AiClientImpl implements AiClient {
      * 非流式调用LLM API
      *
      * @param request 聊天补全请求
-     * @param config  调用配置（含厂商、模型、密钥等）
+     * @param config 调用配置（含厂商、模型、密钥等）
      * @return 聊天补全响应
      */
     @Override
     public ChatCompletionResponse chatCompletions(ChatCompletionRequest request, ChatConfigVO config) {
         String vendor = String.valueOf(config.getVendorCode());
         String modelName = String.valueOf(config.getModel());
-        log.info("非流式调用LLM API，厂商: {}, 模型: {}, 消息数: {}",
-                vendor, modelName, request.getMessages() != null ? request.getMessages().size() : 0);
+        log.info(
+                "非流式调用LLM API，厂商: {}, 模型: {}, 消息数: {}",
+                vendor,
+                modelName,
+                request.getMessages() != null ? request.getMessages().size() : 0);
         try {
             OpenAiChatModel model = getOrCreateChatModel(config);
             Prompt prompt = buildPrompt(request, config);
@@ -92,16 +93,20 @@ public class AiClientImpl implements AiClient {
                     .timer("biz.ai.request", "vendor", vendor, "model", modelName)
                     .record(() -> model.call(prompt));
 
-            meterRegistry.counter("biz.ai.request", "vendor", vendor, "model", modelName, "status", "success")
+            meterRegistry
+                    .counter("biz.ai.request", "vendor", vendor, "model", modelName, "status", "success")
                     .increment();
             ChatCompletionResponse result = toChatCompletionResponse(response);
-            log.info("LLM API调用成功（非流式），模型: {}, Token: {}",
+            log.info(
+                    "LLM API调用成功（非流式），模型: {}, Token: {}",
                     result.getModel(),
                     result.getUsage() != null && result.getUsage().getTotalTokens() != null
-                            ? result.getUsage().getTotalTokens() : 0);
+                            ? result.getUsage().getTotalTokens()
+                            : 0);
             return result;
         } catch (Exception e) {
-            meterRegistry.counter("biz.ai.request", "vendor", vendor, "model", modelName, "status", "error")
+            meterRegistry
+                    .counter("biz.ai.request", "vendor", vendor, "model", modelName, "status", "error")
                     .increment();
             log.warn("调用LLM API失败: vendor={}, model={}, error={}", vendor, modelName, e.getMessage());
             throw toLlmException(e);
@@ -109,17 +114,19 @@ public class AiClientImpl implements AiClient {
     }
 
     /**
-     * 流式调用LLM API
-     * 通过 Spring AI 的流式响应自动区分思考内容（ReasoningPart）与正式回答
+     * 流式调用LLM API 通过 Spring AI 的流式响应自动区分思考内容（ReasoningPart）与正式回答
      *
      * @param request 聊天补全请求
-     * @param config  调用配置
+     * @param config 调用配置
      * @return 标准化流式块（THINKING/ANSWER）
      */
     @Override
     public Flux<StreamChunk> chatCompletionsStream(ChatCompletionRequest request, ChatConfigVO config) {
-        log.info("流式调用LLM API，厂商: {}, 模型: {}, 思考模式: {}",
-                config.getVendorCode(), config.getModel(), request.getEnableThinking());
+        log.info(
+                "流式调用LLM API，厂商: {}, 模型: {}, 思考模式: {}",
+                config.getVendorCode(),
+                config.getModel(),
+                request.getEnableThinking());
         return Flux.defer(() -> {
             try {
                 OpenAiChatModel model = getOrCreateChatModel(config);
@@ -130,11 +137,14 @@ public class AiClientImpl implements AiClient {
                         .concatMapIterable(this::toStreamChunks)
                         .filter(chunk -> enableThinking || chunk.type() != StreamChunk.ChunkType.THINKING)
                         .onErrorMap(this::toLlmException)
-                        .doOnComplete(() -> log.info("LLM流式调用完成: 厂商: {}, 模型: {}",
-                                config.getVendorCode(), config.getModel()));
+                        .doOnComplete(
+                                () -> log.info("LLM流式调用完成: 厂商: {}, 模型: {}", config.getVendorCode(), config.getModel()));
             } catch (Exception e) {
-                log.warn("流式调用LLM API失败: vendor={}, model={}, error={}",
-                        config.getVendorCode(), config.getModel(), e.getMessage());
+                log.warn(
+                        "流式调用LLM API失败: vendor={}, model={}, error={}",
+                        config.getVendorCode(),
+                        config.getModel(),
+                        e.getMessage());
                 return Flux.error(toLlmException(e));
             }
         });
@@ -143,7 +153,7 @@ public class AiClientImpl implements AiClient {
     /**
      * 文本向量化
      *
-     * @param input  输入文本
+     * @param input 输入文本
      * @param config Embedding配置
      * @return 嵌入向量
      */
@@ -198,7 +208,7 @@ public class AiClientImpl implements AiClient {
      * 构建 Spring AI 请求（包含消息与本次请求的完整选项）
      *
      * @param request 请求参数
-     * @param config  模型配置
+     * @param config 模型配置
      * @return Prompt
      */
     private Prompt buildPrompt(ChatCompletionRequest request, ChatConfigVO config) {
@@ -220,8 +230,8 @@ public class AiClientImpl implements AiClient {
         if (topP != null) {
             builder.topP(topP);
         }
-        builder.timeout(Duration.ofMillis(SpringAiModelFactory.resolveTimeout(
-                config.getTimeoutMs(), DEFAULT_CHAT_TIMEOUT_MS)));
+        builder.timeout(
+                Duration.ofMillis(SpringAiModelFactory.resolveTimeout(config.getTimeoutMs(), DEFAULT_CHAT_TIMEOUT_MS)));
         builder.maxRetries(SpringAiModelFactory.resolveRetries(config.getMaxRetries()));
 
         // 厂商扩展参数与思考模式开关
@@ -288,7 +298,8 @@ public class AiClientImpl implements AiClient {
         if (response.getMetadata() != null) {
             result.setId(response.getMetadata().getId());
             result.setModel(response.getMetadata().getModel());
-            org.springframework.ai.chat.metadata.Usage usage = response.getMetadata().getUsage();
+            org.springframework.ai.chat.metadata.Usage usage =
+                    response.getMetadata().getUsage();
             if (usage != null) {
                 result.setUsage(ChatCompletionResponse.Usage.builder()
                         .promptTokens(usage.getPromptTokens())
@@ -304,7 +315,8 @@ public class AiClientImpl implements AiClient {
                 AssistantMessage output = generation.getOutput();
                 String content = output != null ? output.getText() : null;
                 String finishReason = generation.getMetadata() != null
-                        ? generation.getMetadata().getFinishReason() : null;
+                        ? generation.getMetadata().getFinishReason()
+                        : null;
                 choices.add(ChatCompletionResponse.Choice.builder()
                         .index(index++)
                         .message(content != null ? Message.assistant(content) : null)

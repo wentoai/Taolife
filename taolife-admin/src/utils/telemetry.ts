@@ -50,14 +50,16 @@ function flush() {
 
 export function initTelemetry() {
   // web-vitals v5 使用动态导入避免打包到 SSR 环境中
-  import('web-vitals').then(({ onLCP, onCLS, onTTFB, onINP }) => {
-    onLCP(onMetric)
-    onCLS(onMetric)
-    onTTFB(onMetric)
-    onINP(onMetric)
-  }).catch(() => {
-    // web-vitals 加载失败不影响应用
-  })
+  import('web-vitals')
+    .then(({ onLCP, onCLS, onTTFB, onINP }) => {
+      onLCP(onMetric)
+      onCLS(onMetric)
+      onTTFB(onMetric)
+      onINP(onMetric)
+    })
+    .catch(() => {
+      // web-vitals 加载失败不影响应用
+    })
 
   // 定时批量上报
   flushTimer = setInterval(flush, FLUSH_INTERVAL)

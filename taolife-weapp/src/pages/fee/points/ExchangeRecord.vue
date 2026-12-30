@@ -46,7 +46,9 @@ onMounted(async () => {
   try {
     const data = await getExchangeRecords()
     records.value = data ?? []
-  } catch { /* ignore */ }
+  } catch {
+    /* ignore */
+  }
 })
 
 const formatTime = (time: string) => {

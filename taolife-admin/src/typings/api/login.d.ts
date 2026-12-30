@@ -22,10 +22,10 @@ namespace Api {
 
     /** 登录接口返回的完整数据 */
     interface LoginResult {
-      /** 访问令牌 */
+      /** 访问令牌（仅内存保存） */
       accessToken: string
-      /** 刷新令牌 */
-      refreshToken: string
+      /** 刷新令牌（由 HttpOnly Cookie 携带，响应体中为 null） */
+      refreshToken?: string | null
       /** 用户信息 */
       userInfo: Info
     }

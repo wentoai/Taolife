@@ -2,9 +2,7 @@ package com.taolife.common.monitor.vo;
 
 import lombok.Data;
 
-/**
- * JVM 运行时指标
- */
+/** JVM 运行时指标 */
 @Data
 public class JvmMetricsVO {
     /** 堆内存已用（MB） */

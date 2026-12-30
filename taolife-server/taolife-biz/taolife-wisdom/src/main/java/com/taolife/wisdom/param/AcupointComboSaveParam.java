@@ -3,8 +3,7 @@ package com.taolife.wisdom.param;
 import lombok.Data;
 
 /**
- * 穴位配伍保存参数
- * 用于创建和修改穴位配伍信息
+ * 穴位配伍保存参数 用于创建和修改穴位配伍信息
  *
  * @author 文二
  * @date 2026-04-12

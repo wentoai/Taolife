@@ -1,16 +1,13 @@
 package com.taolife.aicore.balance;
 
-import com.taolife.aicore.config.ChatConfigVO;
-import org.junit.jupiter.api.Test;
-
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-/**
- * 模型选择器单元测试
- */
+import com.taolife.aicore.config.ChatConfigVO;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+/** 模型选择器单元测试 */
 class PriorityWeightedSelectorTest {
 
     private final PriorityWeightedSelector selector = new PriorityWeightedSelector();

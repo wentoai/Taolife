@@ -46,7 +46,9 @@ export const getGenerationStatus = (taskId: string) => {
 
 /** 获取未读的周期报告 */
 export const getUnreadCycleReport = () => {
-  return get<{ id: string; planId: string; newPlanId: string; reportContent: string } | null>('/api/plan/cycleReport/getUnread')
+  return get<{ id: string; planId: string; newPlanId: string; reportContent: string } | null>(
+    '/api/plan/cycleReport/getUnread',
+  )
 }
 
 /** 标记周期报告为已读 */
@@ -56,7 +58,10 @@ export const markCycleReportRead = (reportId: string) => {
 
 /** 根据方案ID获取周期报告（用于历史方案查看自身执行总结） */
 export const getCycleReportByPlanId = (planId: string) => {
-  return get<{ id: string; planId: string; newPlanId: string; reportContent: string } | null>('/api/plan/cycleReport/getByPlanId', { planId })
+  return get<{ id: string; planId: string; newPlanId: string; reportContent: string } | null>(
+    '/api/plan/cycleReport/getByPlanId',
+    { planId },
+  )
 }
 
 /** 提交反馈 */

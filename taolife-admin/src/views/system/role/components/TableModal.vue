@@ -112,13 +112,7 @@ const rules = {
       action: true,
     }"
   >
-    <n-form
-      ref="formRef"
-      :rules="rules"
-      label-placement="left"
-      :model="formModel"
-      :label-width="100"
-    >
+    <n-form ref="formRef" :rules="rules" label-placement="left" :model="formModel" :label-width="100">
       <n-grid :cols="2" :x-gap="18">
         <n-form-item-grid-item :span="1" label="角色名称" path="roleName">
           <n-input v-model:value="formModel.roleName" placeholder="请输入角色名称" />

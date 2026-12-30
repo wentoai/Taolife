@@ -99,8 +99,13 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <n-modal v-model:show="modalVisible" :mask-closable="false" preset="card"
-    :title="modalType === 'add' ? `新建${props.modalName}` : `编辑${props.modalName}`" style="width: 600px">
+  <n-modal
+    v-model:show="modalVisible"
+    :mask-closable="false"
+    preset="card"
+    :title="modalType === 'add' ? `新建${props.modalName}` : `编辑${props.modalName}`"
+    style="width: 600px"
+  >
     <n-form :model="formData" label-placement="left" label-width="100">
       <n-grid :cols="2" :x-gap="12">
         <n-form-item-gi label="标题" path="title">
@@ -113,7 +118,13 @@ async function handleSubmit() {
           <n-input-number v-model:value="formData.sortOrder" :min="0" placeholder="排序" style="width: 100%" />
         </n-form-item-gi>
         <n-form-item-gi label="状态" path="status">
-          <n-select v-model:value="formData.status" :options="[{ label: '启用', value: 1 }, { label: '禁用', value: 0 }]" />
+          <n-select
+            v-model:value="formData.status"
+            :options="[
+              { label: '启用', value: 1 },
+              { label: '禁用', value: 0 },
+            ]"
+          />
         </n-form-item-gi>
       </n-grid>
       <n-form-item label="轮播图片" path="imageUrl">
@@ -127,7 +138,11 @@ async function handleSubmit() {
           />
           <UploadFile
             :disabled="uploadDisabled"
-            :file-list="imageSource === 'upload' && formData.imageUrl ? [{ url: formData.imageUrl, name: 'banner', type: 'image' }] : []"
+            :file-list="
+              imageSource === 'upload' && formData.imageUrl
+                ? [{ url: formData.imageUrl, name: 'banner', type: 'image' }]
+                : []
+            "
             file-type="image"
             button-text="上传图片"
             @success="handleUploadSuccess"
@@ -140,10 +155,22 @@ async function handleSubmit() {
       </n-form-item>
       <n-grid :cols="2" :x-gap="12">
         <n-form-item-gi label="开始日期" path="startDate">
-          <n-date-picker v-model:formatted-value="formData.startDate" type="date" value-format="yyyy-MM-dd" clearable style="width: 100%" />
+          <n-date-picker
+            v-model:formatted-value="formData.startDate"
+            type="date"
+            value-format="yyyy-MM-dd"
+            clearable
+            style="width: 100%"
+          />
         </n-form-item-gi>
         <n-form-item-gi label="结束日期" path="endDate">
-          <n-date-picker v-model:formatted-value="formData.endDate" type="date" value-format="yyyy-MM-dd" clearable style="width: 100%" />
+          <n-date-picker
+            v-model:formatted-value="formData.endDate"
+            type="date"
+            value-format="yyyy-MM-dd"
+            clearable
+            style="width: 100%"
+          />
         </n-form-item-gi>
       </n-grid>
     </n-form>

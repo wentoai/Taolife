@@ -13,14 +13,13 @@ import com.taolife.wisdom.param.ExerciseSaveParam;
 import com.taolife.wisdom.service.IExerciseService;
 import com.taolife.wisdom.vo.ExerciseDetailVO;
 import com.taolife.wisdom.vo.ExerciseListVO;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * 运动项目服务实现类
@@ -40,10 +39,10 @@ public class ExerciseServiceImpl implements IExerciseService {
     /**
      * 分页查询运动项目列表（管理后台）
      *
-     * @param pageNo   页码
+     * @param pageNo 页码
      * @param pageSize 每页条数
      * @param category 分类（可选）
-     * @param keyword  关键词（可选）
+     * @param keyword 关键词（可选）
      * @return 分页结果
      */
     @Override
@@ -112,7 +111,7 @@ public class ExerciseServiceImpl implements IExerciseService {
     /**
      * 修改运动项目信息
      *
-     * @param id    运动项目ID
+     * @param id 运动项目ID
      * @param param 修改参数
      */
     @Override
@@ -209,7 +208,7 @@ public class ExerciseServiceImpl implements IExerciseService {
     /**
      * 修改运动项目状态（启用/禁用）
      *
-     * @param id         运动项目ID
+     * @param id 运动项目ID
      * @param isDisabled 禁用标记（0：启用，1：禁用）
      */
     @Override
@@ -238,9 +237,8 @@ public class ExerciseServiceImpl implements IExerciseService {
         if (param.getPageNo() == null) param.setPageNo(1);
         if (param.getPageSize() == null) param.setPageSize(10);
         Page<Exercise> page = exerciseMapper.selectUserPage(new Page<>(param.getPageNo(), param.getPageSize()), param);
-        List<ExerciseListVO> voList = page.getRecords().stream()
-                .map(this::convertToListVO)
-                .collect(Collectors.toList());
+        List<ExerciseListVO> voList =
+                page.getRecords().stream().map(this::convertToListVO).collect(Collectors.toList());
         return new PageResult<>(voList, param.getPageNo(), param.getPageSize(), page.getTotalRow());
     }
 
@@ -261,9 +259,7 @@ public class ExerciseServiceImpl implements IExerciseService {
 
         // 查询相关运动（同分类 top 4）
         List<Exercise> related = exerciseMapper.selectRelated(id, exercise.getCategory());
-        vo.setRelatedExercises(related.stream()
-                .map(this::convertToListVO)
-                .collect(Collectors.toList()));
+        vo.setRelatedExercises(related.stream().map(this::convertToListVO).collect(Collectors.toList()));
 
         return vo;
     }
@@ -358,7 +354,7 @@ public class ExerciseServiceImpl implements IExerciseService {
     /**
      * 截断文本到指定长度
      *
-     * @param str    原始文本
+     * @param str 原始文本
      * @param maxLen 最大长度
      * @return 截断后的文本
      */

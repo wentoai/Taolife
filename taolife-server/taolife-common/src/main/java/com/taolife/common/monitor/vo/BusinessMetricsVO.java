@@ -1,12 +1,9 @@
 package com.taolife.common.monitor.vo;
 
+import java.util.Map;
 import lombok.Data;
 
-import java.util.Map;
-
-/**
- * 业务指标（自定义计数器）
- */
+/** 业务指标（自定义计数器） */
 @Data
 public class BusinessMetricsVO {
     /** 用户注册总数 */

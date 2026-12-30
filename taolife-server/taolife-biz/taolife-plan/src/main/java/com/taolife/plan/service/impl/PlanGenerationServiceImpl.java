@@ -1,51 +1,44 @@
 package com.taolife.plan.service.impl;
 
+import com.taolife.aichat.entity.HealthDocument;
+import com.taolife.aichat.service.IAiConfigService;
+import com.taolife.aichat.service.IDocSearchService;
 import com.taolife.aicore.client.AiClient;
 import com.taolife.aicore.config.ChatConfigVO;
 import com.taolife.aicore.model.ChatCompletionRequest;
 import com.taolife.aicore.model.ChatCompletionResponse;
 import com.taolife.aicore.model.Message;
-import com.taolife.aichat.entity.HealthDocument;
-import com.taolife.aichat.service.IAiConfigService;
-import com.taolife.wisdom.service.IFitnessService;
-import com.taolife.aichat.service.IDocSearchService;
-import com.taolife.wisdom.vo.FitnessResultVO;
 import com.taolife.common.exception.BusinessException;
 import com.taolife.common.exception.ExceptionCode;
 import com.taolife.common.security.UserContext;
 import com.taolife.common.utils.UUIDKeyGeneratorUtil;
+import com.taolife.identity.entity.UserPreference;
+import com.taolife.identity.service.IUserPreferenceService;
+import com.taolife.plan.config.PlanGenerationProperties;
 import com.taolife.plan.entity.AcupointPlan;
 import com.taolife.plan.entity.ExercisePlan;
 import com.taolife.plan.entity.FoodPlan;
 import com.taolife.plan.entity.LifestylePlan;
 import com.taolife.plan.entity.MeridianPlan;
-import com.taolife.plan.entity.UserPlan;
 import com.taolife.plan.entity.PlanTask;
-import com.taolife.identity.entity.UserPreference;
+import com.taolife.plan.entity.UserPlan;
+import com.taolife.plan.enums.PlanGenerationMessage;
 import com.taolife.plan.mapper.AcupointPlanMapper;
 import com.taolife.plan.mapper.ExercisePlanMapper;
 import com.taolife.plan.mapper.FoodPlanMapper;
 import com.taolife.plan.mapper.LifestylePlanMapper;
 import com.taolife.plan.mapper.MeridianPlanMapper;
-import com.taolife.plan.mapper.UserPlanMapper;
 import com.taolife.plan.mapper.PlanTaskMapper;
-import com.taolife.identity.service.IUserPreferenceService;
-import com.taolife.plan.config.PlanGenerationProperties;
-import com.taolife.plan.service.IPlanGenerationService;
-import com.taolife.plan.service.IPlanCycleReportService;
+import com.taolife.plan.mapper.UserPlanMapper;
 import com.taolife.plan.service.IPlanContentMarkerService;
+import com.taolife.plan.service.IPlanCycleReportService;
+import com.taolife.plan.service.IPlanGenerationService;
 import com.taolife.plan.service.PlanGenerationTaskStore;
-import com.taolife.plan.enums.PlanGenerationMessage;
 import com.taolife.plan.vo.GeneratePlanVO;
 import com.taolife.plan.vo.GenerationStatusVO;
+import com.taolife.wisdom.service.IFitnessService;
+import com.taolife.wisdom.vo.FitnessResultVO;
 import jakarta.annotation.PreDestroy;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.core.context.SecurityContext;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.stereotype.Service;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -55,16 +48,21 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.Future;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicInteger;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
- * 方案生成服务实现
- * 提供健康方案异步生成的业务逻辑，集成AI大模型生成个性化方案
+ * 方案生成服务实现 提供健康方案异步生成的业务逻辑，集成AI大模型生成个性化方案
  *
  * @author 文二
  * @date 2026-04-06
@@ -98,25 +96,24 @@ public class PlanGenerationServiceImpl implements IPlanGenerationService {
     /** 单实例方案生成并发上限，防止 AI 调用与虚拟线程无界增长 */
     private final Semaphore concurrencyLimiter;
 
-    /**
-     * 构造方案生成服务并初始化并发限流信号量
-     */
-    public PlanGenerationServiceImpl(UserPlanMapper userPlanMapper,
-                                     PlanTaskMapper planTaskMapper,
-                                     IUserPreferenceService userPreferenceService,
-                                     FoodPlanMapper foodPlanMapper,
-                                     ExercisePlanMapper exercisePlanMapper,
-                                     AcupointPlanMapper acupointPlanMapper,
-                                     MeridianPlanMapper meridianPlanMapper,
-                                     LifestylePlanMapper lifestylePlanMapper,
-                                     IFitnessService constitutionService,
-                                     AiClient aiClient,
-                                     IDocSearchService docSearchService,
-                                     IAiConfigService aiConfigService,
-                                     IPlanCycleReportService planCycleReportService,
-                                     IPlanContentMarkerService planContentMarkerService,
-                                     PlanGenerationTaskStore taskStore,
-                                     PlanGenerationProperties generationProperties) {
+    /** 构造方案生成服务并初始化并发限流信号量 */
+    public PlanGenerationServiceImpl(
+            UserPlanMapper userPlanMapper,
+            PlanTaskMapper planTaskMapper,
+            IUserPreferenceService userPreferenceService,
+            FoodPlanMapper foodPlanMapper,
+            ExercisePlanMapper exercisePlanMapper,
+            AcupointPlanMapper acupointPlanMapper,
+            MeridianPlanMapper meridianPlanMapper,
+            LifestylePlanMapper lifestylePlanMapper,
+            IFitnessService constitutionService,
+            AiClient aiClient,
+            IDocSearchService docSearchService,
+            IAiConfigService aiConfigService,
+            IPlanCycleReportService planCycleReportService,
+            IPlanContentMarkerService planContentMarkerService,
+            PlanGenerationTaskStore taskStore,
+            PlanGenerationProperties generationProperties) {
         this.userPlanMapper = userPlanMapper;
         this.planTaskMapper = planTaskMapper;
         this.userPreferenceService = userPreferenceService;
@@ -136,9 +133,7 @@ public class PlanGenerationServiceImpl implements IPlanGenerationService {
         this.concurrencyLimiter = new Semaphore(Math.max(1, generationProperties.getMaxConcurrentTasks()));
     }
 
-    /**
-     * 释放方案生成线程池资源
-     */
+    /** 释放方案生成线程池资源 */
     @PreDestroy
     public void shutdown() {
         generationExecutor.shutdown();
@@ -153,8 +148,7 @@ public class PlanGenerationServiceImpl implements IPlanGenerationService {
     }
 
     /**
-     * 提交方案生成任务
-     * 前置校验（体质测评存在、无进行中任务）后创建异步生成任务并返回任务ID
+     * 提交方案生成任务 前置校验（体质测评存在、无进行中任务）后创建异步生成任务并返回任务ID
      *
      * @param accountId 账号ID
      * @param cycleDays 方案周期天数（3-30天）
@@ -241,10 +235,9 @@ public class PlanGenerationServiceImpl implements IPlanGenerationService {
     }
 
     /**
-     * 查询方案生成任务状态
-     * 校验任务归属，避免越权查看他人任务
+     * 查询方案生成任务状态 校验任务归属，避免越权查看他人任务
      *
-     * @param taskId    生成任务ID
+     * @param taskId 生成任务ID
      * @param accountId 当前登录账号ID
      * @return 任务状态VO（含进度和结果）
      */
@@ -260,9 +253,9 @@ public class PlanGenerationServiceImpl implements IPlanGenerationService {
     /**
      * 生成健康方案（核心逻辑，异步执行）
      *
-     * @param taskId     任务ID
-     * @param accountId  账号ID
-     * @param cycleDays  方案周期天数
+     * @param taskId 任务ID
+     * @param accountId 账号ID
+     * @param cycleDays 方案周期天数
      */
     private void generatePlan(String taskId, String accountId, int cycleDays) {
         // 1. 更新状态为处理中
@@ -292,8 +285,7 @@ public class PlanGenerationServiceImpl implements IPlanGenerationService {
             if (latestResult != null) {
                 constitutionCode = latestResult.getConstitutionCode();
                 constitutionName = latestResult.getConstitutionName();
-                constitutionDetail = "用户体质：" + constitutionName
-                    + "（得分：" + latestResult.getScore() + "分）";
+                constitutionDetail = "用户体质：" + constitutionName + "（得分：" + latestResult.getScore() + "分）";
             }
         } catch (Exception e) {
             log.warn("获取体质信息失败, accountId: {}", accountId, e);
@@ -301,7 +293,9 @@ public class PlanGenerationServiceImpl implements IPlanGenerationService {
 
         // 根据当前月份自动确定季节
         int currentMonth = LocalDate.now().getMonthValue();
-        int season = currentMonth >= 3 && currentMonth <= 5 ? 1 : currentMonth >= 6 && currentMonth <= 8 ? 2 : currentMonth >= 9 && currentMonth <= 11 ? 3 : 4;
+        int season = currentMonth >= 3 && currentMonth <= 5
+                ? 1
+                : currentMonth >= 6 && currentMonth <= 8 ? 2 : currentMonth >= 9 && currentMonth <= 11 ? 3 : 4;
         String seasonName = getSeasonName(season);
 
         // 3. 查询用户偏好
@@ -322,33 +316,45 @@ public class PlanGenerationServiceImpl implements IPlanGenerationService {
                 if (preference.getBloodType() != null) {
                     String[] bloodTypes = {"", "A型", "B型", "AB型", "O型"};
                     if (preference.getBloodType() >= 1 && preference.getBloodType() <= 4) {
-                        sb.append("血型：").append(bloodTypes[preference.getBloodType()]).append("；");
+                        sb.append("血型：")
+                                .append(bloodTypes[preference.getBloodType()])
+                                .append("；");
                     }
                 }
-                if (preference.getAllergyHistory() != null && !preference.getAllergyHistory().isEmpty()) {
+                if (preference.getAllergyHistory() != null
+                        && !preference.getAllergyHistory().isEmpty()) {
                     sb.append("过敏史：").append(preference.getAllergyHistory()).append("；");
                 }
-                if (preference.getMedicalHistory() != null && !preference.getMedicalHistory().isEmpty()) {
+                if (preference.getMedicalHistory() != null
+                        && !preference.getMedicalHistory().isEmpty()) {
                     sb.append("病史：").append(preference.getMedicalHistory()).append("；");
                 }
 
                 // 饮食偏好
-                if (preference.getPreferredFoodNature() != null && !preference.getPreferredFoodNature().isEmpty()) {
-                    sb.append("喜欢的食物性质：").append(preference.getPreferredFoodNature()).append("；");
+                if (preference.getPreferredFoodNature() != null
+                        && !preference.getPreferredFoodNature().isEmpty()) {
+                    sb.append("喜欢的食物性质：")
+                            .append(preference.getPreferredFoodNature())
+                            .append("；");
                 }
                 if (preference.getPreferredFoodTexture() != null) {
                     String[] textures = {"", "清淡", "浓郁", "辛辣", "偏甜"};
                     if (preference.getPreferredFoodTexture() >= 1 && preference.getPreferredFoodTexture() <= 4) {
-                        sb.append("口味偏好：").append(textures[preference.getPreferredFoodTexture()]).append("；");
+                        sb.append("口味偏好：")
+                                .append(textures[preference.getPreferredFoodTexture()])
+                                .append("；");
                     }
                 }
-                if (preference.getDislikedFoods() != null && !preference.getDislikedFoods().isEmpty()) {
+                if (preference.getDislikedFoods() != null
+                        && !preference.getDislikedFoods().isEmpty()) {
                     sb.append("不喜欢的食材：").append(preference.getDislikedFoods()).append("；");
                 }
-                if (preference.getAllergicFoods() != null && !preference.getAllergicFoods().isEmpty()) {
+                if (preference.getAllergicFoods() != null
+                        && !preference.getAllergicFoods().isEmpty()) {
                     sb.append("过敏食材：").append(preference.getAllergicFoods()).append("；");
                 }
-                if (preference.getDietaryGoal() != null && !preference.getDietaryGoal().isEmpty()) {
+                if (preference.getDietaryGoal() != null
+                        && !preference.getDietaryGoal().isEmpty()) {
                     sb.append("饮食目标：").append(preference.getDietaryGoal()).append("；");
                 }
 
@@ -356,36 +362,49 @@ public class PlanGenerationServiceImpl implements IPlanGenerationService {
                 if (preference.getPreferredExerciseType() != null) {
                     String[] exerciseTypes = {"", "有氧运动", "力量训练", "柔韧性运动", "球类运动", "传统功法"};
                     if (preference.getPreferredExerciseType() >= 1 && preference.getPreferredExerciseType() <= 5) {
-                        sb.append("偏好的运动类型：").append(exerciseTypes[preference.getPreferredExerciseType()]).append("；");
+                        sb.append("偏好的运动类型：")
+                                .append(exerciseTypes[preference.getPreferredExerciseType()])
+                                .append("；");
                     }
                 }
                 if (preference.getPreferredExerciseIntensity() != null) {
                     String[] intensities = {"", "低强度", "中强度", "高强度"};
-                    if (preference.getPreferredExerciseIntensity() >= 1 && preference.getPreferredExerciseIntensity() <= 3) {
-                        sb.append("偏好的运动强度：").append(intensities[preference.getPreferredExerciseIntensity()]).append("；");
+                    if (preference.getPreferredExerciseIntensity() >= 1
+                            && preference.getPreferredExerciseIntensity() <= 3) {
+                        sb.append("偏好的运动强度：")
+                                .append(intensities[preference.getPreferredExerciseIntensity()])
+                                .append("；");
                     }
                 }
                 if (preference.getPreferredExerciseTime() != null) {
                     String[] times = {"", "清晨", "上午", "下午", "傍晚", "晚上"};
                     if (preference.getPreferredExerciseTime() >= 1 && preference.getPreferredExerciseTime() <= 5) {
-                        sb.append("偏好的运动时间：").append(times[preference.getPreferredExerciseTime()]).append("；");
+                        sb.append("偏好的运动时间：")
+                                .append(times[preference.getPreferredExerciseTime()])
+                                .append("；");
                     }
                 }
                 if (preference.getPreferredExerciseDuration() != null) {
-                    sb.append("运动时长：").append(preference.getPreferredExerciseDuration()).append("分钟；");
+                    sb.append("运动时长：")
+                            .append(preference.getPreferredExerciseDuration())
+                            .append("分钟；");
                 }
 
                 // 生活习惯
-                if (preference.getSleepTime() != null && !preference.getSleepTime().isEmpty()) {
+                if (preference.getSleepTime() != null
+                        && !preference.getSleepTime().isEmpty()) {
                     sb.append("就寝时间：").append(preference.getSleepTime()).append("；");
                 }
-                if (preference.getWakeTime() != null && !preference.getWakeTime().isEmpty()) {
+                if (preference.getWakeTime() != null
+                        && !preference.getWakeTime().isEmpty()) {
                     sb.append("起床时间：").append(preference.getWakeTime()).append("；");
                 }
                 if (preference.getStressLevel() != null) {
                     String[] stressLevels = {"", "低", "中", "高"};
                     if (preference.getStressLevel() >= 1 && preference.getStressLevel() <= 3) {
-                        sb.append("压力水平：").append(stressLevels[preference.getStressLevel()]).append("；");
+                        sb.append("压力水平：")
+                                .append(stressLevels[preference.getStressLevel()])
+                                .append("；");
                     }
                 }
 
@@ -393,13 +412,18 @@ public class PlanGenerationServiceImpl implements IPlanGenerationService {
                 if (preference.getHealthGoalPrimary() != null) {
                     String[] goals = {"", "增强免疫", "改善睡眠", "体重管理", "缓解压力", "改善消化", "增强体力"};
                     if (preference.getHealthGoalPrimary() >= 1 && preference.getHealthGoalPrimary() <= 6) {
-                        sb.append("主要健康目标：").append(goals[preference.getHealthGoalPrimary()]).append("；");
+                        sb.append("主要健康目标：")
+                                .append(goals[preference.getHealthGoalPrimary()])
+                                .append("；");
                     }
                 }
 
                 // 穴位偏好
-                if (preference.getPreferredAcupoints() != null && !preference.getPreferredAcupoints().isEmpty()) {
-                    sb.append("关注的穴位：").append(preference.getPreferredAcupoints()).append("；");
+                if (preference.getPreferredAcupoints() != null
+                        && !preference.getPreferredAcupoints().isEmpty()) {
+                    sb.append("关注的穴位：")
+                            .append(preference.getPreferredAcupoints())
+                            .append("；");
                 }
 
                 String result = sb.toString();
@@ -418,9 +442,13 @@ public class PlanGenerationServiceImpl implements IPlanGenerationService {
 
         // 5. 单次AI调用生成完整方案（含模拟进度）
         PlanGenerateResult result = generateAllContent(
-            taskId, cycleDays, constitutionName, seasonName,
-            constitutionDetail, preferenceDetail, knowledgeContext
-        );
+                taskId,
+                cycleDays,
+                constitutionName,
+                seasonName,
+                constitutionDetail,
+                preferenceDetail,
+                knowledgeContext);
 
         // 5.1 对方案内容进行结构化标记（将食材/穴位/经络名替换为可点击链接）
         try {
@@ -437,10 +465,14 @@ public class PlanGenerationServiceImpl implements IPlanGenerationService {
 
             // 创建各分类方案记录并保存内容
             String foodPlanId = saveFoodPlan(result.foodContent, result.foodTags, constitutionCode, season);
-            String exercisePlanId = saveExercisePlan(result.exerciseContent, result.exerciseTags, constitutionCode, season);
-            String acupointPlanId = saveAcupointPlan(result.acupointContent, result.acupointTags, constitutionCode, season);
-            String meridianPlanId = saveMeridianPlan(result.meridianContent, result.meridianTags, constitutionCode, season);
-            String lifestylePlanId = saveLifestylePlan(result.lifestyleContent, result.lifestyleTags, constitutionCode, season);
+            String exercisePlanId =
+                    saveExercisePlan(result.exerciseContent, result.exerciseTags, constitutionCode, season);
+            String acupointPlanId =
+                    saveAcupointPlan(result.acupointContent, result.acupointTags, constitutionCode, season);
+            String meridianPlanId =
+                    saveMeridianPlan(result.meridianContent, result.meridianTags, constitutionCode, season);
+            String lifestylePlanId =
+                    saveLifestylePlan(result.lifestyleContent, result.lifestyleTags, constitutionCode, season);
 
             // 创建健康方案记录（存储分类方案ID）
             UserPlan plan = new UserPlan();
@@ -473,8 +505,13 @@ public class PlanGenerationServiceImpl implements IPlanGenerationService {
             userPlanMapper.insert(plan);
 
             // 基于方案内容生成整个周期的任务
-            generateCycleTasks(plan, result.foodContent, result.exerciseContent,
-                    result.acupointContent, result.meridianContent, result.lifestyleContent);
+            generateCycleTasks(
+                    plan,
+                    result.foodContent,
+                    result.exerciseContent,
+                    result.acupointContent,
+                    result.meridianContent,
+                    result.lifestyleContent);
 
             // 更新分类方案记录，关联用户方案ID
             updateCategoryPlanId(foodPlanId, plan.getId());
@@ -503,10 +540,7 @@ public class PlanGenerationServiceImpl implements IPlanGenerationService {
         }
     }
 
-    /**
-     * 聚合知识库检索（一次性）
-     * 合并5个子方案的检索需求为一个综合查询
-     */
+    /** 聚合知识库检索（一次性） 合并5个子方案的检索需求为一个综合查询 */
     private String retrieveKnowledgeContext(String constitutionDetail, String seasonName, int topK) {
         try {
             String query = constitutionDetail + " " + seasonName + " 饮食 运动 穴位按摩 经络调理 起居情志 养生调理";
@@ -528,27 +562,32 @@ public class PlanGenerationServiceImpl implements IPlanGenerationService {
     }
 
     /**
-     * 单次AI调用生成完整方案
-     * 包含5个子方案、整体标题标签、每日焦点，一次返回
+     * 单次AI调用生成完整方案 包含5个子方案、整体标题标签、每日焦点，一次返回
      *
-     * @param taskId            任务ID（用于进度模拟）
-     * @param cycleDays         周期天数
-     * @param constitutionName  体质名称
-     * @param seasonName        季节名称
+     * @param taskId 任务ID（用于进度模拟）
+     * @param cycleDays 周期天数
+     * @param constitutionName 体质名称
+     * @param seasonName 季节名称
      * @param constitutionDetail 体质详情
-     * @param preferenceDetail  用户偏好
-     * @param knowledgeContext  知识库上下文
+     * @param preferenceDetail 用户偏好
+     * @param knowledgeContext 知识库上下文
      * @return PlanGenerateResult 完整方案结果
      */
-    private PlanGenerateResult generateAllContent(String taskId, int cycleDays,
-                                                   String constitutionName, String seasonName,
-                                                   String constitutionDetail, String preferenceDetail,
-                                                   String knowledgeContext) {
+    private PlanGenerateResult generateAllContent(
+            String taskId,
+            int cycleDays,
+            String constitutionName,
+            String seasonName,
+            String constitutionDetail,
+            String preferenceDetail,
+            String knowledgeContext) {
         // 从数据库读取方案生成提示词模板
         Map<String, Object> promptVariables = new HashMap<>();
         promptVariables.put("constitutionDetail", constitutionDetail != null ? constitutionDetail : "");
         promptVariables.put("seasonName", seasonName != null ? seasonName : "未知");
-        promptVariables.put("knowledgeContext", knowledgeContext != null && !knowledgeContext.contains("未找到相关知识库内容") ? knowledgeContext : "");
+        promptVariables.put(
+                "knowledgeContext",
+                knowledgeContext != null && !knowledgeContext.contains("未找到相关知识库内容") ? knowledgeContext : "");
         promptVariables.put("cycleDays", String.valueOf(cycleDays));
         promptVariables.put("preferences", preferenceDetail != null ? preferenceDetail : "");
         String userPrompt = aiConfigService.renderPrompt("plan_generation", promptVariables);
@@ -559,12 +598,16 @@ public class PlanGenerationServiceImpl implements IPlanGenerationService {
         // 启动模拟进度 Timer（30% → 90%，每2秒递增10%）
         AtomicInteger simulatedProgress = new AtomicInteger(30);
         ScheduledExecutorService progressTimer = Executors.newSingleThreadScheduledExecutor();
-        progressTimer.scheduleAtFixedRate(() -> {
-            int p = simulatedProgress.addAndGet(10);
-            if (p <= 90) {
-                updateStatus(taskId, 2, p, null, null);
-            }
-        }, 2, 2, TimeUnit.SECONDS);
+        progressTimer.scheduleAtFixedRate(
+                () -> {
+                    int p = simulatedProgress.addAndGet(10);
+                    if (p <= 90) {
+                        updateStatus(taskId, 2, p, null, null);
+                    }
+                },
+                2,
+                2,
+                TimeUnit.SECONDS);
 
         try {
             // 构建 AI 请求
@@ -586,7 +629,7 @@ public class PlanGenerationServiceImpl implements IPlanGenerationService {
             ChatCompletionResponse response;
             try (var vtExecutor = Executors.newVirtualThreadPerTaskExecutor()) {
                 Future<ChatCompletionResponse> future =
-                    vtExecutor.submit(() -> aiClient.chatCompletions(request, chatConfig));
+                        vtExecutor.submit(() -> aiClient.chatCompletions(request, chatConfig));
                 response = future.get(3, TimeUnit.MINUTES);
             }
 
@@ -594,7 +637,9 @@ public class PlanGenerationServiceImpl implements IPlanGenerationService {
             progressTimer.shutdownNow();
 
             // 校验响应
-            if (response == null || response.getChoices() == null || response.getChoices().isEmpty()) {
+            if (response == null
+                    || response.getChoices() == null
+                    || response.getChoices().isEmpty()) {
                 throw new BusinessException(ExceptionCode.AI_GENERATION_FAILED, "AI返回结果为空，请重试");
             }
 
@@ -603,8 +648,9 @@ public class PlanGenerationServiceImpl implements IPlanGenerationService {
                 throw new BusinessException(ExceptionCode.AI_GENERATION_FAILED, "AI返回内容为空，请重试");
             }
 
-            log.info("完整方案AI生成成功, tokens: {}",
-                response.getUsage() != null ? response.getUsage().getTotalTokens() : "unknown");
+            log.info(
+                    "完整方案AI生成成功, tokens: {}",
+                    response.getUsage() != null ? response.getUsage().getTotalTokens() : "unknown");
 
             String content = extractFinalResponse(rawContent);
             log.info("完整方案AI返回内容: {}", content);
@@ -626,13 +672,9 @@ public class PlanGenerationServiceImpl implements IPlanGenerationService {
         }
     }
 
-    /**
-     * 解析完整方案JSON
-     * 从AI返回的大JSON中提取各子方案、标题标签、每日焦点
-     * 关键字段缺失时抛异常
-     */
-    private PlanGenerateResult parseEntirePlanJson(String content, int cycleDays,
-                                                    String constitutionName, String seasonName) {
+    /** 解析完整方案JSON 从AI返回的大JSON中提取各子方案、标题标签、每日焦点 关键字段缺失时抛异常 */
+    private PlanGenerateResult parseEntirePlanJson(
+            String content, int cycleDays, String constitutionName, String seasonName) {
         PlanGenerateResult result = new PlanGenerateResult();
         ObjectMapper mapper = new ObjectMapper();
         JsonNode root;
@@ -693,9 +735,7 @@ public class PlanGenerationServiceImpl implements IPlanGenerationService {
         return result;
     }
 
-    /**
-     * 从JSON节点提取子方案的content字段
-     */
+    /** 从JSON节点提取子方案的content字段 */
     private String extractSubPlanContent(JsonNode root, String planName) {
         JsonNode planNode = root.get(planName);
         if (planNode != null) {
@@ -710,9 +750,7 @@ public class PlanGenerationServiceImpl implements IPlanGenerationService {
         return ""; // 缺失返回空，由调用方校验
     }
 
-    /**
-     * 从JSON节点提取子方案的tags字段
-     */
+    /** 从JSON节点提取子方案的tags字段 */
     private String extractSubPlanTags(JsonNode root, String planName, ObjectMapper mapper) {
         JsonNode planNode = root.get(planName);
         if (planNode != null && planNode.has("tags")) {
@@ -728,13 +766,17 @@ public class PlanGenerationServiceImpl implements IPlanGenerationService {
         return "[]";
     }
 
-
-    /**
-     * 创建方案任务
-     */
-    private void createTask(String userPlanId, int planType, String taskName, String taskDescription,
-                            LocalDate taskDate, int taskCategory, int priority,
-                            String resourceType, String resourceId) {
+    /** 创建方案任务 */
+    private void createTask(
+            String userPlanId,
+            int planType,
+            String taskName,
+            String taskDescription,
+            LocalDate taskDate,
+            int taskCategory,
+            int priority,
+            String resourceType,
+            String resourceId) {
         PlanTask task = new PlanTask();
         task.setUserPlanId(userPlanId);
         task.setPlanType(planType);
@@ -754,20 +796,22 @@ public class PlanGenerationServiceImpl implements IPlanGenerationService {
     }
 
     /**
-     * 基于方案内容生成整个周期的任务
-     * 从AI生成的Markdown中提取具体项目（食材、运动、穴位等），分布到每个周期日
+     * 基于方案内容生成整个周期的任务 从AI生成的Markdown中提取具体项目（食材、运动、穴位等），分布到每个周期日
      *
-     * @param plan           用户方案
-     * @param foodContent    饮食方案内容
+     * @param plan 用户方案
+     * @param foodContent 饮食方案内容
      * @param exerciseContent 运动方案内容
      * @param acupointContent 穴位方案内容
      * @param meridianContent 经络方案内容
      * @param lifestyleContent 生活方案内容
      */
-    private void generateCycleTasks(UserPlan plan,
-                                     String foodContent, String exerciseContent,
-                                     String acupointContent, String meridianContent,
-                                     String lifestyleContent) {
+    private void generateCycleTasks(
+            UserPlan plan,
+            String foodContent,
+            String exerciseContent,
+            String acupointContent,
+            String meridianContent,
+            String lifestyleContent) {
         int cycleDays = plan.getCycleDays() != null ? plan.getCycleDays() : 7;
         LocalDate startDate = plan.getStartDate() != null ? plan.getStartDate() : LocalDate.now();
         String planId = plan.getId();
@@ -777,7 +821,8 @@ public class PlanGenerationServiceImpl implements IPlanGenerationService {
         List<String> exercises = com.taolife.plan.util.PlanContentParserUtil.extractExerciseItems(exerciseContent);
         List<String> acupoints = com.taolife.plan.util.PlanContentParserUtil.extractAcupointItems(acupointContent);
         List<String> meridians = com.taolife.plan.util.PlanContentParserUtil.extractMeridianItems(meridianContent);
-        List<String> lifestyleItems = com.taolife.plan.util.PlanContentParserUtil.extractLifestyleItems(lifestyleContent);
+        List<String> lifestyleItems =
+                com.taolife.plan.util.PlanContentParserUtil.extractLifestyleItems(lifestyleContent);
 
         // 解析失败时使用兜底值
         if (foods.isEmpty()) foods = List.of("健脾食材", "补气食材", "养胃食材");
@@ -795,24 +840,18 @@ public class PlanGenerationServiceImpl implements IPlanGenerationService {
             // 饮食任务：每天都有
             String food1 = foods.get(day % foods.size());
             String food2 = foods.get((day + 1) % foods.size());
-            createTask(planId, 1, "饮食调理",
-                    "今日推荐: " + food1 + "、" + food2 + "，按饮食方案搭配三餐",
-                    date, 1, 3, "food", planId);
+            createTask(planId, 1, "饮食调理", "今日推荐: " + food1 + "、" + food2 + "，按饮食方案搭配三餐", date, 1, 3, "food", planId);
             dayTasks++;
 
             // 生活任务：每天都有
             String lifestyle = lifestyleItems.get(day % lifestyleItems.size());
-            createTask(planId, 5, lifestyle,
-                    "按照生活方案执行: " + lifestyle,
-                    date, 1, 2, "lifestyle", planId);
+            createTask(planId, 5, lifestyle, "按照生活方案执行: " + lifestyle, date, 1, 2, "lifestyle", planId);
             dayTasks++;
 
             // 运动任务：奇数天（第0,2,4...天，约一半天数）
             if (day % 2 == 0) {
                 String exercise = exercises.get(day % exercises.size());
-                createTask(planId, 2, "运动锻炼",
-                        "今日运动: " + exercise + "，注意运动时长和频率",
-                        date, 1, 3, "exercise", planId);
+                createTask(planId, 2, "运动锻炼", "今日运动: " + exercise + "，注意运动时长和频率", date, 1, 3, "exercise", planId);
                 dayTasks++;
             }
 
@@ -820,18 +859,14 @@ public class PlanGenerationServiceImpl implements IPlanGenerationService {
             if (day % 4 < 2 && day % 2 == 0) {
                 String ap1 = acupoints.get(day % acupoints.size());
                 String ap2 = acupoints.get((day + 1) % acupoints.size());
-                createTask(planId, 3, "穴位按摩",
-                        "按揉穴位: " + ap1 + "、" + ap2 + "，每个3-5分钟",
-                        date, 1, 2, "acupoint", planId);
+                createTask(planId, 3, "穴位按摩", "按揉穴位: " + ap1 + "、" + ap2 + "，每个3-5分钟", date, 1, 2, "acupoint", planId);
                 dayTasks++;
             }
 
             // 经络任务：前半段周期的偶数天（第0,2,4...天中，day%4>=2时）
             if (day % 4 >= 2 && day % 2 == 0) {
                 String meridian = meridians.get(day % meridians.size());
-                createTask(planId, 4, "经络调理",
-                        "疏通经络: " + meridian + "，按方案方法操作15-20分钟",
-                        date, 1, 2, "meridian", planId);
+                createTask(planId, 4, "经络调理", "疏通经络: " + meridian + "，按方案方法操作15-20分钟", date, 1, 2, "meridian", planId);
                 dayTasks++;
             }
 
@@ -841,46 +876,42 @@ public class PlanGenerationServiceImpl implements IPlanGenerationService {
         log.info("任务生成完成, planId: {}, cycleDays: {}, totalTasks: {}", planId, cycleDays, totalTasks);
     }
 
-    /**
-     * 根据季节编码获取季节名称
-     */
+    /** 根据季节编码获取季节名称 */
     private String getSeasonName(Integer season) {
         if (season == null) return null;
         switch (season) {
-            case 1: return "春";
-            case 2: return "夏";
-            case 3: return "秋";
-            case 4: return "冬";
-            default: return null;
+            case 1:
+                return "春";
+            case 2:
+                return "夏";
+            case 3:
+                return "秋";
+            case 4:
+                return "冬";
+            default:
+                return null;
         }
     }
 
-    /**
-     * 根据周期天数计算任务总数
-     * 饮食+生活每天都有，运动约一半天数，穴位和经络交替约各占1/4
-     */
+    /** 根据周期天数计算任务总数 饮食+生活每天都有，运动约一半天数，穴位和经络交替约各占1/4 */
     private int calculateTotalTasks(int cycleDays) {
         int total = 0;
         for (int day = 0; day < cycleDays; day++) {
             total += 2; // 饮食 + 生活
             if (day % 2 == 0) total++; // 运动
-            if (day % 4 < 2) total++;  // 穴位
+            if (day % 4 < 2) total++; // 穴位
             if (day % 4 >= 2) total++; // 经络
         }
         return total;
     }
 
-    /**
-     * 更新任务状态
-     */
+    /** 更新任务状态 */
     private void updateStatus(String taskId, int status, int progress, String result, String errorMessage) {
-        taskStore.updateProgress(taskId, status, progress,
-                PlanGenerationMessage.getMessage(progress), result, errorMessage);
+        taskStore.updateProgress(
+                taskId, status, progress, PlanGenerationMessage.getMessage(progress), result, errorMessage);
     }
 
-    /**
-     * 保存食材方案
-     */
+    /** 保存食材方案 */
     private String saveFoodPlan(String content, String tags, String constitutionCode, int season) {
         FoodPlan foodPlan = new FoodPlan();
         String id = (String) uuidKeyGeneratorUtil.generate(null, "id");
@@ -902,9 +933,7 @@ public class PlanGenerationServiceImpl implements IPlanGenerationService {
         return id;
     }
 
-    /**
-     * 保存运动方案
-     */
+    /** 保存运动方案 */
     private String saveExercisePlan(String content, String tags, String constitutionCode, int season) {
         ExercisePlan exercisePlan = new ExercisePlan();
         String id = (String) uuidKeyGeneratorUtil.generate(null, "id");
@@ -926,9 +955,7 @@ public class PlanGenerationServiceImpl implements IPlanGenerationService {
         return id;
     }
 
-    /**
-     * 保存穴位方案
-     */
+    /** 保存穴位方案 */
     private String saveAcupointPlan(String content, String tags, String constitutionCode, int season) {
         AcupointPlan acupointPlan = new AcupointPlan();
         String id = (String) uuidKeyGeneratorUtil.generate(null, "id");
@@ -950,9 +977,7 @@ public class PlanGenerationServiceImpl implements IPlanGenerationService {
         return id;
     }
 
-    /**
-     * 保存经络方案
-     */
+    /** 保存经络方案 */
     private String saveMeridianPlan(String content, String tags, String constitutionCode, int season) {
         MeridianPlan meridianPlan = new MeridianPlan();
         String id = (String) uuidKeyGeneratorUtil.generate(null, "id");
@@ -974,9 +999,7 @@ public class PlanGenerationServiceImpl implements IPlanGenerationService {
         return id;
     }
 
-    /**
-     * 保存生活方案
-     */
+    /** 保存生活方案 */
     private String saveLifestylePlan(String content, String tags, String constitutionCode, int season) {
         LifestylePlan lifestylePlan = new LifestylePlan();
         String id = (String) uuidKeyGeneratorUtil.generate(null, "id");
@@ -998,9 +1021,7 @@ public class PlanGenerationServiceImpl implements IPlanGenerationService {
         return id;
     }
 
-    /**
-     * 更新分类方案的用户方案ID
-     */
+    /** 更新分类方案的用户方案ID */
     private void updateCategoryPlanId(String planId, String userPlanId) {
         if (planId == null) return;
         // 根据ID前缀判断类型并更新（简化处理）
@@ -1035,22 +1056,24 @@ public class PlanGenerationServiceImpl implements IPlanGenerationService {
         }
     }
 
-    /**
-     * 完整方案生成结果包装类
-     */
+    /** 完整方案生成结果包装类 */
     private static class PlanGenerateResult {
-        String foodContent, foodTags;
-        String exerciseContent, exerciseTags;
-        String acupointContent, acupointTags;
-        String meridianContent, meridianTags;
-        String lifestyleContent, lifestyleTags;
-        String planTitle, planTags;
+        String foodContent;
+        String foodTags;
+        String exerciseContent;
+        String exerciseTags;
+        String acupointContent;
+        String acupointTags;
+        String meridianContent;
+        String meridianTags;
+        String lifestyleContent;
+        String lifestyleTags;
+        String planTitle;
+        String planTags;
         String dailyFocuses;
     }
 
-    /**
-     * 从原始AI响应中提取think标签之后的最终回复内容
-     */
+    /** 从原始AI响应中提取think标签之后的最终回复内容 */
     private String extractFinalResponse(String rawContent) {
         if (rawContent == null || rawContent.isEmpty()) {
             return rawContent;

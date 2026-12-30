@@ -1,8 +1,7 @@
 package com.taolife.fee.param;
 
-import lombok.Data;
-
 import java.io.Serializable;
+import lombok.Data;
 
 /**
  * 广告日志分页查询参数

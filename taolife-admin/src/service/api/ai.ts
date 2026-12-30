@@ -3,25 +3,37 @@ import { request } from '../http'
 // ==================== 会话管理 ====================
 
 export function getSessionPage(params: Entity.SessionPageAdminParam) {
-  return request.Get<Service.ResponseResult<Api.PageResult<Entity.SessionAdminVO>>>('/api/ai/admin/chat/getSessionPage', { params })
+  return request.Get<Service.ResponseResult<Api.PageResult<Entity.SessionAdminVO>>>(
+    '/api/ai/admin/chat/getSessionPage',
+    { params },
+  )
 }
 
 export function getSessionDetail(sessionId: string) {
-  return request.Get<Service.ResponseResult<Entity.SessionDetailAdminVO>>('/api/ai/admin/chat/getSessionDetail', { params: { sessionId } })
+  return request.Get<Service.ResponseResult<Entity.SessionDetailAdminVO>>('/api/ai/admin/chat/getSessionDetail', {
+    params: { sessionId },
+  })
 }
 
 export function removeSession(sessionId: string) {
-  return request.Post<Service.ResponseResult<void>>('/api/ai/admin/chat/removeSession', undefined, { params: { sessionId } })
+  return request.Post<Service.ResponseResult<void>>('/api/ai/admin/chat/removeSession', undefined, {
+    params: { sessionId },
+  })
 }
 
 // ==================== 敏感词管理 ====================
 
 export function getSensitiveWordPage(params: Entity.SensitiveWordPageParam) {
-  return request.Get<Service.ResponseResult<Api.PageResult<Entity.SensitiveWordVO>>>('/api/ai/admin/sensitive/getSensitiveWordPage', { params })
+  return request.Get<Service.ResponseResult<Api.PageResult<Entity.SensitiveWordVO>>>(
+    '/api/ai/admin/sensitive/getSensitiveWordPage',
+    { params },
+  )
 }
 
 export function getSensitiveWordDetail(id: string) {
-  return request.Get<Service.ResponseResult<Entity.SensitiveWordVO>>('/api/ai/admin/sensitive/getSensitiveWordDetail', { params: { id } })
+  return request.Get<Service.ResponseResult<Entity.SensitiveWordVO>>('/api/ai/admin/sensitive/getSensitiveWordDetail', {
+    params: { id },
+  })
 }
 
 export function createSensitiveWord(data: Entity.SensitiveWordSaveParam) {
@@ -33,29 +45,42 @@ export function modifySensitiveWordInfo(data: Entity.SensitiveWordSaveParam) {
 }
 
 export function removeSensitiveWord(id: string) {
-  return request.Post<Service.ResponseResult<void>>('/api/ai/admin/sensitive/removeSensitiveWord', undefined, { params: { id } })
+  return request.Post<Service.ResponseResult<void>>('/api/ai/admin/sensitive/removeSensitiveWord', undefined, {
+    params: { id },
+  })
 }
 
 export function modifySensitiveWordStatus(id: string, isEnabled: 0 | 1) {
-  return request.Post<Service.ResponseResult<void>>('/api/ai/admin/sensitive/modifySensitiveWordStatus', undefined, { params: { id, isEnabled } })
+  return request.Post<Service.ResponseResult<void>>('/api/ai/admin/sensitive/modifySensitiveWordStatus', undefined, {
+    params: { id, isEnabled },
+  })
 }
 
 export function importSensitiveWords(file: File) {
   const formData = new FormData()
   formData.append('file', file)
-  return request.Post<Service.ResponseResult<Entity.ImportResultVO>>('/api/ai/admin/sensitive/importSensitiveWords', formData, {
-    headers: { 'Content-Type': 'multipart/form-data' }
-  })
+  return request.Post<Service.ResponseResult<Entity.ImportResultVO>>(
+    '/api/ai/admin/sensitive/importSensitiveWords',
+    formData,
+    {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    },
+  )
 }
 
 // ==================== 分类规则管理 ====================
 
 export function getQuestionRulePage(params: Entity.QuestionRulePageParam) {
-  return request.Get<Service.ResponseResult<Api.PageResult<Entity.QuestionRuleVO>>>('/api/ai/admin/rule/getQuestionRulePage', { params })
+  return request.Get<Service.ResponseResult<Api.PageResult<Entity.QuestionRuleVO>>>(
+    '/api/ai/admin/rule/getQuestionRulePage',
+    { params },
+  )
 }
 
 export function getQuestionRuleDetail(id: string) {
-  return request.Get<Service.ResponseResult<Entity.QuestionRuleVO>>('/api/ai/admin/rule/getQuestionRuleDetail', { params: { id } })
+  return request.Get<Service.ResponseResult<Entity.QuestionRuleVO>>('/api/ai/admin/rule/getQuestionRuleDetail', {
+    params: { id },
+  })
 }
 
 export function createQuestionRule(data: Entity.QuestionRuleSaveParam) {
@@ -67,29 +92,41 @@ export function modifyQuestionRuleInfo(data: Entity.QuestionRuleSaveParam) {
 }
 
 export function removeQuestionRule(id: string) {
-  return request.Post<Service.ResponseResult<void>>('/api/ai/admin/rule/removeQuestionRule', undefined, { params: { id } })
+  return request.Post<Service.ResponseResult<void>>('/api/ai/admin/rule/removeQuestionRule', undefined, {
+    params: { id },
+  })
 }
 
 export function modifyQuestionRuleStatus(id: string, isEnabled: 0 | 1) {
-  return request.Post<Service.ResponseResult<void>>('/api/ai/admin/rule/modifyQuestionRuleStatus', undefined, { params: { id, isEnabled } })
+  return request.Post<Service.ResponseResult<void>>('/api/ai/admin/rule/modifyQuestionRuleStatus', undefined, {
+    params: { id, isEnabled },
+  })
 }
 
 export function importQuestionRules(file: File) {
   const formData = new FormData()
   formData.append('file', file)
-  return request.Post<Service.ResponseResult<Entity.ImportResultVO>>('/api/ai/admin/rule/importQuestionRules', formData, {
-    headers: { 'Content-Type': 'multipart/form-data' }
-  })
+  return request.Post<Service.ResponseResult<Entity.ImportResultVO>>(
+    '/api/ai/admin/rule/importQuestionRules',
+    formData,
+    {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    },
+  )
 }
 
 // ==================== 文档管理 ====================
 
 export function getDocumentPage(params: Entity.KnowledgePageParam) {
-  return request.Get<Service.ResponseResult<Api.PageResult<Entity.KnowledgeVO>>>('/api/ai/admin/doc/getDocumentPage', { params })
+  return request.Get<Service.ResponseResult<Api.PageResult<Entity.KnowledgeVO>>>('/api/ai/admin/doc/getDocumentPage', {
+    params,
+  })
 }
 
 export function getDocumentDetail(id: string) {
-  return request.Get<Service.ResponseResult<Entity.KnowledgeVO>>('/api/ai/admin/doc/getDocumentDetail', { params: { id } })
+  return request.Get<Service.ResponseResult<Entity.KnowledgeVO>>('/api/ai/admin/doc/getDocumentDetail', {
+    params: { id },
+  })
 }
 
 export function createDocument(data: Entity.KnowledgeSaveParam) {
@@ -107,11 +144,16 @@ export function removeDocument(id: string) {
 // ==================== AI模型厂商管理 ====================
 
 export function getAiProviderPage(params: Entity.AiProviderPageParam) {
-  return request.Get<Service.ResponseResult<Api.PageResult<Entity.AiProviderVO>>>('/api/ai/admin/provider/getProviderPage', { params })
+  return request.Get<Service.ResponseResult<Api.PageResult<Entity.AiProviderVO>>>(
+    '/api/ai/admin/provider/getProviderPage',
+    { params },
+  )
 }
 
 export function getAiProviderDetail(id: string) {
-  return request.Get<Service.ResponseResult<Entity.AiProviderVO>>('/api/ai/admin/provider/getProviderDetail', { params: { id } })
+  return request.Get<Service.ResponseResult<Entity.AiProviderVO>>('/api/ai/admin/provider/getProviderDetail', {
+    params: { id },
+  })
 }
 
 export function createAiProvider(data: Entity.AiProviderSaveParam) {
@@ -131,13 +173,17 @@ export function modifyAiProviderStatus(id: string, status: 0 | 1) {
 }
 
 export function getEnabledAiProviderList(providerType?: string) {
-  return request.Get<Service.ResponseResult<Entity.AiProviderVO[]>>('/api/ai/admin/provider/getEnabledProviderList', { params: { providerType } })
+  return request.Get<Service.ResponseResult<Entity.AiProviderVO[]>>('/api/ai/admin/provider/getEnabledProviderList', {
+    params: { providerType },
+  })
 }
 
 // ==================== AI模型管理 ====================
 
 export function getAiModelPage(params: Entity.AiModelPageParam) {
-  return request.Get<Service.ResponseResult<Api.PageResult<Entity.AiModelVO>>>('/api/ai/admin/model/getModelPage', { params })
+  return request.Get<Service.ResponseResult<Api.PageResult<Entity.AiModelVO>>>('/api/ai/admin/model/getModelPage', {
+    params,
+  })
 }
 
 export function getAiModelDetail(id: string) {
@@ -161,21 +207,30 @@ export function modifyAiModelStatus(id: string, status: 0 | 1) {
 }
 
 export function getAiModelByCode(modelCode: string) {
-  return request.Get<Service.ResponseResult<Entity.AiModelVO>>('/api/ai/admin/model/getModelByCode', { params: { modelCode } })
+  return request.Get<Service.ResponseResult<Entity.AiModelVO>>('/api/ai/admin/model/getModelByCode', {
+    params: { modelCode },
+  })
 }
 
 export function getAiModelListByProviderId(providerId: string) {
-  return request.Get<Service.ResponseResult<Entity.AiModelVO[]>>('/api/ai/admin/model/getModelListByProviderId', { params: { providerId } })
+  return request.Get<Service.ResponseResult<Entity.AiModelVO[]>>('/api/ai/admin/model/getModelListByProviderId', {
+    params: { providerId },
+  })
 }
 
 // ==================== AI提示词模板管理 ====================
 
 export function getAiPromptTemplatePage(params: Entity.AiPromptTemplatePageParam) {
-  return request.Get<Service.ResponseResult<Api.PageResult<Entity.AiPromptTemplateVO>>>('/api/ai/admin/prompt/getTemplatePage', { params })
+  return request.Get<Service.ResponseResult<Api.PageResult<Entity.AiPromptTemplateVO>>>(
+    '/api/ai/admin/prompt/getTemplatePage',
+    { params },
+  )
 }
 
 export function getAiPromptTemplateDetail(id: string) {
-  return request.Get<Service.ResponseResult<Entity.AiPromptTemplateVO>>('/api/ai/admin/prompt/getTemplateDetail', { params: { id } })
+  return request.Get<Service.ResponseResult<Entity.AiPromptTemplateVO>>('/api/ai/admin/prompt/getTemplateDetail', {
+    params: { id },
+  })
 }
 
 export function createAiPromptTemplate(data: Entity.AiPromptTemplateSaveParam) {
@@ -195,21 +250,30 @@ export function modifyAiPromptTemplateStatus(id: string, status: 0 | 1) {
 }
 
 export function getAiPromptTemplateByCode(templateCode: string) {
-  return request.Get<Service.ResponseResult<Entity.AiPromptTemplateVO>>('/api/ai/admin/prompt/getTemplateByCode', { params: { templateCode } })
+  return request.Get<Service.ResponseResult<Entity.AiPromptTemplateVO>>('/api/ai/admin/prompt/getTemplateByCode', {
+    params: { templateCode },
+  })
 }
 
-export function renderAiPromptTemplate(templateCode: string, variables: Record<string, any>) {
-  return request.Post<Service.ResponseResult<string>>('/api/ai/admin/prompt/render', variables, { params: { templateCode } })
+export function renderAiPromptTemplate(templateCode: string, variables: Record<string, unknown>) {
+  return request.Post<Service.ResponseResult<string>>('/api/ai/admin/prompt/render', variables, {
+    params: { templateCode },
+  })
 }
 
 // ==================== AI场景配置管理 ====================
 
 export function getAiSceneConfigPage(params: Entity.AiSceneConfigPageParam) {
-  return request.Get<Service.ResponseResult<Api.PageResult<Entity.AiSceneConfigVO>>>('/api/ai/admin/scene/getScenePage', { params })
+  return request.Get<Service.ResponseResult<Api.PageResult<Entity.AiSceneConfigVO>>>(
+    '/api/ai/admin/scene/getScenePage',
+    { params },
+  )
 }
 
 export function getAiSceneConfigDetail(id: string) {
-  return request.Get<Service.ResponseResult<Entity.AiSceneConfigVO>>('/api/ai/admin/scene/getSceneDetail', { params: { id } })
+  return request.Get<Service.ResponseResult<Entity.AiSceneConfigVO>>('/api/ai/admin/scene/getSceneDetail', {
+    params: { id },
+  })
 }
 
 export function createAiSceneConfig(data: Entity.AiSceneConfigSaveParam) {
@@ -229,7 +293,9 @@ export function modifyAiSceneConfigStatus(id: string, status: 0 | 1) {
 }
 
 export function getAiSceneConfigByCode(sceneCode: string) {
-  return request.Get<Service.ResponseResult<Entity.AiSceneConfigVO>>('/api/ai/admin/scene/getSceneByCode', { params: { sceneCode } })
+  return request.Get<Service.ResponseResult<Entity.AiSceneConfigVO>>('/api/ai/admin/scene/getSceneByCode', {
+    params: { sceneCode },
+  })
 }
 
 export function getEnabledAiSceneConfigList() {
@@ -239,11 +305,16 @@ export function getEnabledAiSceneConfigList() {
 // ==================== AI厂商端点配置管理 ====================
 
 export function getAiProviderEndpointPage(params: Entity.AiProviderEndpointPageParam) {
-  return request.Get<Service.ResponseResult<Api.PageResult<Entity.AiProviderEndpointVO>>>('/api/ai/admin/endpoint/getEndpointPage', { params })
+  return request.Get<Service.ResponseResult<Api.PageResult<Entity.AiProviderEndpointVO>>>(
+    '/api/ai/admin/endpoint/getEndpointPage',
+    { params },
+  )
 }
 
 export function getAiProviderEndpointDetail(id: string) {
-  return request.Get<Service.ResponseResult<Entity.AiProviderEndpointVO>>('/api/ai/admin/endpoint/getEndpointDetail', { params: { id } })
+  return request.Get<Service.ResponseResult<Entity.AiProviderEndpointVO>>('/api/ai/admin/endpoint/getEndpointDetail', {
+    params: { id },
+  })
 }
 
 export function createAiProviderEndpoint(data: Entity.AiProviderEndpointSaveParam) {
@@ -263,9 +334,15 @@ export function modifyAiProviderEndpointStatus(id: string, status: 0 | 1) {
 }
 
 export function getAiProviderEndpointListByProvider(providerId: string) {
-  return request.Get<Service.ResponseResult<Entity.AiProviderEndpointVO[]>>('/api/ai/admin/endpoint/getEndpointListByProviderId', { params: { providerId } })
+  return request.Get<Service.ResponseResult<Entity.AiProviderEndpointVO[]>>(
+    '/api/ai/admin/endpoint/getEndpointListByProviderId',
+    { params: { providerId } },
+  )
 }
 
 export function getAiProviderEndpointByType(providerId: string, endpointType: string) {
-  return request.Get<Service.ResponseResult<Entity.AiProviderEndpointVO>>('/api/ai/admin/endpoint/getEndpointByProviderIdAndType', { params: { providerId, endpointType } })
+  return request.Get<Service.ResponseResult<Entity.AiProviderEndpointVO>>(
+    '/api/ai/admin/endpoint/getEndpointByProviderIdAndType',
+    { params: { providerId, endpointType } },
+  )
 }

@@ -1,11 +1,15 @@
 package com.taolife.common.security;
 
+import com.nimbusds.jose.jwk.source.ImmutableSecret;
+import com.nimbusds.jose.jwk.source.JWKSource;
+import com.nimbusds.jose.proc.SecurityContext;
+import com.taolife.common.properties.SecurityProperties;
 import javax.crypto.spec.SecretKeySpec;
-
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -13,6 +17,7 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
@@ -23,20 +28,9 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.session.HttpSessionEventPublisher;
-import org.springframework.security.config.http.SessionCreationPolicy;
-
 import tools.jackson.databind.ObjectMapper;
-import com.nimbusds.jose.jwk.source.ImmutableSecret;
-import com.nimbusds.jose.jwk.source.JWKSource;
-import com.nimbusds.jose.proc.SecurityContext;
-import com.taolife.common.properties.SecurityProperties;
 
-import lombok.extern.slf4j.Slf4j;
-
-/**
- * 安全配置类
- * 认证绕过统一通过@AuthSkip注解实现
- */
+/** 安全配置类 认证绕过统一通过@AuthSkip注解实现 */
 @Slf4j
 @Configuration
 @EnableWebSecurity
@@ -78,59 +72,57 @@ public class SecurityConfig {
     /**
      * JWT认证过滤器
      *
-     * @param jwtManager        JWT管理器
-     * @param authSkipHandler   跳过认证处理器
+     * @param jwtManager JWT管理器
+     * @param authSkipHandler 跳过认证处理器
      * @return JWT认证过滤器
      */
     @Bean
     @ConditionalOnMissingBean
-    public JwtAuthenticationFilter jwtAuthenticationFilter(JwtManager jwtManager,
-            AuthSkipHandler authSkipHandler) {
+    public JwtAuthenticationFilter jwtAuthenticationFilter(JwtManager jwtManager, AuthSkipHandler authSkipHandler) {
         log.debug("创建jwtAuthenticationFilter");
         return new JwtAuthenticationFilter(jwtManager, new ObjectMapper(), authSkipHandler);
     }
 
     /**
-     * 安全过滤链
-     * 禁用CSRF、CORS配置、会话管理、JWT认证过滤器注入
+     * 安全过滤链 禁用CSRF、CORS配置、会话管理、JWT认证过滤器注入
      *
-     * @param http               HTTP安全配置
+     * @param http HTTP安全配置
      * @param stringRedisTemplate Redis模板
-     * @param authSkipHandler    跳过认证处理器
+     * @param authSkipHandler 跳过认证处理器
      * @return 安全过滤链
      */
     @Bean
     @ConditionalOnMissingBean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, StringRedisTemplate stringRedisTemplate,
-            AuthSkipHandler authSkipHandler) throws Exception {
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http, StringRedisTemplate stringRedisTemplate, AuthSkipHandler authSkipHandler)
+            throws Exception {
         if (!securityProperties.isEnabled()) {
             log.info("安全配置未启用，允许所有请求");
-            return http.authorizeHttpRequests(auth -> auth.anyRequest().permitAll()).build();
+            return http.authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
+                    .build();
         }
 
         log.debug("配置安全过滤链");
 
         JwtManager jwtManager = jwtManager(stringRedisTemplate);
 
-        http
-                .csrf(AbstractHttpConfigurer::disable)
+        http.csrf(AbstractHttpConfigurer::disable)
                 .cors(cors -> cors.configure(http))
-                .securityContext(context -> context
-                        .securityContextRepository(new HttpSessionSecurityContextRepository()))
-                .sessionManagement(session -> session
-                        .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
+                .securityContext(
+                        context -> context.securityContextRepository(new HttpSessionSecurityContextRepository()))
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
                 .httpBasic(AbstractHttpConfigurer::disable)
-                .exceptionHandling(exception -> exception
-                        .accessDeniedHandler(new AsyncAccessDeniedHandler()))
-                .addFilterBefore(jwtAuthenticationFilter(jwtManager, authSkipHandler),
+                .exceptionHandling(exception -> exception.accessDeniedHandler(new AsyncAccessDeniedHandler()))
+                .addFilterBefore(
+                        jwtAuthenticationFilter(jwtManager, authSkipHandler),
                         UsernamePasswordAuthenticationFilter.class)
-                .addFilterBefore(apiEncryptionFilter != null ? apiEncryptionFilter :
-                        (request, response, chain) -> chain.doFilter(request, response),
+                .addFilterBefore(
+                        apiEncryptionFilter != null
+                                ? apiEncryptionFilter
+                                : (request, response, chain) -> chain.doFilter(request, response),
                         JwtAuthenticationFilter.class)
-                .addFilterAfter(rateLimitFilter(stringRedisTemplate),
-                        JwtAuthenticationFilter.class)
-                .authorizeHttpRequests(authorize -> authorize
-                        .anyRequest().authenticated());
+                .addFilterAfter(rateLimitFilter(stringRedisTemplate), JwtAuthenticationFilter.class)
+                .authorizeHttpRequests(authorize -> authorize.anyRequest().authenticated());
 
         return http.build();
     }
@@ -215,7 +207,8 @@ public class SecurityConfig {
     @Bean
     @ConditionalOnMissingBean
     public RateLimitFilter rateLimitFilter(StringRedisTemplate stringRedisTemplate) {
-        log.debug("创建RateLimitFilter，IP限流: {}, 用户限流: {}, 认证限流: {}",
+        log.debug(
+                "创建RateLimitFilter，IP限流: {}, 用户限流: {}, 认证限流: {}",
                 securityProperties.getRateLimitConfig().getIpLimit(),
                 securityProperties.getRateLimitConfig().getUserLimit(),
                 securityProperties.getRateLimitConfig().getAuthLimit());

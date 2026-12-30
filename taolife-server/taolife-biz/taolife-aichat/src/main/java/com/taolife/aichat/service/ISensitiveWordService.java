@@ -27,33 +27,21 @@ public interface ISensitiveWordService {
      */
     SensitiveWordResult detectWithContext(String text, String context);
 
-    /**
-     * 初始化敏感词库（启动时加载到内存）
-     */
+    /** 初始化敏感词库（启动时加载到内存） */
     void initSensitiveWords();
 
-    /**
-     * 敏感词检测结果
-     */
+    /** 敏感词检测结果 */
     class SensitiveWordResult {
-        /**
-         * 是否包含敏感词
-         */
+        /** 是否包含敏感词 */
         private boolean hasSensitiveWord;
 
-        /**
-         * 匹配的敏感词列表
-         */
+        /** 匹配的敏感词列表 */
         private List<MatchedWord> matchedWords;
 
-        /**
-         * 严重程度：1-低，2-中，3-高
-         */
+        /** 严重程度：1-低，2-中，3-高 */
         private int severity;
 
-        /**
-         * 建议的处理方式：1-拒绝回答，2-替换，3-警告
-         */
+        /** 建议的处理方式：1-拒绝回答，2-替换，3-警告 */
         private int actionType;
 
         public boolean hasSensitiveWord() {
@@ -89,38 +77,24 @@ public interface ISensitiveWordService {
         }
     }
 
-    /**
-     * 匹配的敏感词
-     */
+    /** 匹配的敏感词 */
     class MatchedWord {
-        /**
-         * 敏感词
-         */
+        /** 敏感词 */
         private String word;
 
-        /**
-         * 敏感词类型：1-医疗诊断，2-政治敏感，3-不当内容
-         */
+        /** 敏感词类型：1-医疗诊断，2-政治敏感，3-不当内容 */
         private int wordType;
 
-        /**
-         * 严重程度：1-低，2-中，3-高
-         */
+        /** 严重程度：1-低，2-中，3-高 */
         private int severity;
 
-        /**
-         * 位置起始索引
-         */
+        /** 位置起始索引 */
         private int startIndex;
 
-        /**
-         * 位置结束索引
-         */
+        /** 位置结束索引 */
         private int endIndex;
 
-        /**
-         * 是否为误报
-         */
+        /** 是否为误报 */
         private boolean isFalsePositive;
 
         public String getWord() {

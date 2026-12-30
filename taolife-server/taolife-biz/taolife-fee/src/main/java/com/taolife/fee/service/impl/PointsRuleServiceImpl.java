@@ -9,13 +9,12 @@ import com.taolife.fee.mapper.PointsRuleMapper;
 import com.taolife.fee.param.PointsRuleSaveParam;
 import com.taolife.fee.service.IPointsRuleService;
 import com.taolife.fee.vo.PointsRuleAdminVO;
+import java.time.LocalDateTime;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
-import java.util.List;
 
 /**
  * 积分规则服务实现
@@ -77,17 +76,17 @@ public class PointsRuleServiceImpl implements IPointsRuleService {
     /**
      * 分页查询积分规则
      *
-     * @param pageNo   页码
+     * @param pageNo 页码
      * @param pageSize 每页条数
      * @return 积分规则分页结果
      */
     @Override
     public PageResult<PointsRuleAdminVO> getRulePage(Integer pageNo, Integer pageSize) {
-        QueryWrapper query = QueryWrapper.create()
-            .orderBy(PointsRule::getSortOrder, true)
-            .orderBy(PointsRule::getCreateTime, false);
+        QueryWrapper query =
+                QueryWrapper.create().orderBy(PointsRule::getSortOrder, true).orderBy(PointsRule::getCreateTime, false);
         com.mybatisflex.core.paginate.Page<PointsRule> page = pointsRuleMapper.paginate(pageNo, pageSize, query);
-        List<PointsRuleAdminVO> voList = page.getRecords().stream().map(this::toVO).toList();
+        List<PointsRuleAdminVO> voList =
+                page.getRecords().stream().map(this::toVO).toList();
         return new PageResult<>(voList, pageNo, pageSize, page.getTotalRow());
     }
 
@@ -133,7 +132,7 @@ public class PointsRuleServiceImpl implements IPointsRuleService {
     /**
      * 修改积分规则
      *
-     * @param id    规则ID
+     * @param id 规则ID
      * @param param 积分规则保存参数
      */
     @Override
@@ -177,7 +176,7 @@ public class PointsRuleServiceImpl implements IPointsRuleService {
     /**
      * 修改积分规则启用状态
      *
-     * @param id        规则ID
+     * @param id 规则ID
      * @param isEnabled 是否启用：0-否，1-是
      */
     @Override

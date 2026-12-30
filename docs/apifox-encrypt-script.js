@@ -5,8 +5,7 @@
  * 1. 将此脚本内容复制到 Apifox 的「前置脚本」中
  * 2. 在环境变量中设置：
  *    - BASE_URL: 服务端地址（如 http://localhost:35515）
- *    - HMAC_SECRET: HMAC签名密钥
- * 3. 正常编写请求，脚本会自动加密请求体并添加签名头
+ * 3. 正常编写请求，脚本会自动加密请求体并添加签名头（HMAC 密钥为本次请求随机生成的 AES 密钥）
  *
  * 后置脚本放在底部的 decryptResponse() 调用处
  */
@@ -15,7 +14,6 @@ const crypto = require('crypto');
 
 // ==================== 配置 ====================
 const BASE_URL = apt.environment.get('BASE_URL') || 'http://localhost:35515';
-const HMAC_SECRET = apt.environment.get('HMAC_SECRET') || '';
 
 // ==================== 工具函数 ====================
 
@@ -90,8 +88,8 @@ function aesGcmDecrypt(combinedBase64, key) {
 /**
  * HMAC-SHA256 签名
  */
-function hmacSign(content) {
-  return crypto.createHmac('sha256', HMAC_SECRET).update(content).digest('base64');
+function hmacSign(content, secret) {
+  return crypto.createHmac('sha256', secret).update(content).digest('base64');
 }
 
 // ==================== 前置脚本（加密请求） ====================
@@ -118,7 +116,7 @@ async function encryptRequestBody() {
 
   // 构建签名
   const signContent = `${timestamp}\n${nonce}\n${method}\n${path}\n${encryptedBody}`;
-  const sign = hmacSign(signContent);
+  const sign = hmacSign(signContent, aesKey.toString('base64'));
 
   // 设置请求头和请求体
   apt.request.setHeader('X-Encrypt-Key', encryptedKey);

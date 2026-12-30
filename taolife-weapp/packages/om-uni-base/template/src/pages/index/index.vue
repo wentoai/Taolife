@@ -21,7 +21,6 @@
 import { ref } from 'vue'
 import { isAuth, enAuth, launchSilentLogin, checkLocalAuthState } from '@/utils/authManager'
 import { useListLoader } from '@om/uni-base'
-import { getArticleList } from '@/api/example'
 
 const title = ref('OM Uni-Base Template')
 const authed = ref(false)

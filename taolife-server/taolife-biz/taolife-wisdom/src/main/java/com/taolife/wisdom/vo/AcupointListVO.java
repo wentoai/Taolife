@@ -1,12 +1,10 @@
 package com.taolife.wisdom.vo;
 
+import java.io.Serializable;
 import lombok.Data;
 
-import java.io.Serializable;
-
 /**
- * 穴位列表VO
- * 用于返回穴位列表数据
+ * 穴位列表VO 用于返回穴位列表数据
  *
  * @author 文二
  * @date 2026-03-24

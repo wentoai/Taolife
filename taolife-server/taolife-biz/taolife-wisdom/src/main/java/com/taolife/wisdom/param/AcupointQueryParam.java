@@ -5,8 +5,7 @@ import jakarta.validation.constraints.Min;
 import lombok.Data;
 
 /**
- * 穴位查询参数
- * 用于分页查询穴位列表
+ * 穴位查询参数 用于分页查询穴位列表
  *
  * @author 文二
  * @date 2026-03-24

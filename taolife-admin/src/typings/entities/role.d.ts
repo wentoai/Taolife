@@ -13,6 +13,8 @@ namespace Entity {
     description?: string
     /** 禁用标记（0：启用，1：禁用） */
     isDisabled?: 0 | 1
+    /** 权限ID列表 */
+    permissionIds?: string[]
     /** 创建时间 */
     createTime?: string
   }

@@ -1,6 +1,5 @@
 <template>
   <view class="page-container">
-
     <!-- 顶部导航栏 -->
     <TLTopBar title="体质辨识" :show-back="false">
       <template #left>
@@ -16,12 +15,7 @@
     </TLTopBar>
 
     <!-- 加载失败组件 -->
-    <TLReload
-      v-if="loadFailed"
-      title="加载失败"
-      description="无法获取测评结果，请稍后重试"
-      @reload="loadResult"
-    />
+    <TLReload v-if="loadFailed" title="加载失败" description="无法获取测评结果，请稍后重试" @reload="loadResult" />
 
     <!-- 正在加载 -->
     <view v-if="isLoading && !loadFailed" class="loading-state">
@@ -30,7 +24,6 @@
 
     <!-- 主内容区 -->
     <view v-if="!isLoading && !loadFailed" class="content-area" :style="{ paddingTop: contentPaddingTop + 'px' }">
-
       <!-- 页面头部 -->
       <view class="page-header">
         <text class="page-title">体质辨识</text>
@@ -40,7 +33,9 @@
       <!-- 介绍卡片 -->
       <view class="intro-card">
         <text class="intro-title">什么是体质？</text>
-        <text class="intro-text">体质是人体在先天禀赋和后天调养基础上形成的相对稳定的生理特性和病理倾向。中医将体质分为九种类型，不同体质有不同的养生方法。</text>
+        <text class="intro-text"
+          >体质是人体在先天禀赋和后天调养基础上形成的相对稳定的生理特性和病理倾向。中医将体质分为九种类型，不同体质有不同的养生方法。</text
+        >
       </view>
 
       <!-- 结果展示区 -->
@@ -54,11 +49,7 @@
         </view>
 
         <view class="result-card">
-          <view
-            v-for="section in resultSections"
-            :key="section.key"
-            class="result-section"
-          >
+          <view v-for="section in resultSections" :key="section.key" class="result-section">
             <text class="section-title">{{ section.title }}</text>
             <text class="section-content">{{ section.content }}</text>
           </view>
@@ -77,7 +68,6 @@
         button-text="开始测评"
         @click="goToQuestionnaire"
       />
-
     </view>
   </view>
 </template>
@@ -94,12 +84,14 @@ import { enAuth } from '@/utils/authManager'
 import { getLatestResult } from '@/api/wisdom/constitution'
 import type { ConstitutionResult } from '@/types/biz/ai/constitution'
 
-
 const { contentPaddingTop } = usePageLayout()
 
-const { data: result, isLoading, loadFailed, load: loadResult } = useDetailLoader<ConstitutionResult>(
-  () => getLatestResult()
-)
+const {
+  data: result,
+  isLoading,
+  loadFailed,
+  load: loadResult,
+} = useDetailLoader<ConstitutionResult>(() => getLatestResult())
 
 // 判断是否有有效结果
 const hasResult = computed(() => {
@@ -119,7 +111,7 @@ const resultSections = computed(() => {
     { key: 'acupointGuidance', title: '穴位保健', content: result.value?.acupointGuidance },
   ]
 
-  return sections.filter(s => s.content)
+  return sections.filter((s) => s.content)
 })
 
 // 页面加载
@@ -144,14 +136,14 @@ const goBack = () => {
 // 跳转到历史记录页面
 const goToHistory = () => {
   uni.navigateTo({
-    url: '/pages/wisdom/constitution/AssessHistory'
+    url: '/pages/wisdom/constitution/AssessHistory',
   })
 }
 
 // 跳转到问卷页面
 const goToQuestionnaire = () => {
   uni.navigateTo({
-    url: '/pages/wisdom/constitution/AssessQuestionnaire'
+    url: '/pages/wisdom/constitution/AssessQuestionnaire',
   })
 }
 </script>
@@ -332,5 +324,4 @@ const goToQuestionnaire = () => {
   height: 44rpx;
   color: $tf-gray-900;
 }
-
 </style>

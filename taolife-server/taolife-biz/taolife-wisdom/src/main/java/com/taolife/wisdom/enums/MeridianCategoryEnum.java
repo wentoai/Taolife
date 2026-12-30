@@ -4,8 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
- * 经络分类枚举
- * 1-十二正经，2-奇经八脉
+ * 经络分类枚举 1-十二正经，2-奇经八脉
  *
  * @author 文二
  * @date 2026-03-24
@@ -14,24 +13,16 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum MeridianCategoryEnum {
 
-    /**
-     * 十二正经
-     */
+    /** 十二正经 */
     REGULAR_MERIDIAN(1, "十二正经"),
 
-    /**
-     * 奇经八脉
-     */
+    /** 奇经八脉 */
     EXTRA_MERIDIAN(2, "奇经八脉");
 
-    /**
-     * 分类值
-     */
+    /** 分类值 */
     private final Integer value;
 
-    /**
-     * 分类名称
-     */
+    /** 分类名称 */
     private final String name;
 
     /**

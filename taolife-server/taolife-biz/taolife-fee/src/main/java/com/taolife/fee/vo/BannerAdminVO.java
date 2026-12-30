@@ -1,9 +1,8 @@
 package com.taolife.fee.vo;
 
-import lombok.Data;
-
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import lombok.Data;
 
 /**
  * 管理端轮播VO
@@ -16,63 +15,39 @@ public class BannerAdminVO implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    /**
-     * 轮播ID
-     */
+    /** 轮播ID */
     private String id;
 
-    /**
-     * 标题
-     */
+    /** 标题 */
     private String title;
 
-    /**
-     * 副标题
-     */
+    /** 副标题 */
     private String subtitle;
 
-    /**
-     * 图片URL
-     */
+    /** 图片URL */
     private String imageUrl;
 
-    /**
-     * 链接类型
-     */
+    /** 链接类型 */
     private Integer linkType;
 
-    /**
-     * 链接URL
-     */
+    /** 链接URL */
     private String linkUrl;
 
-    /**
-     * 排序号
-     */
+    /** 排序号 */
     private Integer sortOrder;
 
-    /**
-     * 状态
-     */
+    /** 状态 */
     private Integer status;
 
-    /**
-     * 开始时间
-     */
+    /** 开始时间 */
     private LocalDateTime startDate;
 
-    /**
-     * 结束时间
-     */
+    /** 结束时间 */
     private LocalDateTime endDate;
 
-    /**
-     * 创建时间
-     */
+    /** 创建时间 */
     private LocalDateTime createTime;
 
-    /**
-     * 更新时间
-     */
+    /** 更新时间 */
     private LocalDateTime updateTime;
 }

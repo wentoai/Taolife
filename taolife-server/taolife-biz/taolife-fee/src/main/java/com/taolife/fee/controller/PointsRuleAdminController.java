@@ -1,17 +1,21 @@
 package com.taolife.fee.controller;
 
-import org.springframework.security.access.prepost.PreAuthorize;
 import com.taolife.common.exception.ExceptionResult;
 import com.taolife.common.utils.PageResult;
 import com.taolife.fee.param.PointsRuleSaveParam;
 import com.taolife.fee.service.IPointsRuleService;
 import com.taolife.fee.vo.PointsRuleAdminVO;
 import jakarta.validation.Valid;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 积分规则管理控制器（管理员）
@@ -31,7 +35,7 @@ public class PointsRuleAdminController {
     /**
      * 分页查询积分规则
      *
-     * @param pageNo   页码
+     * @param pageNo 页码
      * @param pageSize 每页条数
      * @return 积分规则分页结果
      */
@@ -77,12 +81,13 @@ public class PointsRuleAdminController {
     /**
      * 修改积分规则
      *
-     * @param id    规则ID
+     * @param id 规则ID
      * @param param 积分规则保存参数
      * @return 操作结果
      */
     @PostMapping("/modifyRule")
-    public ExceptionResult<Void> modifyRule(@RequestParam("id") String id, @Valid @RequestBody PointsRuleSaveParam param) {
+    public ExceptionResult<Void> modifyRule(
+            @RequestParam("id") String id, @Valid @RequestBody PointsRuleSaveParam param) {
         pointsRuleService.modifyRule(id, param);
         return ExceptionResult.success();
     }
@@ -102,14 +107,13 @@ public class PointsRuleAdminController {
     /**
      * 修改积分规则启用状态
      *
-     * @param id        规则ID
+     * @param id 规则ID
      * @param isEnabled 是否启用：0-否，1-是
      * @return 操作结果
      */
     @PostMapping("/modifyRuleStatus")
     public ExceptionResult<Void> modifyRuleStatus(
-            @RequestParam("id") String id,
-            @RequestParam("isEnabled") Integer isEnabled) {
+            @RequestParam("id") String id, @RequestParam("isEnabled") Integer isEnabled) {
         pointsRuleService.modifyRuleStatus(id, isEnabled);
         return ExceptionResult.success();
     }

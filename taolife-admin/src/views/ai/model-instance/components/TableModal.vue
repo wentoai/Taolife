@@ -1,4 +1,5 @@
 <script setup lang="tsx">
+import type { FormInst } from 'naive-ui'
 import { useBoolean } from '@/hooks'
 import { createAiModel, getAiModelDetail, getEnabledAiProviderList, modifyAiModelInfo } from '@/service/api/ai'
 import { NButton, NForm, NFormItem, NInput, NInputNumber, NSelect, NSpace, NSwitch } from 'naive-ui'
@@ -16,7 +17,7 @@ const { bool: submitLoading, setTrue: startLoading, setFalse: endLoading } = use
 
 const modalType = ref<'add' | 'edit'>('add')
 const currentData = ref<Entity.AiModelVO | null>(null)
-const modalRef = ref()
+const modalRef = ref<FormInst | null>(null)
 
 const providerOptions = ref<{ label: string; value: string }[]>([])
 
@@ -47,7 +48,7 @@ const rules = {
 
 async function loadProviderOptions() {
   const res = await getEnabledAiProviderList()
-  providerOptions.value = res.data.map(item => ({
+  providerOptions.value = res.data.map((item) => ({
     label: `${item.providerName} (${item.providerCode})`,
     value: item.id,
   }))
@@ -121,7 +122,7 @@ async function loadDetail(id: string) {
 defineExpose({ openModal: open })
 
 async function handleSubmit() {
-  modalRef.value?.validate(async (errors: any) => {
+  modalRef.value?.validate(async (errors) => {
     if (errors) return
 
     startLoading()
@@ -156,20 +157,9 @@ function handleClose() {
     style="width: 600px"
     @close="handleClose"
   >
-    <n-form
-      ref="modalRef"
-      :model="formData"
-      :rules="rules"
-      label-placement="left"
-      label-width="120"
-    >
+    <n-form ref="modalRef" :model="formData" :rules="rules" label-placement="left" label-width="120">
       <n-form-item label="所属厂商" path="providerId">
-        <n-select
-          v-model:value="formData.providerId"
-          :options="providerOptions"
-          placeholder="请选择厂商"
-          filterable
-        />
+        <n-select v-model:value="formData.providerId" :options="providerOptions" placeholder="请选择厂商" filterable />
       </n-form-item>
       <n-form-item label="模型编码" path="modelCode">
         <n-input v-model:value="formData.modelCode" placeholder="如: glm-4-flash, gpt-4" />
@@ -191,16 +181,42 @@ function handleClose() {
         <n-switch v-model:value="formData.isDefault" :checked-value="1" :unchecked-value="0" />
       </n-form-item>
       <n-form-item label="温度参数">
-        <n-input-number v-model:value="formData.temperature" :min="0" :max="2" :step="0.1" placeholder="0-2，默认0.2" style="width: 100%" />
+        <n-input-number
+          v-model:value="formData.temperature"
+          :min="0"
+          :max="2"
+          :step="0.1"
+          placeholder="0-2，默认0.2"
+          style="width: 100%"
+        />
       </n-form-item>
       <n-form-item label="最大Token数">
-        <n-input-number v-model:value="formData.maxTokens" :min="1" :step="1000" placeholder="默认5000" style="width: 100%" />
+        <n-input-number
+          v-model:value="formData.maxTokens"
+          :min="1"
+          :step="1000"
+          placeholder="默认5000"
+          style="width: 100%"
+        />
       </n-form-item>
       <n-form-item label="Top-P参数">
-        <n-input-number v-model:value="formData.topP" :min="0" :max="1" :step="0.1" placeholder="可选" style="width: 100%" />
+        <n-input-number
+          v-model:value="formData.topP"
+          :min="0"
+          :max="1"
+          :step="0.1"
+          placeholder="可选"
+          style="width: 100%"
+        />
       </n-form-item>
       <n-form-item label="最大并发数">
-        <n-input-number v-model:value="formData.maxConcurrency" :min="0" :step="1" placeholder="0=不限" style="width: 100%" />
+        <n-input-number
+          v-model:value="formData.maxConcurrency"
+          :min="0"
+          :step="1"
+          placeholder="0=不限"
+          style="width: 100%"
+        />
       </n-form-item>
       <n-form-item label="支持思考模式">
         <n-switch v-model:value="formData.supportsThinking" :checked-value="1" :unchecked-value="0" />

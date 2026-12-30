@@ -1,12 +1,9 @@
 package com.taolife.common.utils;
 
+import com.mybatisflex.core.keygen.IKeyGenerator;
 import java.util.UUID;
 
-import com.mybatisflex.core.keygen.IKeyGenerator;
-
-/**
- * UUID主键生成器
- */
+/** UUID主键生成器 */
 public class UUIDKeyGeneratorUtil implements IKeyGenerator {
     @Override
     public Object generate(Object entity, String keyColumn) {

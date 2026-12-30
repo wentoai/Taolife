@@ -7,28 +7,21 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * 方案内容解析工具类
- * 从AI生成的Markdown内容中提取具体项目（食材、运动、穴位、经络、生活建议）
+ * 方案内容解析工具类 从AI生成的Markdown内容中提取具体项目（食材、运动、穴位、经络、生活建议）
  *
  * @author 文二
  * @date 2026-04-08
  */
 public class PlanContentParserUtil {
 
-    /**
-     * 编号列表项匹配模式：数字+标点+内容+可选分隔符+描述
-     * 匹配如 "1. 山药 - 健脾益气" 或 "1、山药：健脾益气" 或 "1.山药 健脾益气"
-     */
-    private static final Pattern ITEM_PATTERN = Pattern.compile(
-            "(?:^|\\n)\\s*(?:\\d+|[一二三四五六七八九十])[.、）)）]\\s*(.+?)(?:\\s*[-–—:：]\\s*.+?)?(?:\\n|$)"
-    );
+    /** 编号列表项匹配模式：数字+标点+内容+可选分隔符+描述 匹配如 "1. 山药 - 健脾益气" 或 "1、山药：健脾益气" 或 "1.山药 健脾益气" */
+    private static final Pattern ITEM_PATTERN =
+            Pattern.compile("(?:^|\\n)\\s*(?:\\d+|[一二三四五六七八九十])[.、）)）]\\s*(.+?)(?:\\s*[-–—:：]\\s*.+?)?(?:\\n|$)");
 
-    private PlanContentParserUtil() {
-    }
+    private PlanContentParserUtil() {}
 
     /**
-     * 从饮食方案Markdown中提取推荐食材名称
-     * 查找"推荐食材"章节下的编号列表
+     * 从饮食方案Markdown中提取推荐食材名称 查找"推荐食材"章节下的编号列表
      *
      * @param markdown AI生成的饮食方案Markdown内容
      * @return 提取到的食材名称列表
@@ -37,8 +30,7 @@ public class PlanContentParserUtil {
         if (markdown == null || markdown.isEmpty()) {
             return Collections.emptyList();
         }
-        List<String> items = extractItemsFromSection(markdown,
-                "推荐食材|推荐食物|适宜食材|适合食材|建议食材|宜食|推荐.*食");
+        List<String> items = extractItemsFromSection(markdown, "推荐食材|推荐食物|适宜食材|适合食材|建议食材|宜食|推荐.*食");
         if (items.isEmpty()) {
             // 兜底：直接从全文提取
             items = extractAllItems(markdown);
@@ -57,8 +49,7 @@ public class PlanContentParserUtil {
         if (markdown == null || markdown.isEmpty()) {
             return Collections.emptyList();
         }
-        List<String> items = extractItemsFromSection(markdown,
-                "推荐运动|运动项目|运动方式|适合运动|建议运动|推荐.*运动");
+        List<String> items = extractItemsFromSection(markdown, "推荐运动|运动项目|运动方式|适合运动|建议运动|推荐.*运动");
         if (items.isEmpty()) {
             items = extractAllItems(markdown);
         }
@@ -75,8 +66,7 @@ public class PlanContentParserUtil {
         if (markdown == null || markdown.isEmpty()) {
             return Collections.emptyList();
         }
-        List<String> items = extractItemsFromSection(markdown,
-                "推荐穴位|穴位推荐|按摩穴位|重点穴位|建议穴位|常用穴位");
+        List<String> items = extractItemsFromSection(markdown, "推荐穴位|穴位推荐|按摩穴位|重点穴位|建议穴位|常用穴位");
         if (items.isEmpty()) {
             items = extractAllItems(markdown);
         }
@@ -93,8 +83,7 @@ public class PlanContentParserUtil {
         if (markdown == null || markdown.isEmpty()) {
             return Collections.emptyList();
         }
-        List<String> items = extractItemsFromSection(markdown,
-                "推荐经络|经络推荐|重点经络|调理经络|建议经络|常用经络");
+        List<String> items = extractItemsFromSection(markdown, "推荐经络|经络推荐|重点经络|调理经络|建议经络|常用经络");
         if (items.isEmpty()) {
             items = extractAllItems(markdown);
         }
@@ -115,10 +104,7 @@ public class PlanContentParserUtil {
 
         // 从多个可能章节中提取
         String[] sectionKeywords = {
-                "睡眠建议|睡眠.*建议|入睡|起床",
-                "情志调节|情绪管理|心理调节|情志.*方法",
-                "日常起居|起居建议|生活.*建议|起居.*注意",
-                "养生建议|其他建议|注意事项"
+            "睡眠建议|睡眠.*建议|入睡|起床", "情志调节|情绪管理|心理调节|情志.*方法", "日常起居|起居建议|生活.*建议|起居.*注意", "养生建议|其他建议|注意事项"
         };
 
         for (String keywords : sectionKeywords) {
@@ -138,7 +124,7 @@ public class PlanContentParserUtil {
     /**
      * 从指定章节中提取编号列表项
      *
-     * @param markdown    完整Markdown文本
+     * @param markdown 完整Markdown文本
      * @param sectionRegex 章节标题的正则（用于定位章节）
      * @return 提取到的项目名称列表
      */
@@ -153,9 +139,8 @@ public class PlanContentParserUtil {
             String line = lines[i].trim();
 
             // 检查是否是目标章节标题
-            if (line.matches(".*(?:#+\\s*|\\*{1,2})?(?:一|二|三|四|五|六|七|八|九|十)?[、.]?" +
-                    "(?:" + sectionRegex + ").*") ||
-                    line.matches(".*[" + sectionRegex + "].*")) {
+            if (line.matches(".*(?:#+\\s*|\\*{1,2})?(?:一|二|三|四|五|六|七|八|九|十)?[、.]?" + "(?:" + sectionRegex + ").*")
+                    || line.matches(".*[" + sectionRegex + "].*")) {
                 sectionStart = i;
                 continue;
             }
@@ -209,7 +194,7 @@ public class PlanContentParserUtil {
     /**
      * 按名称长度过滤项目，去除过短或过长的项，并去重
      *
-     * @param items  原始项目列表
+     * @param items 原始项目列表
      * @param minLen 最小长度
      * @param maxLen 最大长度
      * @return 过滤后的项目列表

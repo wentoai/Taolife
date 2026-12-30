@@ -1,8 +1,7 @@
 package com.taolife.aichat.service;
 
 /**
- * 流式消息缓存服务
- * 用于在流式输出过程中缓存消息内容，避免频繁操作数据库
+ * 流式消息缓存服务 用于在流式输出过程中缓存消息内容，避免频繁操作数据库
  *
  * @author 文二
  * @date 2026-03-27
@@ -10,8 +9,7 @@ package com.taolife.aichat.service;
 public interface IStreamCacheService {
 
     /**
-     * 缓存流式消息
-     * 在流式输出开始时调用，初始化缓存
+     * 缓存流式消息 在流式输出开始时调用，初始化缓存
      *
      * @param sessionId 会话ID
      * @param accountId 账号ID
@@ -21,8 +19,7 @@ public interface IStreamCacheService {
     void cacheStreamMessage(String sessionId, String accountId, String messageId, String initialContent);
 
     /**
-     * 追加流式内容
-     * 在流式输出过程中调用，追加新的内容片段
+     * 追加流式内容 在流式输出过程中调用，追加新的内容片段
      *
      * @param sessionId 会话ID
      * @param messageId 消息ID
@@ -32,8 +29,7 @@ public interface IStreamCacheService {
     String appendStreamContent(String sessionId, String messageId, String chunk);
 
     /**
-     * 获取流式消息内容
-     * 获取当前已缓存的消息内容
+     * 获取流式消息内容 获取当前已缓存的消息内容
      *
      * @param sessionId 会话ID
      * @param messageId 消息ID
@@ -42,8 +38,7 @@ public interface IStreamCacheService {
     String getStreamContent(String sessionId, String messageId);
 
     /**
-     * 删除流式消息缓存
-     * 在消息成功落库后调用，清理缓存
+     * 删除流式消息缓存 在消息成功落库后调用，清理缓存
      *
      * @param sessionId 会话ID
      * @param messageId 消息ID

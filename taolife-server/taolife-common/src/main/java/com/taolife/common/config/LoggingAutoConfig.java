@@ -1,5 +1,8 @@
 package com.taolife.common.config;
 
+import com.taolife.common.advice.RequestLoggingAdvice;
+import com.taolife.common.advice.ResponseLoggingAdvice;
+import com.taolife.common.exception.ResponseInterceptor;
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ReadListener;
@@ -9,7 +12,14 @@ import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletRequestWrapper;
-
+import java.io.BufferedReader;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import lombok.Data;
+import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.NonNull;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -17,24 +27,10 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplicat
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
-import org.jspecify.annotations.NonNull;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
-
 import tools.jackson.databind.ObjectMapper;
-import com.taolife.common.advice.RequestLoggingAdvice;
-import com.taolife.common.advice.ResponseLoggingAdvice;
-import com.taolife.common.exception.ResponseInterceptor;
-
-import lombok.Data;
-import lombok.extern.slf4j.Slf4j;
-
-import java.io.BufferedReader;
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 
 @Slf4j
 @AutoConfiguration
@@ -50,7 +46,7 @@ public class LoggingAutoConfig implements WebMvcConfigurer {
     /**
      * 构造日志自动配置
      *
-     * @param properties   日志配置属性
+     * @param properties 日志配置属性
      * @param objectMapper JSON对象映射器
      */
     public LoggingAutoConfig(LoggingProperties properties, ObjectMapper objectMapper) {
@@ -114,35 +110,29 @@ public class LoggingAutoConfig implements WebMvcConfigurer {
         registry.addInterceptor(responseInterceptor());
     }
 
-    /**
-     * 请求体缓存过滤器
-     * 将HttpServletRequest包装为CachedBodyHttpServletRequest，以便多次读取请求体
-     */
+    /** 请求体缓存过滤器 将HttpServletRequest包装为CachedBodyHttpServletRequest，以便多次读取请求体 */
     public static class ContentCachingRequestFilter implements Filter {
 
         /**
          * 缓存请求体并传递包装后的请求
          *
-         * @param request  HTTP请求
+         * @param request HTTP请求
          * @param response HTTP响应
-         * @param chain    过滤链
+         * @param chain 过滤链
          */
         @Override
         public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
                 throws IOException, ServletException {
             // 包装请求，缓存请求体内容
-            CachedBodyHttpServletRequest wrappedRequest = new CachedBodyHttpServletRequest(
-                    (HttpServletRequest) request);
-            
+            CachedBodyHttpServletRequest wrappedRequest =
+                    new CachedBodyHttpServletRequest((HttpServletRequest) request);
+
             // 继续过滤器链
             chain.doFilter(wrappedRequest, response);
         }
     }
 
-    /**
-     * 可缓存的请求包装器
-     * 支持多次读取请求体内容
-     */
+    /** 可缓存的请求包装器 支持多次读取请求体内容 */
     public static class CachedBodyHttpServletRequest extends HttpServletRequestWrapper {
 
         private final byte[] cachedBody;
@@ -197,10 +187,7 @@ public class LoggingAutoConfig implements WebMvcConfigurer {
         }
     }
 
-    /**
-     * 可缓存的Servlet输入流
-     * 支持多次读取
-     */
+    /** 可缓存的Servlet输入流 支持多次读取 */
     public static class CachedBodyServletInputStream extends ServletInputStream {
 
         private final ByteArrayInputStream inputStream;
@@ -254,24 +241,16 @@ public class LoggingAutoConfig implements WebMvcConfigurer {
     @ConfigurationProperties(prefix = "taolife.logging")
     public static class LoggingProperties {
 
-        /**
-         * 是否启用请求日志记录
-         */
+        /** 是否启用请求日志记录 */
         private boolean enabled = true;
 
-        /**
-         * 需要排除的路径
-         */
-        private String[] excludePaths = new String[] { "/actuator/**" };
+        /** 需要排除的路径 */
+        private String[] excludePaths = new String[] {"/actuator/**"};
 
-        /**
-         * 是否记录请求头
-         */
+        /** 是否记录请求头 */
         private boolean includeHeaders = false;
 
-        /**
-         * 是否记录响应体
-         */
+        /** 是否记录响应体 */
         private boolean includeResponseBody = true;
     }
 }

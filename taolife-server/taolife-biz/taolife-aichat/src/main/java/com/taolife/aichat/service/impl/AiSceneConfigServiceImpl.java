@@ -7,22 +7,21 @@ import com.taolife.aichat.entity.AiSceneConfig;
 import com.taolife.aichat.mapper.AiModelMapper;
 import com.taolife.aichat.mapper.AiPromptTemplateMapper;
 import com.taolife.aichat.mapper.AiSceneConfigMapper;
+import com.taolife.aichat.param.AiRemoveParam;
 import com.taolife.aichat.param.AiSceneConfigPageParam;
 import com.taolife.aichat.param.AiSceneConfigSaveParam;
-import com.taolife.aichat.param.AiRemoveParam;
 import com.taolife.aichat.param.AiStatusParam;
 import com.taolife.aichat.service.IAiSceneConfigService;
 import com.taolife.aichat.vo.AiSceneConfigVO;
 import com.taolife.common.exception.BusinessException;
 import com.taolife.common.exception.ExceptionCode;
 import com.taolife.common.utils.PageResult;
+import java.time.LocalDateTime;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
-import java.util.List;
 
 /**
  * AI场景配置服务实现
@@ -47,8 +46,8 @@ public class AiSceneConfigServiceImpl implements IAiSceneConfigService {
      */
     @Override
     public PageResult<AiSceneConfigVO> getScenePage(AiSceneConfigPageParam param) {
-        Page<AiSceneConfig> page = aiSceneConfigMapper.selectPageByKeyword(
-                param.getPageNo(), param.getPageSize(), param.getKeyword());
+        Page<AiSceneConfig> page =
+                aiSceneConfigMapper.selectPageByKeyword(param.getPageNo(), param.getPageSize(), param.getKeyword());
 
         PageResult<AiSceneConfig> pageResult = PageResult.of(page);
         PageResult<AiSceneConfigVO> result = new PageResult<>();
@@ -213,8 +212,9 @@ public class AiSceneConfigServiceImpl implements IAiSceneConfigService {
      */
     @Override
     public List<AiSceneConfigVO> getAllEnabled() {
-        return aiSceneConfigMapper.selectAllEnabled()
-                .stream().map(this::convertToVO).toList();
+        return aiSceneConfigMapper.selectAllEnabled().stream()
+                .map(this::convertToVO)
+                .toList();
     }
 
     /**

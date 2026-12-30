@@ -1,6 +1,7 @@
 <script setup lang="tsx">
+import type { FormInst } from 'naive-ui'
 import { useBoolean } from '@/hooks'
-import { createConstitutionType, getConstitutionTypeDetail, modifyConstitutionTypeInfo } from '@/service/api/wisdom'
+import { createConstitutionType, modifyConstitutionTypeInfo } from '@/service/api/wisdom'
 import { NButton, NForm, NFormItem, NInput, NInputNumber, NSpace } from 'naive-ui'
 
 const props = defineProps<{ modalName: string }>()
@@ -10,13 +11,23 @@ const { bool: modalVisible, setTrue: openModal, setFalse: closeModal } = useBool
 const { bool: submitLoading, setTrue: startLoading, setFalse: endLoading } = useBoolean(false)
 const modalType = ref<'add' | 'edit'>('add')
 const currentData = ref<Entity.ConstitutionTypeVO | null>(null)
-const modalRef = ref()
+const modalRef = ref<FormInst | null>(null)
 
 const formData = ref({
-  code: '', name: '', nameEn: '', description: '',
-  characteristics: '', formationReason: '', healthAdvice: '',
-  dietGuidance: '', exerciseGuidance: '', emotionGuidance: '',
-  acupointGuidance: '', sortOrder: 0, isDisabled: 0 as number,
+  id: '',
+  code: '',
+  name: '',
+  nameEn: '',
+  description: '',
+  characteristics: '',
+  formationReason: '',
+  healthAdvice: '',
+  dietGuidance: '',
+  exerciseGuidance: '',
+  emotionGuidance: '',
+  acupointGuidance: '',
+  sortOrder: 0,
+  isDisabled: 0 as number,
 })
 
 function open(type: 'add' | 'edit', data?: Entity.ConstitutionTypeVO) {
@@ -25,18 +36,38 @@ function open(type: 'add' | 'edit', data?: Entity.ConstitutionTypeVO) {
     currentData.value = data
     formData.value = {
       id: data.id,
-      code: data.code, name: data.name, nameEn: data.nameEn || '',
-      description: data.description || '', characteristics: data.characteristics || '',
-      formationReason: data.formationReason || '', healthAdvice: data.healthAdvice || '',
-      dietGuidance: data.dietGuidance || '', exerciseGuidance: data.exerciseGuidance || '',
-      emotionGuidance: data.emotionGuidance || '', acupointGuidance: data.acupointGuidance || '',
-      sortOrder: data.sortOrder || 0, isDisabled: data.isDisabled,
+      code: data.code,
+      name: data.name,
+      nameEn: data.nameEn || '',
+      description: data.description || '',
+      characteristics: data.characteristics || '',
+      formationReason: data.formationReason || '',
+      healthAdvice: data.healthAdvice || '',
+      dietGuidance: data.dietGuidance || '',
+      exerciseGuidance: data.exerciseGuidance || '',
+      emotionGuidance: data.emotionGuidance || '',
+      acupointGuidance: data.acupointGuidance || '',
+      sortOrder: data.sortOrder || 0,
+      isDisabled: data.isDisabled ?? 0,
     }
   } else {
     currentData.value = null
-    formData.value = { code: '', name: '', nameEn: '', description: '', characteristics: '',
-      formationReason: '', healthAdvice: '', dietGuidance: '', exerciseGuidance: '',
-      emotionGuidance: '', acupointGuidance: '', sortOrder: 0, isDisabled: 0 }
+    formData.value = {
+      id: '',
+      code: '',
+      name: '',
+      nameEn: '',
+      description: '',
+      characteristics: '',
+      formationReason: '',
+      healthAdvice: '',
+      dietGuidance: '',
+      exerciseGuidance: '',
+      emotionGuidance: '',
+      acupointGuidance: '',
+      sortOrder: 0,
+      isDisabled: 0,
+    }
   }
   openModal()
 }
@@ -44,7 +75,7 @@ function open(type: 'add' | 'edit', data?: Entity.ConstitutionTypeVO) {
 defineExpose({ openModal: open })
 
 async function handleSubmit() {
-  modalRef.value?.validate(async (errors: any) => {
+  modalRef.value?.validate(async (errors) => {
     if (errors) return
     startLoading()
     try {
@@ -65,8 +96,13 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <n-modal v-model:show="modalVisible" :mask-closable="false" preset="card"
-    :title="modalType === 'add' ? `新建${props.modalName}` : `编辑${props.modalName}`" style="width: 700px">
+  <n-modal
+    v-model:show="modalVisible"
+    :mask-closable="false"
+    preset="card"
+    :title="modalType === 'add' ? `新建${props.modalName}` : `编辑${props.modalName}`"
+    style="width: 700px"
+  >
     <n-form ref="modalRef" :model="formData" label-placement="left" label-width="100">
       <n-grid :cols="2" :x-gap="12">
         <n-form-item-gi label="编码" path="code">

@@ -12,4 +12,6 @@ export const getInteractionStatus = (params: { targetType: number; targetId: str
   get<InteractionStatusVO>('/api/identity/interaction/getInteractionStatus', params)
 
 export const getInteractionStats = () =>
-  get<{ likeCount: number; collectCount: number; followingCount: number }>('/api/identity/interaction/getInteractionStats')
+  get<{ likeCount: number; collectCount: number; followingCount: number }>(
+    '/api/identity/interaction/getInteractionStats',
+  )

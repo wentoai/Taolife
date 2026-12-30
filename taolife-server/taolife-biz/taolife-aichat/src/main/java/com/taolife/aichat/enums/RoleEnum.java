@@ -4,8 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
- * 角色枚举
- * 与智谱API保持一致的角色定义
+ * 角色枚举 与智谱API保持一致的角色定义
  *
  * @author 文二
  * @date 2026-04-01
@@ -14,34 +13,22 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum RoleEnum {
 
-    /**
-     * 用户
-     */
+    /** 用户 */
     USER(1, "user"),
 
-    /**
-     * 助手
-     */
+    /** 助手 */
     ASSISTANT(2, "assistant"),
 
-    /**
-     * 系统
-     */
+    /** 系统 */
     SYSTEM(3, "system"),
 
-    /**
-     * 工具
-     */
+    /** 工具 */
     TOOL(4, "tool");
 
-    /**
-     * 角色值
-     */
+    /** 角色值 */
     private final Integer value;
 
-    /**
-     * 角色代码
-     */
+    /** 角色代码 */
     private final String code;
 
     /**

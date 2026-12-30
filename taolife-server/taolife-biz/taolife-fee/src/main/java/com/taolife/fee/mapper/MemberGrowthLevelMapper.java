@@ -4,9 +4,8 @@ import com.mybatisflex.core.BaseMapper;
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.taolife.fee.entity.MemberGrowthLevel;
-import org.apache.ibatis.annotations.Mapper;
-
 import java.util.List;
+import org.apache.ibatis.annotations.Mapper;
 
 /**
  * 会员成长等级 Mapper 接口
@@ -23,11 +22,10 @@ public interface MemberGrowthLevelMapper extends BaseMapper<MemberGrowthLevel> {
      * @return 已启用的等级列表
      */
     default List<MemberGrowthLevel> selectEnabledLevels() {
-        return selectListByQuery(
-            QueryWrapper.create()
-                .where(MemberGrowthLevel::getIsEnabled).eq(1)
-                .orderBy(MemberGrowthLevel::getMinGrowthValue, true)
-        );
+        return selectListByQuery(QueryWrapper.create()
+                .where(MemberGrowthLevel::getIsEnabled)
+                .eq(1)
+                .orderBy(MemberGrowthLevel::getMinGrowthValue, true));
     }
 
     /**
@@ -37,12 +35,12 @@ public interface MemberGrowthLevelMapper extends BaseMapper<MemberGrowthLevel> {
      * @return 会员成长等级
      */
     default MemberGrowthLevel selectByLevel(Integer level) {
-        return selectOneByQuery(
-            QueryWrapper.create()
-                .where(MemberGrowthLevel::getLevel).eq(level)
-                .and(MemberGrowthLevel::getIsEnabled).eq(1)
-                .limit(1)
-        );
+        return selectOneByQuery(QueryWrapper.create()
+                .where(MemberGrowthLevel::getLevel)
+                .eq(level)
+                .and(MemberGrowthLevel::getIsEnabled)
+                .eq(1)
+                .limit(1));
     }
 
     /**
@@ -52,8 +50,7 @@ public interface MemberGrowthLevelMapper extends BaseMapper<MemberGrowthLevel> {
      * @return 分页结果
      */
     default Page<MemberGrowthLevel> selectAdminPage(Page<MemberGrowthLevel> page) {
-        QueryWrapper wrapper = QueryWrapper.create()
-            .orderBy(MemberGrowthLevel::getMinGrowthValue, true);
+        QueryWrapper wrapper = QueryWrapper.create().orderBy(MemberGrowthLevel::getMinGrowthValue, true);
         return paginate(page, wrapper);
     }
 }

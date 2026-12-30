@@ -3,7 +3,7 @@ package com.taolife.aicore.model;
 /**
  * 统一流式输出块
  *
- * @param type    块类型（THINKING/ANSWER/EMPTY）
+ * @param type 块类型（THINKING/ANSWER/EMPTY）
  * @param content 块内容
  */
 public record StreamChunk(ChunkType type, String content) {
@@ -17,9 +17,7 @@ public record StreamChunk(ChunkType type, String content) {
         return type == ChunkType.EMPTY;
     }
 
-    /**
-     * 流式块类型
-     */
+    /** 流式块类型 */
     public enum ChunkType {
         /** 思考过程 */
         THINKING,
@@ -29,14 +27,10 @@ public record StreamChunk(ChunkType type, String content) {
         EMPTY
     }
 
-    /**
-     * 空块常量
-     */
+    /** 空块常量 */
     public static final StreamChunk EMPTY = new StreamChunk(ChunkType.EMPTY, "");
 
-    /**
-     * 结束标记常量
-     */
+    /** 结束标记常量 */
     public static final StreamChunk DONE = new StreamChunk(ChunkType.EMPTY, "[DONE]");
 
     /**

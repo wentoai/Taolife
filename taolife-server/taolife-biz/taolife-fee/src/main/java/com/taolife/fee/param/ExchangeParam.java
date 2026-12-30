@@ -1,9 +1,8 @@
 package com.taolife.fee.param;
 
 import jakarta.validation.constraints.NotBlank;
-import lombok.Data;
-
 import java.io.Serializable;
+import lombok.Data;
 
 /**
  * 积分兑换参数

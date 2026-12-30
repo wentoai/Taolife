@@ -17,12 +17,9 @@ async function openModal(data: Entity.Role) {
   roleName.value = data.roleName ?? ''
   showModal()
 
-  const [treeRes, detailRes] = await Promise.all([
-    getPermissionTree(),
-    getSysRoleDetail(roleId.value),
-  ])
+  const [treeRes, detailRes] = await Promise.all([getPermissionTree(), getSysRoleDetail(roleId.value)])
   permissionTreeData.value = arrayToTree(treeRes.data || [])
-  permissionIds.value = (detailRes.data as any)?.permissionIds ?? []
+  permissionIds.value = detailRes.data?.permissionIds ?? []
 }
 
 function closeModal() {

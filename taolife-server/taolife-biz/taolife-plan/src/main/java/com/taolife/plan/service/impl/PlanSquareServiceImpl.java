@@ -5,32 +5,30 @@ import com.taolife.common.exception.BusinessException;
 import com.taolife.common.exception.ExceptionCode;
 import com.taolife.common.security.UserContext;
 import com.taolife.common.utils.PageResult;
-import com.taolife.plan.entity.UserPlan;
+import com.taolife.fee.service.IPointsRuleService;
+import com.taolife.fee.service.IPointsService;
 import com.taolife.plan.entity.PlanSquare;
-import com.taolife.plan.mapper.UserPlanMapper;
+import com.taolife.plan.entity.UserPlan;
 import com.taolife.plan.mapper.PlanSquareMapper;
+import com.taolife.plan.mapper.UserPlanMapper;
 import com.taolife.plan.param.PlanSquareActionParam;
 import com.taolife.plan.param.PlanSquareQueryParam;
 import com.taolife.plan.param.PlanSquareShareParam;
 import com.taolife.plan.service.IPlanSquareService;
-import com.taolife.fee.service.IPointsService;
-import com.taolife.fee.service.IPointsRuleService;
 import com.taolife.plan.vo.PlanSquareDetailVO;
 import com.taolife.plan.vo.PlanSquareListVO;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 方案广场服务实现类
- * 实现方案广场相关的具体业务逻辑
+ * 方案广场服务实现类 实现方案广场相关的具体业务逻辑
  *
  * @author 文二
  * @date 2026-04-06
@@ -61,9 +59,7 @@ public class PlanSquareServiceImpl implements IPlanSquareService {
         // 转换为VO列表
         List<PlanSquareListVO> voList;
         if (page.getRecords() != null) {
-            voList = page.getRecords().stream()
-                    .map(this::convertToListVO)
-                    .collect(Collectors.toList());
+            voList = page.getRecords().stream().map(this::convertToListVO).collect(Collectors.toList());
         } else {
             voList = Collections.emptyList();
         }

@@ -1,8 +1,9 @@
 package com.taolife.common.exception;
 
+import io.jsonwebtoken.ExpiredJwtException;
 import java.util.List;
 import java.util.stream.Collectors;
-
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.RedisConnectionFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
@@ -19,20 +20,14 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
-import io.jsonwebtoken.ExpiredJwtException;
-import lombok.extern.slf4j.Slf4j;
-
-/**
- * 全局异常处理器
- * 统一处理系统中的各种异常，返回标准化的响应格式
- */
+/** 全局异常处理器 统一处理系统中的各种异常，返回标准化的响应格式 */
 @Slf4j
 @RestControllerAdvice
 public class GlobalBaseExceptionHandler {
 
     /**
      * 处理业务异常
-     * 
+     *
      * @param e 业务异常
      * @return 统一失败响应
      */
@@ -46,7 +41,7 @@ public class GlobalBaseExceptionHandler {
 
     /**
      * 处理权限拒绝异常
-     * 
+     *
      * @param e 权限拒绝异常
      * @return 统一失败响应
      */
@@ -59,15 +54,14 @@ public class GlobalBaseExceptionHandler {
 
     /**
      * 处理参数验证异常
-     * 
+     *
      * @param e 参数验证异常
      * @return 统一失败响应
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ExceptionResult<Object> handleMethodArgumentNotValidException(MethodArgumentNotValidException e) {
-        List<String> errors = e.getBindingResult().getFieldErrors()
-                .stream()
+        List<String> errors = e.getBindingResult().getFieldErrors().stream()
                 .map(FieldError::getDefaultMessage)
                 .collect(Collectors.toList());
         String errorMessage = String.join(", ", errors);
@@ -77,15 +71,14 @@ public class GlobalBaseExceptionHandler {
 
     /**
      * 处理绑定异常
-     * 
+     *
      * @param e 绑定异常
      * @return 统一失败响应
      */
     @ExceptionHandler(BindException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ExceptionResult<Object> handleBindException(BindException e) {
-        List<String> errors = e.getBindingResult().getFieldErrors()
-                .stream()
+        List<String> errors = e.getBindingResult().getFieldErrors().stream()
                 .map(FieldError::getDefaultMessage)
                 .collect(Collectors.toList());
         String errorMessage = String.join(", ", errors);
@@ -95,7 +88,7 @@ public class GlobalBaseExceptionHandler {
 
     /**
      * 处理缺少请求参数异常
-     * 
+     *
      * @param e 缺少请求参数异常
      * @return 统一失败响应
      */
@@ -110,7 +103,7 @@ public class GlobalBaseExceptionHandler {
 
     /**
      * 处理缺少请求头异常
-     * 
+     *
      * @param e 缺少请求头异常
      * @return 统一失败响应
      */
@@ -124,7 +117,7 @@ public class GlobalBaseExceptionHandler {
 
     /**
      * 处理参数类型不匹配异常
-     * 
+     *
      * @param e 参数类型不匹配异常
      * @return 统一失败响应
      */
@@ -138,7 +131,7 @@ public class GlobalBaseExceptionHandler {
 
     /**
      * 处理请求方法不支持异常
-     * 
+     *
      * @param e 请求方法不支持异常
      * @return 统一失败响应
      */
@@ -153,7 +146,7 @@ public class GlobalBaseExceptionHandler {
 
     /**
      * 处理404异常
-     * 
+     *
      * @param e 404异常
      * @return 统一失败响应
      */
@@ -167,7 +160,7 @@ public class GlobalBaseExceptionHandler {
 
     /**
      * 处理系统异常
-     * 
+     *
      * @param e 系统异常
      * @return 统一错误响应
      */
@@ -209,7 +202,7 @@ public class GlobalBaseExceptionHandler {
 
     /**
      * 处理非法参数异常
-     * 
+     *
      * @param e 非法参数异常
      * @return 统一失败响应
      */
@@ -223,7 +216,7 @@ public class GlobalBaseExceptionHandler {
 
     /**
      * 处理状态异常
-     * 
+     *
      * @param e 状态异常
      * @return 统一失败响应
      */
@@ -237,7 +230,7 @@ public class GlobalBaseExceptionHandler {
 
     /**
      * 处理JWT过期异常
-     * 
+     *
      * @param e JWT过期异常
      * @return 统一失败响应
      */
@@ -264,8 +257,7 @@ public class GlobalBaseExceptionHandler {
     }
 
     /**
-     * 处理Redis连接异常
-     * 打印完整堆栈，方便调试
+     * 处理Redis连接异常 打印完整堆栈，方便调试
      *
      * @param e Redis连接异常
      * @return 统一错误响应

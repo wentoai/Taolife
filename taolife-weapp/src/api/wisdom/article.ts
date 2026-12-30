@@ -3,8 +3,8 @@
  * 封装文章相关的API调用
  */
 
-import { get } from '@/utils/request';
-import type { ArticleQueryParam, ArticlePageResult, ArticleDetail } from '@/types/biz/wisdom/article';
+import { get } from '@/utils/request'
+import type { ArticleQueryParam, ArticlePageResult, ArticleDetail } from '@/types/biz/wisdom/article'
 
 /**
  * 获取文章列表
@@ -14,8 +14,8 @@ import type { ArticleQueryParam, ArticlePageResult, ArticleDetail } from '@/type
  * @returns 分页结果
  */
 export const getArticlePage = async (param: ArticleQueryParam) => {
-  return get<ArticlePageResult>('/api/wisdom/article/getArticlePage', param);
-};
+  return get<ArticlePageResult>('/api/wisdom/article/getArticlePage', param)
+}
 
 /**
  * 获取文章详情
@@ -25,5 +25,5 @@ export const getArticlePage = async (param: ArticleQueryParam) => {
  * @returns 文章详情
  */
 export const getArticleDetail = async (id: string) => {
-  return get<ArticleDetail>('/api/wisdom/article/getArticleDetail', { id });
-};
+  return get<ArticleDetail>('/api/wisdom/article/getArticleDetail', { id })
+}

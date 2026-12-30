@@ -31,7 +31,7 @@ const props = withDefaults(defineProps<Props>(), {
   maxCount: 1,
   disabled: false,
   buttonText: '上传文件',
-  fileList: () => []
+  fileList: () => [],
 })
 
 const emit = defineEmits<{
@@ -111,7 +111,7 @@ watch(
   (list) => {
     fileList.value = [...list]
   },
-  { immediate: true }
+  { immediate: true },
 )
 
 // ==================== 上传 ====================
@@ -144,9 +144,9 @@ async function uploadFile(file: File) {
           TmpSecretKey: credential.tmpSecretKey,
           SecurityToken: credential.sessionToken,
           StartTime: Math.floor(Date.now() / 1000),
-          ExpiredTime: Math.floor(Date.now() / 1000) + 1800
+          ExpiredTime: Math.floor(Date.now() / 1000) + 1800,
         } as COS.Credentials)
-      }
+      },
     })
 
     cos.putObject(
@@ -158,12 +158,11 @@ async function uploadFile(file: File) {
         onProgress: (info: COS.ProgressInfo) => {
           progress.value = Math.round(info.percent * 100)
           emit('uploading', progress.value)
-        }
+        },
       },
       (err: COS.CosError | null, _data: COS.PutObjectResult) => {
         uploading.value = false
         if (err) {
-          console.error('[COS Upload Error]', JSON.stringify({ statusCode: err.statusCode, errorCode: (err as any).error, message: err.message }, null, 2))
           window.$message.error('上传失败：' + err.message)
           emit('error', err.message)
         } else {
@@ -178,7 +177,7 @@ async function uploadFile(file: File) {
           window.$message.success('上传成功')
           emit('success', originalUrl, file)
         }
-      }
+      },
     )
   } catch (e: unknown) {
     uploading.value = false
@@ -211,16 +210,9 @@ function handleChange(options: { file: unknown }) {
 
 <template>
   <div class="upload-file">
-    <n-upload
-      :accept="accept"
-      :disabled="disabled || uploading"
-      :show-file-list="false"
-      :custom-request="handleChange"
-    >
+    <n-upload :accept="accept" :disabled="disabled || uploading" :show-file-list="false" :custom-request="handleChange">
       <n-button :loading="uploading" :disabled="disabled" type="primary">
-        <template v-if="uploading">
-          上传中 {{ progress }}%
-        </template>
+        <template v-if="uploading"> 上传中 {{ progress }}% </template>
         <template v-else>
           {{ buttonText }}
         </template>
@@ -228,11 +220,7 @@ function handleChange(options: { file: unknown }) {
     </n-upload>
 
     <div v-if="fileList.length > 0" class="file-list">
-      <div
-        v-for="(item, index) in fileList"
-        :key="item.url"
-        class="file-item"
-      >
+      <div v-for="(item, index) in fileList" :key="item.url" class="file-item">
         <div v-if="item.type === 'image'" class="file-thumbnail" @click="handlePreview(item)">
           <img :src="item.url" :alt="item.name" />
         </div>
@@ -262,12 +250,7 @@ function handleChange(options: { file: unknown }) {
       @close="previewVisible = false"
     >
       <img v-if="previewType === 'image'" :src="previewUrl" style="max-width: 100%" />
-      <video
-        v-else
-        :src="previewUrl"
-        controls
-        style="max-width: 100%"
-      />
+      <video v-else :src="previewUrl" controls style="max-width: 100%" />
     </n-modal>
   </div>
 </template>

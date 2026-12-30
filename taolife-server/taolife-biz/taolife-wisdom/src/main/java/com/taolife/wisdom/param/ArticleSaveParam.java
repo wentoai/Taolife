@@ -3,13 +3,11 @@ package com.taolife.wisdom.param;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import java.time.LocalDateTime;
 import lombok.Data;
 
-import java.time.LocalDateTime;
-
 /**
- * 文章保存参数
- * 用于创建和修改文章
+ * 文章保存参数 用于创建和修改文章
  *
  * @author 文二
  * @date 2026-04-12

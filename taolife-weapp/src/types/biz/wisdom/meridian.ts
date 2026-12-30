@@ -10,25 +10,25 @@
  */
 export interface MeridianListItem {
   /** 经络ID */
-  id: string;
+  id: string
   /** 经络编码 */
-  code: string;
+  code: string
   /** 经络名称 */
-  name: string;
+  name: string
   /** 拼音 */
-  namePinyin: string;
+  namePinyin: string
   /** 分类：1-十二正经，2-奇经八脉 */
-  category: number;
+  category: number
   /** 分类名称 */
-  categoryName: string;
+  categoryName: string
   /** 描述（简要） */
-  description: string;
+  description: string
   /** 主治 */
-  mainIndications: string;
+  mainIndications: string
   /** 线条颜色 */
-  lineColor: string;
+  lineColor: string
   /** 线条宽度 */
-  lineWidth: number;
+  lineWidth: number
 }
 
 /**
@@ -36,9 +36,9 @@ export interface MeridianListItem {
  */
 export interface MeridianDetail extends MeridianListItem {
   /** 循行描述 */
-  pathDescription: string;
+  pathDescription: string
   /** 排序 */
-  sortOrder: number;
+  sortOrder: number
 }
 
 /**
@@ -46,15 +46,15 @@ export interface MeridianDetail extends MeridianListItem {
  */
 export interface MeridianQueryParam {
   /** 分类：0-全部，1-十二正经，2-奇经八脉 */
-  category?: number;
+  category?: number
   /** 经络编码（精确匹配） */
-  code?: string;
+  code?: string
   /** 关键词搜索（名称模糊匹配） */
-  keyword?: string;
+  keyword?: string
   /** 页码，默认1 */
-  pageNo?: number;
+  pageNo?: number
   /** 每页数量，默认10 */
-  pageSize?: number;
+  pageSize?: number
 }
 
 /**
@@ -62,13 +62,13 @@ export interface MeridianQueryParam {
  */
 export interface MeridianPageResult {
   /** 数据列表 */
-  list: MeridianListItem[];
+  list: MeridianListItem[]
   /** 总数 */
-  total: number;
+  total: number
   /** 当前页码 */
-  page: number;
+  page: number
   /** 每页数量 */
-  pageSize: number;
+  pageSize: number
 }
 
 // 穴位类型
@@ -78,27 +78,27 @@ export interface MeridianPageResult {
  */
 export interface AcupointListItem {
   /** 穴位ID */
-  id: string;
+  id: string
   /** 穴位名称 */
-  name: string;
+  name: string
   /** 拼音 */
-  namePinyin: string;
+  namePinyin: string
   /** 分类：1-经穴 */
-  category: number;
+  category: number
   /** 分类名称 */
-  categoryName: string;
+  categoryName: string
   /** 经络编码 */
-  meridianCode: string;
+  meridianCode: string
   /** 经络名称 */
-  meridianName: string;
+  meridianName: string
   /** 定位描述 */
-  locationDescription: string;
+  locationDescription: string
   /** 功效（简要） */
-  efficacy: string;
+  efficacy: string
   /** 标注类型：1-普通，2-重要，3-关键 */
-  markerType: number;
+  markerType: number
   /** 标注类型名称 */
-  markerTypeName: string;
+  markerTypeName: string
 }
 
 /**
@@ -106,13 +106,13 @@ export interface AcupointListItem {
  */
 export interface AcupointDetail extends AcupointListItem {
   /** 主治 */
-  indications: string;
+  indications: string
   /** 操作方法 */
-  operationMethod: string;
+  operationMethod: string
   /** 按摩提示 */
-  massageTips: string;
+  massageTips: string
   /** 排序 */
-  sortOrder: number;
+  sortOrder: number
 }
 
 /**
@@ -120,15 +120,15 @@ export interface AcupointDetail extends AcupointListItem {
  */
 export interface AcupointQueryParam {
   /** 经络编码（精确匹配） */
-  meridianCode?: string;
+  meridianCode?: string
   /** 标注类型：0-全部，1-普通，2-重要，3-关键 */
-  markerType?: number;
+  markerType?: number
   /** 关键词搜索（名称或拼音模糊匹配） */
-  keyword?: string;
+  keyword?: string
   /** 页码，默认1 */
-  pageNo?: number;
+  pageNo?: number
   /** 每页数量，默认10 */
-  pageSize?: number;
+  pageSize?: number
 }
 
 /**
@@ -136,11 +136,11 @@ export interface AcupointQueryParam {
  */
 export interface AcupointPageResult {
   /** 数据列表 */
-  list: AcupointListItem[];
+  list: AcupointListItem[]
   /** 总数 */
-  total: number;
+  total: number
   /** 当前页码 */
-  page: number;
+  page: number
   /** 每页数量 */
-  pageSize: number;
+  pageSize: number
 }

@@ -25,7 +25,7 @@ public class CheckinAdminServiceImpl implements ICheckinAdminService {
     /**
      * 分页查询签到记录（管理员）
      *
-     * @param pageNo   页码
+     * @param pageNo 页码
      * @param pageSize 每页条数
      * @return 签到记录分页结果
      */

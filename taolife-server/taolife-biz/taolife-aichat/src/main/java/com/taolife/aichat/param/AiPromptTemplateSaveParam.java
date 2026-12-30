@@ -11,48 +11,30 @@ import lombok.Data;
 @Data
 public class AiPromptTemplateSaveParam {
 
-    /**
-     * ID（修改时传入）
-     */
+    /** ID（修改时传入） */
     private String id;
 
-    /**
-     * 模板编码
-     */
+    /** 模板编码 */
     private String templateCode;
 
-    /**
-     * 模板名称
-     */
+    /** 模板名称 */
     private String templateName;
 
-    /**
-     * 模板类型：system_prompt/user_prompt/assistant_prompt
-     */
+    /** 模板类型：system_prompt/user_prompt/assistant_prompt */
     private String templateType;
 
-    /**
-     * 模板内容
-     */
+    /** 模板内容 */
     private String templateContent;
 
-    /**
-     * 变量定义JSON
-     */
+    /** 变量定义JSON */
     private String variablesJson;
 
-    /**
-     * 版本号
-     */
+    /** 版本号 */
     private Integer version;
 
-    /**
-     * 是否启用：0-否，1-是
-     */
+    /** 是否启用：0-否，1-是 */
     private Integer isEnabled;
 
-    /**
-     * 描述
-     */
+    /** 描述 */
     private String description;
 }

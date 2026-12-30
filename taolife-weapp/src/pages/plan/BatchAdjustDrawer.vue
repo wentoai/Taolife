@@ -38,11 +38,7 @@
       <view v-else class="batch-preview">
         <text class="preview-hint">AI建议调整以下方案（点击查看详情）：</text>
         <scroll-view class="preview-list" scroll-y>
-          <view
-            v-for="item in adjustItems"
-            :key="item.adjustmentId"
-            class="preview-item"
-          >
+          <view v-for="item in adjustItems" :key="item.adjustmentId" class="preview-item">
             <view class="preview-item-header" @click="toggleExpand(item.adjustmentId)">
               <view class="preview-item-left">
                 <view
@@ -54,7 +50,10 @@
                 </view>
                 <text class="preview-item-name">{{ item.planTypeName }}</text>
               </view>
-              <view class="preview-toggle i-solar:arrow-down-outline" :class="{ 'expanded': expandedId === item.adjustmentId }" />
+              <view
+                class="preview-toggle i-solar:arrow-down-outline"
+                :class="{ expanded: expandedId === item.adjustmentId }"
+              />
             </view>
             <view v-if="expandedId === item.adjustmentId" class="preview-item-content">
               <chatMarkdown :content="item.afterContent" class="preview-markdown" />
@@ -100,16 +99,19 @@ const adjustItems = ref<SubPlanAdjustItem[]>([])
 const selectedIds = ref<string[]>([])
 const expandedId = ref('')
 
-watch(() => props.visible, (val) => {
-  if (val) {
-    inputText.value = props.initialText || ''
-    submitting.value = false
-    previewMode.value = false
-    adjustItems.value = []
-    selectedIds.value = []
-    expandedId.value = ''
-  }
-})
+watch(
+  () => props.visible,
+  (val) => {
+    if (val) {
+      inputText.value = props.initialText || ''
+      submitting.value = false
+      previewMode.value = false
+      adjustItems.value = []
+      selectedIds.value = []
+      expandedId.value = ''
+    }
+  },
+)
 
 const handleSubmit = async () => {
   if (!inputText.value.trim() || submitting.value) return

@@ -2,6 +2,7 @@ package com.taolife.aicore.client;
 
 import com.taolife.aicore.config.ChatConfigVO;
 import com.taolife.aicore.config.EmbeddingConfigVO;
+import java.time.Duration;
 import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.ai.openai.OpenAiEmbeddingModel;
@@ -9,11 +10,8 @@ import org.springframework.ai.openai.OpenAiEmbeddingOptions;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
-import java.time.Duration;
-
 /**
- * Spring AI 模型工厂
- * 根据数据库中的动态配置（地址、密钥、模型、超时等）编程式构建 ChatModel / EmbeddingModel
+ * Spring AI 模型工厂 根据数据库中的动态配置（地址、密钥、模型、超时等）编程式构建 ChatModel / EmbeddingModel
  *
  * @author 文二
  */
@@ -70,10 +68,9 @@ public class SpringAiModelFactory {
     }
 
     /**
-     * 从完整接口地址推导 OpenAI SDK 需要的 baseUrl
-     * 例如 https://api.deepseek.com/chat/completions -> https://api.deepseek.com
+     * 从完整接口地址推导 OpenAI SDK 需要的 baseUrl 例如 https://api.deepseek.com/chat/completions -> https://api.deepseek.com
      *
-     * @param fullUrl        完整接口地址
+     * @param fullUrl 完整接口地址
      * @param endpointSuffix 接口后缀（如 /chat/completions、/embeddings）
      * @return baseUrl
      */
@@ -91,7 +88,7 @@ public class SpringAiModelFactory {
     /**
      * 解析超时时间（毫秒）
      *
-     * @param timeoutMs    配置值
+     * @param timeoutMs 配置值
      * @param defaultValue 默认值
      * @return 有效超时时间
      */

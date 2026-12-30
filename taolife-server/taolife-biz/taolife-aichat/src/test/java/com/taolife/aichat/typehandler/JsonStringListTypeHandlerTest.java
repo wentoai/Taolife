@@ -1,20 +1,17 @@
 package com.taolife.aichat.typehandler;
 
-import org.junit.jupiter.api.Test;
-
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/**
- * JSON 字符串数组类型处理器单元测试
- */
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+/** JSON 字符串数组类型处理器单元测试 */
 class JsonStringListTypeHandlerTest {
 
     private final JsonStringListTypeHandler handler = new JsonStringListTypeHandler();

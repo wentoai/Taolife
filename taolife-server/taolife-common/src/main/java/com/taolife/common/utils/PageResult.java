@@ -1,51 +1,36 @@
 package com.taolife.common.utils;
 
-import java.util.List;
-
 import com.mybatisflex.core.paginate.Page;
-
+import java.util.List;
 import lombok.Data;
 
 /**
  * 分页结果包装类
+ *
  * @param <T> 数据类型
  */
 @Data
 public class PageResult<T> {
-    
-    /**
-     * 数据列表
-     */
+
+    /** 数据列表 */
     private List<T> list;
-    
-    /**
-     * 页码
-     */
+
+    /** 页码 */
     private Integer pageNo;
-    
-    /**
-     * 每页大小
-     */
+
+    /** 每页大小 */
     private Integer pageSize;
-    
-    /**
-     * 总页数
-     */
+
+    /** 总页数 */
     private Integer totalPage;
-    
-    /**
-     * 总记录数
-     */
+
+    /** 总记录数 */
     private Long totalRow;
-    
-    /**
-     * 构造方法
-     */
+
+    /** 构造方法 */
     public PageResult() {}
-    
-    /**
-     * 构造方法
-     */
+
+    /** 构造方法 */
     public PageResult(List<T> list, Integer pageNo, Integer pageSize, Long totalRow) {
         this.list = list;
         this.pageNo = pageNo;
@@ -53,16 +38,15 @@ public class PageResult<T> {
         this.totalRow = totalRow;
         this.totalPage = (int) Math.ceil((double) totalRow / pageSize);
     }
-    
-    /**
-     * 从MyBatis-Flex的Page对象转换
-     */
+
+    /** 从MyBatis-Flex的Page对象转换 */
     public static <T> PageResult<T> of(Page<T> page) {
         return of(page, false);
     }
-    
+
     /**
      * 从MyBatis-Flex的Page对象转换
+     *
      * @param page MyBatis-Flex的Page对象
      * @param isQueryAll 是否是查询全部数据（pageSize=0的情况）
      */

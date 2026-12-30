@@ -8,15 +8,15 @@
  */
 export interface ConstitutionType {
   /** 体质编码 */
-  code: string;
+  code: string
   /** 体质名称 */
-  name: string;
+  name: string
   /** 英文名 */
-  nameEn: string;
+  nameEn: string
   /** 体质描述 */
-  description: string;
+  description: string
   /** 体质特征 */
-  characteristics: string;
+  characteristics: string
 }
 
 /**
@@ -24,15 +24,15 @@ export interface ConstitutionType {
  */
 export interface ConstitutionOption {
   /** 选项ID */
-  id: string;
+  id: string
   /** 选项编号 */
-  optionNo: number;
+  optionNo: number
   /** 选项内容 */
-  optionText: string;
+  optionText: string
   /** 选项分值 */
-  optionValue: number;
+  optionValue: number
   /** 关联体质编码 */
-  targetTypeCode: string;
+  targetTypeCode: string
 }
 
 /**
@@ -40,21 +40,21 @@ export interface ConstitutionOption {
  */
 export interface ConstitutionQuestion {
   /** 题目ID */
-  id: string;
+  id: string
   /** 题目编号 */
-  questionNo: number;
+  questionNo: number
   /** 题目内容 */
-  questionText: string;
+  questionText: string
   /** 题目补充说明 */
-  questionTextSecondary: string;
+  questionTextSecondary: string
   /** 所属分类 */
-  category: string;
+  category: string
   /** 答案类型：1-单选，2-多选 */
-  answerType: number;
+  answerType: number
   /** 是否必答：0-否，1-是 */
-  isRequired: number;
+  isRequired: number
   /** 选项列表 */
-  options: ConstitutionOption[];
+  options: ConstitutionOption[]
 }
 
 /**
@@ -62,35 +62,35 @@ export interface ConstitutionQuestion {
  */
 export interface ConstitutionResult {
   /** 记录ID */
-  recordId: string;
+  recordId: string
   /** 体质编码 */
-  constitutionCode: string;
+  constitutionCode: string
   /** 体质名称 */
-  constitutionName: string;
+  constitutionName: string
   /** 体质得分 */
-  score: number;
+  score: number
   /** 置信度 */
-  confidence: number;
+  confidence: number
   /** 测评模式：1-简易模式，2-精细模式 */
-  assessmentMode: number;
+  assessmentMode: number
   /** 体质描述 */
-  description: string;
+  description: string
   /** 体质特征 */
-  characteristics: string;
+  characteristics: string
   /** 健康建议 */
-  healthAdvice: string;
+  healthAdvice: string
   /** 饮食指导 */
-  dietGuidance: string;
+  dietGuidance: string
   /** 运动指导 */
-  exerciseGuidance: string;
+  exerciseGuidance: string
   /** 情志调节 */
-  emotionGuidance: string;
+  emotionGuidance: string
   /** 穴位保健 */
-  acupointGuidance: string;
+  acupointGuidance: string
   /** 所有体质得分 */
-  allScores: Record<string, number>;
+  allScores: Record<string, number>
   /** 测评时间 */
-  createTime: string;
+  createTime: string
 }
 
 /**
@@ -98,21 +98,21 @@ export interface ConstitutionResult {
  */
 export interface ConstitutionRecord {
   /** 记录ID */
-  recordId: string;
+  recordId: string
   /** 体质编码 */
-  constitutionCode: string;
+  constitutionCode: string
   /** 体质名称 */
-  constitutionName: string;
+  constitutionName: string
   /** 体质得分 */
-  score: number;
+  score: number
   /** 置信度 */
-  confidence: number;
+  confidence: number
   /** 测评模式：1-简易模式，2-精细模式 */
-  assessmentMode: number;
+  assessmentMode: number
   /** 兼夹体质JSON */
-  mixedTypes: string;
+  mixedTypes: string
   /** 测评时间 */
-  createTime: string;
+  createTime: string
 }
 
 /**
@@ -120,9 +120,9 @@ export interface ConstitutionRecord {
  */
 export interface AnswerItem {
   /** 题目ID */
-  questionId: string;
+  questionId: string
   /** 选项分值 */
-  optionValue: number;
+  optionValue: number
 }
 
 /**
@@ -130,7 +130,7 @@ export interface AnswerItem {
  */
 export interface AssessmentSubmitParam {
   /** 答案列表 */
-  answers: AnswerItem[];
+  answers: AnswerItem[]
 }
 
 /**
@@ -138,5 +138,5 @@ export interface AssessmentSubmitParam {
  */
 export interface AssessmentStatus {
   /** 评估状态：0-没有评估记录，1-有评估记录 */
-  assessmentStatus: number;
+  assessmentStatus: number
 }

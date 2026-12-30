@@ -1,6 +1,5 @@
 <template>
   <view class="page-container">
-
     <!-- 加载状态 -->
     <view v-if="isLoading" class="loading-state">
       <TLLoading />
@@ -8,7 +7,6 @@
 
     <!-- 主内容区 -->
     <view v-if="!isLoading && planDetail" class="content-area" :style="{ paddingTop: contentPaddingTop + 'px' }">
-
       <!-- 穴位按摩重点卡片 -->
       <view class="focus-card">
         <view class="focus-header">
@@ -39,9 +37,7 @@
       <view class="acupoints-section">
         <chatMarkdown :content="planDetail.acupointPlanContent || ''" class="markdown-content" />
       </view>
-
     </view>
-
   </view>
 
   <!-- 顶部导航栏 -->
@@ -125,7 +121,7 @@ onMounted(() => {
   } else {
     uni.showToast({
       title: '方案ID不存在',
-      icon: 'none'
+      icon: 'none',
     })
     uni.navigateBack()
   }
@@ -141,7 +137,7 @@ const loadPlanDetail = async () => {
     console.error('加载方案详情失败:', error)
     uni.showToast({
       title: '加载失败',
-      icon: 'none'
+      icon: 'none',
     })
   } finally {
     isLoading.value = false
@@ -196,7 +192,7 @@ const getAcupointGoal = () => {
 const handleShare = () => {
   uni.showToast({
     title: '分享功能开发中',
-    icon: 'none'
+    icon: 'none',
   })
 }
 
@@ -218,11 +214,9 @@ const goToMeridianLibrary = () => {
 // 问AI穴位按摩
 const askAiAboutAcupoint = () => {
   const constitution = planDetail.value?.constitutionName || ''
-  const question = constitution
-    ? `我是${constitution}，想了解适合我的穴位按摩方法`
-    : '请推荐一些日常保健穴位按摩方法'
+  const question = constitution ? `我是${constitution}，想了解适合我的穴位按摩方法` : '请推荐一些日常保健穴位按摩方法'
   uni.navigateTo({
-    url: `/pages/ai/chat/index?presetQuestion=${encodeURIComponent(question)}`
+    url: `/pages/ai/chat/index?presetQuestion=${encodeURIComponent(question)}`,
   })
 }
 </script>
@@ -237,7 +231,7 @@ const askAiAboutAcupoint = () => {
   padding-bottom: 32rpx;
 }
 .focus-card {
-  background: linear-gradient(135deg, #FCE7F3 0%, #FDBA74 100%);
+  background: linear-gradient(135deg, #fce7f3 0%, #fdba74 100%);
   border-radius: 20rpx;
   padding: 32rpx;
   margin: 24rpx 24rpx;
@@ -252,13 +246,13 @@ const askAiAboutAcupoint = () => {
 
 .focus-icon {
   font-size: 24rpx;
-  color: #B45309;
+  color: #b45309;
   margin-right: 8rpx;
 }
 
 .focus-label {
   font-size: 24rpx;
-  color: #B45309;
+  color: #b45309;
   font-weight: bold;
 }
 
@@ -281,7 +275,7 @@ const askAiAboutAcupoint = () => {
 
 .info-icon {
   font-size: 22rpx;
-  color: #B45309;
+  color: #b45309;
   margin-right: 8rpx;
 }
 
@@ -305,24 +299,54 @@ const askAiAboutAcupoint = () => {
   background: $tf-surface;
   border-radius: 24rpx;
   padding: 32rpx;
-  box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.06);
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
 
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     font-weight: bold;
     color: $tf-gray-900;
     margin-top: 0;
     margin-bottom: 16rpx;
   }
-  h1 { font-size: 32rpx; }
-  h2 { font-size: 28rpx; }
-  h3 { font-size: 26rpx; }
-  h4, h5, h6 { font-size: 24rpx; }
+  h1 {
+    font-size: 32rpx;
+  }
+  h2 {
+    font-size: 28rpx;
+  }
+  h3 {
+    font-size: 26rpx;
+  }
+  h4,
+  h5,
+  h6 {
+    font-size: 24rpx;
+  }
 
-  p { font-size: 24rpx; line-height: 1.8; color: $tf-gray-700; }
-  ul, ol { font-size: 24rpx; color: $tf-gray-700; padding-left: 32rpx; }
-  li { margin-bottom: 8rpx; }
-  strong { color: $tf-gray-900; }
-  em { color: $tf-gray-600; }
+  p {
+    font-size: 24rpx;
+    line-height: 1.8;
+    color: $tf-gray-700;
+  }
+  ul,
+  ol {
+    font-size: 24rpx;
+    color: $tf-gray-700;
+    padding-left: 32rpx;
+  }
+  li {
+    margin-bottom: 8rpx;
+  }
+  strong {
+    color: $tf-gray-900;
+  }
+  em {
+    color: $tf-gray-600;
+  }
 }
 
 .section-title {
@@ -336,7 +360,7 @@ const askAiAboutAcupoint = () => {
 
 .time-icon {
   font-size: 36rpx;
-  color: #B45309;
+  color: #b45309;
 }
 
 .title-text {

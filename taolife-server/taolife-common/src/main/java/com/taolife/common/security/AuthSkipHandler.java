@@ -2,6 +2,8 @@ package com.taolife.common.security;
 
 import com.taolife.common.annotation.AuthSkip;
 import jakarta.servlet.http.HttpServletRequest;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.annotation.AnnotationUtils;
@@ -11,12 +13,8 @@ import org.springframework.web.servlet.HandlerMapping;
 import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-
 /**
- * 跳过认证处理器
- * 用于检查Controller方法或类上是否有@AuthSkip注解
+ * 跳过认证处理器 用于检查Controller方法或类上是否有@AuthSkip注解
  *
  * @author 文二
  * @date 2026-04-04
@@ -27,25 +25,17 @@ public class AuthSkipHandler {
 
     private final RequestMappingHandlerMapping requestMappingHandlerMapping;
 
-    /**
-     * 缓存路径是否需要跳过认证
-     * key: 请求路径, value: 是否跳过认证
-     */
+    /** 缓存路径是否需要跳过认证 key: 请求路径, value: 是否跳过认证 */
     private final Map<String, Boolean> authSkipCache = new ConcurrentHashMap<>();
 
     public AuthSkipHandler(
-            @Qualifier("requestMappingHandlerMapping")
-            RequestMappingHandlerMapping requestMappingHandlerMapping) {
+            @Qualifier("requestMappingHandlerMapping") RequestMappingHandlerMapping requestMappingHandlerMapping) {
         this.requestMappingHandlerMapping = requestMappingHandlerMapping;
         log.info("AuthSkipHandler 初始化完成");
     }
 
     /**
-     * 检查请求是否需要跳过认证
-     * 检查顺序：
-     * 1. 先检查缓存
-     * 2. 缓存未命中则检查Controller方法上的@AuthSkip注解
-     * 3. 再检查Controller类上的@AuthSkip注解
+     * 检查请求是否需要跳过认证 检查顺序： 1. 先检查缓存 2. 缓存未命中则检查Controller方法上的@AuthSkip注解 3. 再检查Controller类上的@AuthSkip注解
      *
      * @param request HTTP请求
      * @return true表示需要跳过认证，false表示需要认证
@@ -73,8 +63,7 @@ public class AuthSkipHandler {
             // 检查方法上的@AuthSkip注解
             AuthSkip methodAnnotation = AnnotationUtils.findAnnotation(handlerMethod.getMethod(), AuthSkip.class);
             if (methodAnnotation != null && methodAnnotation.value()) {
-                log.info("方法上存在@AuthSkip注解，跳过认证 - 路径: {}, 方法: {}, 原因: {}",
-                        path, method, methodAnnotation.reason());
+                log.info("方法上存在@AuthSkip注解，跳过认证 - 路径: {}, 方法: {}, 原因: {}", path, method, methodAnnotation.reason());
                 authSkipCache.put(cacheKey, true);
                 return true;
             }
@@ -82,8 +71,7 @@ public class AuthSkipHandler {
             // 检查类上的@AuthSkip注解
             AuthSkip classAnnotation = AnnotationUtils.findAnnotation(handlerMethod.getBeanType(), AuthSkip.class);
             if (classAnnotation != null && classAnnotation.value()) {
-                log.info("类上存在@AuthSkip注解，跳过认证 - 路径: {}, 方法: {}, 原因: {}",
-                        path, method, classAnnotation.reason());
+                log.info("类上存在@AuthSkip注解，跳过认证 - 路径: {}, 方法: {}, 原因: {}", path, method, classAnnotation.reason());
                 authSkipCache.put(cacheKey, true);
                 return true;
             }
@@ -93,8 +81,7 @@ public class AuthSkipHandler {
             return false;
 
         } catch (Exception e) {
-            log.error("检查@AuthSkip注解时发生异常 - 路径: {}, 方法: {}, 错误: {}",
-                    path, method, e.getMessage(), e);
+            log.error("检查@AuthSkip注解时发生异常 - 路径: {}, 方法: {}, 错误: {}", path, method, e.getMessage(), e);
             return false;
         }
     }
@@ -130,8 +117,7 @@ public class AuthSkipHandler {
     }
 
     /**
-     * 检查请求是否映射到登录端点
-     * 通过检查@AuthSkip注解的loginEndpoint属性判断
+     * 检查请求是否映射到登录端点 通过检查@AuthSkip注解的loginEndpoint属性判断
      *
      * @param request HTTP请求
      * @return true表示是登录端点
@@ -151,16 +137,12 @@ public class AuthSkipHandler {
             AuthSkip classAnnotation = AnnotationUtils.findAnnotation(handlerMethod.getBeanType(), AuthSkip.class);
             return classAnnotation != null && classAnnotation.loginEndpoint();
         } catch (Exception e) {
-            log.error("检查loginEndpoint时发生异常 - 路径: {}, 错误: {}",
-                    request.getRequestURI(), e.getMessage(), e);
+            log.error("检查loginEndpoint时发生异常 - 路径: {}, 错误: {}", request.getRequestURI(), e.getMessage(), e);
             return false;
         }
     }
 
-    /**
-     * 清除缓存
-     * 用于Controller方法更新后清除缓存
-     */
+    /** 清除缓存 用于Controller方法更新后清除缓存 */
     public void clearCache() {
         authSkipCache.clear();
         log.info("已清除@AuthSkip注解缓存");
@@ -169,7 +151,7 @@ public class AuthSkipHandler {
     /**
      * 清除指定路径的缓存
      *
-     * @param path   请求路径
+     * @param path 请求路径
      * @param method 请求方法
      */
     public void clearCache(String path, String method) {

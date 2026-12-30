@@ -22,26 +22,37 @@ class MiniAppMonitor {
   private readonly FLUSH_INTERVAL = 30_000
 
   start() {
+    if (this.flushTimer) return
     this.flushTimer = setInterval(() => this.flush(), this.FLUSH_INTERVAL)
 
     // 全局 JS 错误捕获
-    // @ts-expect-error uni-app 全局事件
     uni.onError((error: string) => {
       this.recordError(error)
     })
 
     // 内存警告
-    // @ts-expect-error uni-app 全局事件
     uni.onMemoryWarning((res: { level: number }) => {
       this.recordMemoryWarning(res.level)
     })
   }
 
+  /** 停止定时上报并清理定时器 */
+  stop() {
+    if (this.flushTimer) {
+      clearInterval(this.flushTimer)
+      this.flushTimer = null
+    }
+    this.flush()
+  }
+
   /** 记录 API 请求 */
   recordApiRequest(url: string, method: string, duration: number, statusCode: number) {
-    const rating = statusCode >= 200 && statusCode < 300 ? 'ok'
-      : statusCode >= 400 && statusCode < 500 ? 'client_error'
-      : 'server_error'
+    const rating =
+      statusCode >= 200 && statusCode < 300
+        ? 'ok'
+        : statusCode >= 400 && statusCode < 500
+          ? 'client_error'
+          : 'server_error'
     this.buffer.push({
       type: 'api_request',
       name: `${method} ${url}`,

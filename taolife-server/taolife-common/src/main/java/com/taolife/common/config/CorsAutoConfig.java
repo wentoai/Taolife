@@ -1,7 +1,7 @@
 package com.taolife.common.config;
 
+import com.taolife.common.properties.CorsProperties;
 import java.util.Arrays;
-
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -12,11 +12,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-import com.taolife.common.properties.CorsProperties;
-
-/**
- * CORS 自动配置类
- */
+/** CORS 自动配置类 */
 @Configuration
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 @EnableConfigurationProperties(CorsProperties.class)
@@ -43,7 +39,8 @@ public class CorsAutoConfig implements WebMvcConfigurer {
                 .allowedOriginPatterns(origins.split(","))
                 .allowedMethods("GET", "POST", "OPTIONS")
                 .allowedHeaders("*")
-                .allowCredentials(corsProperties.getAllowCredentials() != null ? corsProperties.getAllowCredentials() : true)
+                .allowCredentials(
+                        corsProperties.getAllowCredentials() != null ? corsProperties.getAllowCredentials() : true)
                 .maxAge(corsProperties.getMaxAge() != null ? corsProperties.getMaxAge() : 3600);
     }
 
@@ -61,7 +58,8 @@ public class CorsAutoConfig implements WebMvcConfigurer {
         }
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "OPTIONS"));
         configuration.setAllowedHeaders(Arrays.asList("*"));
-        configuration.setAllowCredentials(corsProperties.getAllowCredentials() != null ? corsProperties.getAllowCredentials() : true);
+        configuration.setAllowCredentials(
+                corsProperties.getAllowCredentials() != null ? corsProperties.getAllowCredentials() : true);
         configuration.setMaxAge(corsProperties.getMaxAge() != null ? corsProperties.getMaxAge() : 3600L);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

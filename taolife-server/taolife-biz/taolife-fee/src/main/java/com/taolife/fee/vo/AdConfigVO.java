@@ -1,8 +1,7 @@
 package com.taolife.fee.vo;
 
-import lombok.Data;
-
 import java.io.Serializable;
+import lombok.Data;
 
 /**
  * 广告配置VO

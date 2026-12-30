@@ -1,6 +1,5 @@
 package com.taolife.fee.controller;
 
-import org.springframework.security.access.prepost.PreAuthorize;
 import com.taolife.common.exception.ExceptionResult;
 import com.taolife.common.utils.PageResult;
 import com.taolife.fee.param.AdConfigPageParam;
@@ -13,6 +12,7 @@ import com.taolife.fee.vo.AdLogAdminVO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -21,8 +21,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 广告配置管理控制器
- * 负责处理管理端广告配置相关的HTTP请求
+ * 广告配置管理控制器 负责处理管理端广告配置相关的HTTP请求
  *
  * @author 文二
  * @date 2026-04-18
@@ -38,8 +37,7 @@ public class AdAdminController {
     private final IAdDisplayLogAdminService adDisplayLogAdminService;
 
     /**
-     * 分页获取广告配置列表
-     * 根据条件分页获取广告配置信息列表
+     * 分页获取广告配置列表 根据条件分页获取广告配置信息列表
      *
      * @param param 查询参数
      * @return 分页结果
@@ -51,8 +49,7 @@ public class AdAdminController {
     }
 
     /**
-     * 获取广告配置详情
-     * 根据ID获取广告配置详细信息
+     * 获取广告配置详情 根据ID获取广告配置详细信息
      *
      * @param id 广告配置ID
      * @return 广告配置详情
@@ -64,8 +61,7 @@ public class AdAdminController {
     }
 
     /**
-     * 创建广告配置
-     * 新增一条广告配置记录
+     * 创建广告配置 新增一条广告配置记录
      *
      * @param param 广告配置参数
      * @return 操作结果
@@ -78,40 +74,37 @@ public class AdAdminController {
     }
 
     /**
-     * 修改广告配置
-     * 根据ID修改广告配置信息
+     * 修改广告配置 根据ID修改广告配置信息
      *
      * @param id 广告配置ID
      * @param param 广告配置参数
      * @return 操作结果
      */
     @PostMapping("/modifyAdConfig")
-    public ExceptionResult<Void> modifyAdConfig(@RequestParam("id") String id,
-                                               @Valid @RequestBody AdConfigSaveParam param) {
+    public ExceptionResult<Void> modifyAdConfig(
+            @RequestParam("id") String id, @Valid @RequestBody AdConfigSaveParam param) {
         log.info("修改广告配置，id：{}，参数：{}", id, param);
         adConfigAdminService.modifyAdConfig(id, param);
         return ExceptionResult.success();
     }
 
     /**
-     * 修改广告配置状态
-     * 启用或禁用广告配置
+     * 修改广告配置状态 启用或禁用广告配置
      *
      * @param id 广告配置ID
      * @param isEnabled 是否启用（0-禁用，1-启用）
      * @return 操作结果
      */
     @PostMapping("/modifyAdConfigStatus")
-    public ExceptionResult<Void> modifyAdConfigStatus(@RequestParam("id") String id,
-                                                      @RequestParam("isEnabled") Integer isEnabled) {
+    public ExceptionResult<Void> modifyAdConfigStatus(
+            @RequestParam("id") String id, @RequestParam("isEnabled") Integer isEnabled) {
         log.info("修改广告配置状态，id：{}，isEnabled：{}", id, isEnabled);
         adConfigAdminService.modifyAdConfigStatus(id, isEnabled);
         return ExceptionResult.success();
     }
 
     /**
-     * 删除广告配置
-     * 根据ID删除广告配置（逻辑删除）
+     * 删除广告配置 根据ID删除广告配置（逻辑删除）
      *
      * @param id 广告配置ID
      * @return 操作结果
@@ -124,8 +117,7 @@ public class AdAdminController {
     }
 
     /**
-     * 分页获取广告日志列表
-     * 根据条件分页获取广告日志信息列表
+     * 分页获取广告日志列表 根据条件分页获取广告日志信息列表
      *
      * @param param 查询参数
      * @return 分页结果

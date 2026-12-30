@@ -1,6 +1,9 @@
 package com.taolife.identity.service.impl;
 
 import com.mybatisflex.core.paginate.Page;
+import com.taolife.common.exception.BusinessException;
+import com.taolife.common.exception.ExceptionCode;
+import com.taolife.common.utils.PageResult;
 import com.taolife.identity.entity.SysPermission;
 import com.taolife.identity.mapper.SysPermissionMapper;
 import com.taolife.identity.param.SysPermissionPageParam;
@@ -8,23 +11,18 @@ import com.taolife.identity.param.SysPermissionSaveParam;
 import com.taolife.identity.service.ISysPermissionService;
 import com.taolife.identity.vo.SysPermissionDetailVO;
 import com.taolife.identity.vo.SysPermissionVO;
-import com.taolife.common.exception.BusinessException;
-import com.taolife.common.exception.ExceptionCode;
-import com.taolife.common.utils.PageResult;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 系统权限服务实现类
- * 实现系统权限（菜单/按钮）管理的具体业务逻辑
+ * 系统权限服务实现类 实现系统权限（菜单/按钮）管理的具体业务逻辑
  *
  * @author 文二
  * @date 2026-04-11
@@ -37,8 +35,7 @@ public class SysPermissionServiceImpl implements ISysPermissionService {
     private final SysPermissionMapper sysPermissionMapper;
 
     /**
-     * 获取权限树
-     * 查询权限列表并构建树形结构
+     * 获取权限树 查询权限列表并构建树形结构
      *
      * @param type 权限类型（1：菜单，2：按钮，可为空）
      * @return 权限树列表
@@ -52,8 +49,7 @@ public class SysPermissionServiceImpl implements ISysPermissionService {
     }
 
     /**
-     * 分页获取权限列表
-     * 根据条件分页查询权限信息
+     * 分页获取权限列表 根据条件分页查询权限信息
      *
      * @param param 查询参数
      * @return 分页后的权限列表
@@ -62,19 +58,17 @@ public class SysPermissionServiceImpl implements ISysPermissionService {
     public PageResult<SysPermissionVO> getPermissionPage(SysPermissionPageParam param) {
         // 调用Mapper分页查询权限
         Page<SysPermission> page = sysPermissionMapper.selectPermissionPage(
-            param.getPageNo(), param.getPageSize(), param.getType(), param.getPermissionName());
+                param.getPageNo(), param.getPageSize(), param.getType(), param.getPermissionName());
 
         // 转换实体为VO
-        List<SysPermissionVO> list = page.getRecords().stream()
-            .map(this::convertToVO)
-            .toList();
+        List<SysPermissionVO> list =
+                page.getRecords().stream().map(this::convertToVO).toList();
 
         return new PageResult<>(list, param.getPageNo(), param.getPageSize(), page.getTotalRow());
     }
 
     /**
-     * 获取权限详情
-     * 根据权限ID查询权限详细信息
+     * 获取权限详情 根据权限ID查询权限详细信息
      *
      * @param id 权限ID
      * @return 权限详细信息
@@ -90,8 +84,7 @@ public class SysPermissionServiceImpl implements ISysPermissionService {
     }
 
     /**
-     * 创建权限
-     * 新增一个权限记录
+     * 创建权限 新增一个权限记录
      *
      * @param param 权限保存参数
      */
@@ -118,10 +111,9 @@ public class SysPermissionServiceImpl implements ISysPermissionService {
     }
 
     /**
-     * 修改权限信息
-     * 根据权限ID修改权限信息
+     * 修改权限信息 根据权限ID修改权限信息
      *
-     * @param id   权限ID
+     * @param id 权限ID
      * @param param 权限修改参数
      */
     @Override
@@ -166,8 +158,7 @@ public class SysPermissionServiceImpl implements ISysPermissionService {
     }
 
     /**
-     * 删除权限
-     * 根据权限ID删除权限（逻辑删除）
+     * 删除权限 根据权限ID删除权限（逻辑删除）
      *
      * @param id 权限ID
      */
@@ -188,8 +179,7 @@ public class SysPermissionServiceImpl implements ISysPermissionService {
     }
 
     /**
-     * 批量删除权限
-     * 根据权限ID列表批量删除权限
+     * 批量删除权限 根据权限ID列表批量删除权限
      *
      * @param ids 权限ID列表
      */
@@ -208,31 +198,29 @@ public class SysPermissionServiceImpl implements ISysPermissionService {
     }
 
     /**
-     * 构建权限树
-     * 将权限列表转换为树形结构
+     * 构建权限树 将权限列表转换为树形结构
      *
      * @param permissions 权限列表
      * @return 权限树列表
      */
     private List<SysPermissionVO> buildTree(List<SysPermission> permissions) {
         // 转换为VO
-        List<SysPermissionVO> allVOs = permissions.stream()
-            .map(this::convertToVO)
-            .toList();
+        List<SysPermissionVO> allVOs =
+                permissions.stream().map(this::convertToVO).toList();
 
         // 按父ID分组
         Map<String, List<SysPermissionVO>> childrenMap = allVOs.stream()
-            .filter(vo -> vo.getParentId() != null && !vo.getParentId().isEmpty())
-            .collect(Collectors.groupingBy(SysPermissionVO::getParentId));
+                .filter(vo -> vo.getParentId() != null && !vo.getParentId().isEmpty())
+                .collect(Collectors.groupingBy(SysPermissionVO::getParentId));
 
         // 设置每个节点的子节点
         allVOs.forEach(vo -> vo.setChildren(childrenMap.get(vo.getId())));
 
         // 过滤出顶级节点并按排序号排序
         return allVOs.stream()
-            .filter(vo -> vo.getParentId() == null || vo.getParentId().isEmpty())
-            .sorted(Comparator.comparingInt(vo -> vo.getSortOrder() != null ? vo.getSortOrder() : 0))
-            .toList();
+                .filter(vo -> vo.getParentId() == null || vo.getParentId().isEmpty())
+                .sorted(Comparator.comparingInt(vo -> vo.getSortOrder() != null ? vo.getSortOrder() : 0))
+                .toList();
     }
 
     /**

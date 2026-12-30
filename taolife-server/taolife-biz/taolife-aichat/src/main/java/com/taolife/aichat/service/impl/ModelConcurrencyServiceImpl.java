@@ -1,16 +1,14 @@
 package com.taolife.aichat.service.impl;
 
 import com.taolife.aichat.service.IModelConcurrencyService;
+import java.util.concurrent.TimeUnit;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
-import java.util.concurrent.TimeUnit;
-
 /**
- * 模型并发控制服务实现
- * 基于 Redis 计数器实现模型级别的并发限制，含 TTL 自动释放与异常修复
+ * 模型并发控制服务实现 基于 Redis 计数器实现模型级别的并发限制，含 TTL 自动释放与异常修复
  *
  * @author 文二
  * @date 2026-04-18
@@ -26,8 +24,7 @@ public class ModelConcurrencyServiceImpl implements IModelConcurrencyService {
     private final StringRedisTemplate stringRedisTemplate;
 
     /**
-     * 获取模型当前并发数
-     * 从Redis读取指定模型的当前并发计数
+     * 获取模型当前并发数 从Redis读取指定模型的当前并发计数
      *
      * @param modelId 模型ID
      * @return 当前并发数
@@ -47,8 +44,7 @@ public class ModelConcurrencyServiceImpl implements IModelConcurrencyService {
     }
 
     /**
-     * 占用模型并发槽位
-     * 原子递增Redis计数器并刷新TTL，防止槽位泄漏
+     * 占用模型并发槽位 原子递增Redis计数器并刷新TTL，防止槽位泄漏
      *
      * @param modelId 模型ID
      * @return 递增后的并发数
@@ -64,8 +60,7 @@ public class ModelConcurrencyServiceImpl implements IModelConcurrencyService {
     }
 
     /**
-     * 释放模型并发槽位
-     * 原子递减Redis计数器，若计数为负则自动修复为0
+     * 释放模型并发槽位 原子递减Redis计数器，若计数为负则自动修复为0
      *
      * @param modelId 模型ID
      */

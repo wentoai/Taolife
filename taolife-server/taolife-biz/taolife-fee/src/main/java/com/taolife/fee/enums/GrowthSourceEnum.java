@@ -12,7 +12,6 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum GrowthSourceEnum {
-
     DAILY_LOGIN(1, "每日登录"),
     CHECKIN(2, "签到"),
     TASK_COMPLETE(3, "完成任务"),

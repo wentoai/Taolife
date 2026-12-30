@@ -4,8 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
- * 运动强度枚举
- * 1-温和，2-轻度，3-中度，4-重度
+ * 运动强度枚举 1-温和，2-轻度，3-中度，4-重度
  *
  * @author 文二
  * @date 2026-03-24
@@ -14,34 +13,22 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum ExerciseIntensityEnum {
 
-    /**
-     * 温和
-     */
+    /** 温和 */
     GENTLE(1, "温和"),
 
-    /**
-     * 轻度
-     */
+    /** 轻度 */
     LIGHT(2, "轻度"),
 
-    /**
-     * 中度
-     */
+    /** 中度 */
     MODERATE(3, "中度"),
 
-    /**
-     * 重度
-     */
+    /** 重度 */
     VIGOROUS(4, "重度");
 
-    /**
-     * 强度值
-     */
+    /** 强度值 */
     private final Integer value;
 
-    /**
-     * 强度名称
-     */
+    /** 强度名称 */
     private final String name;
 
     /**

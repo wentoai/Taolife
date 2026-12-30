@@ -25,7 +25,7 @@ public class ShareRecordAdminServiceImpl implements IShareRecordAdminService {
     /**
      * 分页查询方案分享记录
      *
-     * @param pageNo   页码
+     * @param pageNo 页码
      * @param pageSize 每页条数
      * @return 分页结果
      */

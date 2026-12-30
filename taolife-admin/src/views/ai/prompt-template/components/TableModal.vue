@@ -1,4 +1,5 @@
 <script setup lang="tsx">
+import type { FormInst } from 'naive-ui'
 import { useBoolean } from '@/hooks'
 import { createAiPromptTemplate, getAiPromptTemplateDetail, modifyAiPromptTemplateInfo } from '@/service/api/ai'
 import { NButton, NForm, NFormItem, NInput, NSelect, NSpace, NSwitch } from 'naive-ui'
@@ -16,9 +17,10 @@ const { bool: submitLoading, setTrue: startLoading, setFalse: endLoading } = use
 
 const modalType = ref<'add' | 'edit'>('add')
 const currentData = ref<Entity.AiPromptTemplateVO | null>(null)
-const modalRef = ref()
+const modalRef = ref<FormInst | null>(null)
 
 const formData = ref({
+  id: '',
   templateCode: '',
   templateName: '',
   templateType: 'system_prompt' as string,
@@ -55,6 +57,7 @@ function open(type: 'add' | 'edit', data?: Entity.AiPromptTemplateVO) {
   } else {
     currentData.value = null
     formData.value = {
+      id: '',
       templateCode: '',
       templateName: '',
       templateType: 'system_prompt',
@@ -77,7 +80,7 @@ async function loadDetail(id: string) {
 defineExpose({ openModal: open })
 
 async function handleSubmit() {
-  modalRef.value?.validate(async (errors: any) => {
+  modalRef.value?.validate(async (errors) => {
     if (errors) return
 
     startLoading()
@@ -111,13 +114,7 @@ function handleClose() {
     style="width: 700px"
     @close="handleClose"
   >
-    <n-form
-      ref="modalRef"
-      :model="formData"
-      :rules="rules"
-      label-placement="left"
-      label-width="120"
-    >
+    <n-form ref="modalRef" :model="formData" :rules="rules" label-placement="left" label-width="120">
       <n-form-item label="模板编码" path="templateCode">
         <n-input
           v-model:value="formData.templateCode"

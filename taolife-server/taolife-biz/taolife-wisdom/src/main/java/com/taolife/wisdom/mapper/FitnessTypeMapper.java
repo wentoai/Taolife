@@ -5,9 +5,8 @@ import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.taolife.wisdom.entity.FitnessType;
 import com.taolife.wisdom.param.FitnessTypePageAdminParam;
-import org.apache.ibatis.annotations.Mapper;
-
 import java.util.List;
+import org.apache.ibatis.annotations.Mapper;
 
 /**
  * 体质类型Mapper接口
@@ -24,12 +23,12 @@ public interface FitnessTypeMapper extends BaseMapper<FitnessType> {
      * @return 体质类型列表
      */
     default List<FitnessType> selectAllEnabled() {
-        return selectListByQuery(
-            QueryWrapper.create()
-                .where(FitnessType::getIsDisabled).eq(0)
-                .and(FitnessType::getIsDeleted).eq(0)
-                .orderBy(FitnessType::getSortOrder, true)
-        );
+        return selectListByQuery(QueryWrapper.create()
+                .where(FitnessType::getIsDisabled)
+                .eq(0)
+                .and(FitnessType::getIsDeleted)
+                .eq(0)
+                .orderBy(FitnessType::getSortOrder, true));
     }
 
     /**
@@ -39,12 +38,12 @@ public interface FitnessTypeMapper extends BaseMapper<FitnessType> {
      * @return 体质类型
      */
     default FitnessType selectByCode(String code) {
-        return selectOneByQuery(
-            QueryWrapper.create()
-                .where(FitnessType::getCode).eq(code)
-                .and(FitnessType::getIsDeleted).eq(0)
-                .limit(1)
-        );
+        return selectOneByQuery(QueryWrapper.create()
+                .where(FitnessType::getCode)
+                .eq(code)
+                .and(FitnessType::getIsDeleted)
+                .eq(0)
+                .limit(1));
     }
 
     /**
@@ -54,9 +53,8 @@ public interface FitnessTypeMapper extends BaseMapper<FitnessType> {
      * @return 分页结果
      */
     default Page<FitnessType> selectPageByParam(FitnessTypePageAdminParam param) {
-        QueryWrapper wrapper = QueryWrapper.create()
-                .where(FitnessType::getIsDeleted).eq(0)
-                .orderBy(FitnessType::getSortOrder, true);
+        QueryWrapper wrapper =
+                QueryWrapper.create().where(FitnessType::getIsDeleted).eq(0).orderBy(FitnessType::getSortOrder, true);
         return paginate(param.getPageNo(), param.getPageSize(), wrapper);
     }
 }

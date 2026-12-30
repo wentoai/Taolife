@@ -18,7 +18,7 @@
               v-for="term in season.terms"
               :key="term.id"
               class="term-card"
-              :class="{ 'current': term.isCurrent }"
+              :class="{ current: term.isCurrent }"
               @click="goToDetail(term.id)"
             >
               <image v-if="term.coverUrl" class="term-cover" :src="term.coverUrl" mode="aspectFill" />
@@ -73,7 +73,7 @@ const solarTermList = ref<SolarTermListItem[]>([])
 const loading = ref(false)
 const loadFailed = ref(false)
 
-const seasonConfig: Record<number, { key: string, label: string }> = {
+const seasonConfig: Record<number, { key: string; label: string }> = {
   1: { key: 'spring', label: '春' },
   2: { key: 'summer', label: '夏' },
   3: { key: 'autumn', label: '秋' },
@@ -82,9 +82,9 @@ const seasonConfig: Record<number, { key: string, label: string }> = {
 
 /** 按季节分组 */
 const seasonGroups = computed(() => {
-  const groups: { key: string, label: string, terms: SolarTermListItem[] }[] = []
+  const groups: { key: string; label: string; terms: SolarTermListItem[] }[] = []
   for (const [season, config] of Object.entries(seasonConfig)) {
-    const terms = solarTermList.value.filter(t => t.season === Number(season))
+    const terms = solarTermList.value.filter((t) => t.season === Number(season))
     if (terms.length > 0) {
       groups.push({ key: config.key, label: config.label, terms })
     }
@@ -99,7 +99,7 @@ const fetchSolarTermList = async () => {
   try {
     const result = await getSolarTermList()
     solarTermList.value = result || []
-  } catch (error: any) {
+  } catch (error) {
     console.error('获取节气列表失败:', error)
     loadFailed.value = true
   } finally {
@@ -154,10 +154,18 @@ onMounted(() => {
   height: 16rpx;
   border-radius: 50%;
 
-  &.spring { background-color: #4CAF50; }
-  &.summer { background-color: #FF5722; }
-  &.autumn { background-color: #FF9800; }
-  &.winter { background-color: #2196F3; }
+  &.spring {
+    background-color: #4caf50;
+  }
+  &.summer {
+    background-color: #ff5722;
+  }
+  &.autumn {
+    background-color: #ff9800;
+  }
+  &.winter {
+    background-color: #2196f3;
+  }
 }
 
 .season-title {
@@ -196,10 +204,18 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
 
-  &.spring { background-color: rgba(76, 175, 80, 0.15); }
-  &.summer { background-color: rgba(255, 87, 34, 0.15); }
-  &.autumn { background-color: rgba(255, 152, 0, 0.15); }
-  &.winter { background-color: rgba(33, 150, 243, 0.15); }
+  &.spring {
+    background-color: rgba(76, 175, 80, 0.15);
+  }
+  &.summer {
+    background-color: rgba(255, 87, 34, 0.15);
+  }
+  &.autumn {
+    background-color: rgba(255, 152, 0, 0.15);
+  }
+  &.winter {
+    background-color: rgba(33, 150, 243, 0.15);
+  }
 }
 
 .term-cover-text {

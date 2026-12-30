@@ -1,7 +1,6 @@
 package com.taolife.aichat.service;
 
 import com.taolife.aichat.entity.ChatRule;
-
 import java.util.List;
 
 /**
@@ -27,38 +26,24 @@ public interface IQuestionClassificationService {
      */
     List<ChatRule> getAllRules();
 
-    /**
-     * 分类结果
-     */
+    /** 分类结果 */
     class ClassificationResult {
-        /**
-         * 问题类型：1-体质类，2-食疗类，3-穴位类，4-养生类，5-其他
-         */
+        /** 问题类型：1-体质类，2-食疗类，3-穴位类，4-养生类，5-其他 */
         private Integer questionType;
 
-        /**
-         * 分类编码
-         */
+        /** 分类编码 */
         private String categoryCode;
 
-        /**
-         * 分类名称
-         */
+        /** 分类名称 */
         private String categoryName;
 
-        /**
-         * 置信度
-         */
+        /** 置信度 */
         private Double confidence;
 
-        /**
-         * 是否在允许的范围内
-         */
+        /** 是否在允许的范围内 */
         private boolean isAllowed;
 
-        /**
-         * 拒绝原因（如果不允许）
-         */
+        /** 拒绝原因（如果不允许） */
         private String rejectReason;
 
         public Integer getQuestionType() {

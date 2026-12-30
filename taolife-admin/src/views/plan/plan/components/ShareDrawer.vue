@@ -7,13 +7,13 @@ const props = defineProps<{
   userPlanId: string
 }>()
 
-const { bool: visible, setTrue: show, setFalse: hide } = useBoolean(false)
+const { bool: visible, setTrue: show } = useBoolean(false)
 const { bool: loading, setTrue: startLoading, setFalse: endLoading } = useBoolean(false)
 
 const shareTypeMap: Record<number, string> = { 1: '朋友圈', 2: '好友', 3: '方案广场' }
 
 const columns: DataTableColumns<Entity.PlanShareRecord> = [
-  { title: '分享类型', key: 'shareType', width: 90, render: row => shareTypeMap[row.shareType ?? 0] ?? '-' },
+  { title: '分享类型', key: 'shareType', width: 90, render: (row) => shareTypeMap[row.shareType ?? 0] ?? '-' },
   { title: '分享文字', key: 'shareText', ellipsis: { tooltip: true } },
   { title: '浏览', key: 'viewCount', width: 60, align: 'center' },
   { title: '点赞', key: 'likeCount', width: 60, align: 'center' },

@@ -1,7 +1,6 @@
 package com.taolife.fee.service;
 
 import com.taolife.fee.vo.AdConfigVO;
-
 import java.util.List;
 
 /**
@@ -12,13 +11,9 @@ import java.util.List;
  */
 public interface IAdConfigService {
 
-    /**
-     * 获取当前用户可见的广告配置
-     */
+    /** 获取当前用户可见的广告配置 */
     List<AdConfigVO> getVisibleAdConfigs(String accountId);
 
-    /**
-     * 上报广告行为
-     */
+    /** 上报广告行为 */
     void reportAdAction(String accountId, String adConfigKey, Integer action, Integer duration);
 }

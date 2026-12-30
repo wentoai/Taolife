@@ -24,10 +24,10 @@ const metaFields: AppRoute.MetaKeys[] = [
 
 function standardizedRoutes(route: AppRoute.RowRoute[]) {
   return clone(route).map((i) => {
-    const route = omit(i, metaFields)
+    const standardized = omit(i, metaFields)
 
-    Reflect.set(route, 'meta', pick(i, metaFields))
-    return route
+    Reflect.set(standardized, 'meta', pick(i, metaFields))
+    return standardized
   }) as AppRoute.Route[]
 }
 
@@ -52,7 +52,7 @@ export function createRoutes(routes: AppRoute.RowRoute[]) {
       if (modules[modulePath]) {
         item.component = modules[modulePath]
       } else {
-        console.error(`[Router] ✗ 组件未找到: ${modulePath}`)
+        window.$message?.error(`[Router] 组件未找到: ${modulePath}`)
       }
     }
   })
@@ -83,14 +83,14 @@ export function generateCacheRoutes(routes: AppRoute.RowRoute[]) {
 }
 
 /* 生成侧边菜单的数据 */
-export function createMenus(userRoutes: AppRoute.RowRoute[]) {
+export function createMenus(userRoutes: AppRoute.RowRoute[]): MenuOption[] {
   const resultMenus = standardizedRoutes(userRoutes)
 
   // filter menus that do not need to be displayed
   const visibleMenus = resultMenus.filter((route) => !route.meta.hide)
 
   // generate side menu
-  return arrayToTree(transformAuthRoutesToMenus(visibleMenus))
+  return arrayToTree(transformAuthRoutesToMenus(visibleMenus)) as MenuOption[]
 }
 
 // render the returned routing table as a sidebar
@@ -101,7 +101,7 @@ function transformAuthRoutesToMenus(userRoutes: AppRoute.Route[]) {
       // Filter out side menus without permission (基于权限码过滤)
       .filter((i) => hasRoutePermission(i.meta.permission || i.permission))
       //  Sort the menu according to the order size
-      .sort((a, b) => {
+      .toSorted((a, b) => {
         if (a.meta && a.meta.order && b.meta && b.meta.order) return a.meta.order - b.meta.order
         else if (a.meta && a.meta.order) return -1
         else if (b.meta && b.meta.order) return 1

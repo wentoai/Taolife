@@ -4,8 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
- * 运动分类枚举
- * 1-传统功法，2-有氧运动，3-力量训练，4-柔韧训练，5-休闲运动
+ * 运动分类枚举 1-传统功法，2-有氧运动，3-力量训练，4-柔韧训练，5-休闲运动
  *
  * @author 文二
  * @date 2026-03-24
@@ -14,39 +13,25 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum ExerciseCategoryEnum {
 
-    /**
-     * 传统功法
-     */
+    /** 传统功法 */
     TRADITIONAL(1, "传统功法"),
 
-    /**
-     * 有氧运动
-     */
+    /** 有氧运动 */
     AEROBIC(2, "有氧运动"),
 
-    /**
-     * 力量训练
-     */
+    /** 力量训练 */
     STRENGTH(3, "力量训练"),
 
-    /**
-     * 柔韧训练
-     */
+    /** 柔韧训练 */
     FLEXIBILITY(4, "柔韧训练"),
 
-    /**
-     * 休闲运动
-     */
+    /** 休闲运动 */
     LEISURE(5, "休闲运动");
 
-    /**
-     * 分类值
-     */
+    /** 分类值 */
     private final Integer value;
 
-    /**
-     * 分类名称
-     */
+    /** 分类名称 */
     private final String name;
 
     /**

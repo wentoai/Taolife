@@ -1,11 +1,7 @@
 <template>
   <view class="page-container">
     <!-- 历史记录抽屉 -->
-    <HistoryDrawer
-      v-model:visible="historyVisible"
-      @select="handleSelectSession"
-      @create="handleNewSession"
-    />
+    <HistoryDrawer v-model:visible="historyVisible" @select="handleSelectSession" @create="handleNewSession" />
     <!-- 自定义导航栏 -->
     <TLTopBar title="道养AI" :show-back="true">
       <template #left>
@@ -29,17 +25,11 @@
     <!-- 主内容区 -->
     <view v-else class="content-area" :style="{ paddingTop: contentPaddingTop + 'px' }">
       <!-- 聊天列表 -->
-      <scroll-view
-        class="chat-list"
-        scroll-y
-        :scroll-top="scrollTop"
-        :scroll-with-animation="true"
-        @scroll="onScroll"
-      >
+      <scroll-view class="chat-list" scroll-y :scroll-top="scrollTop" :scroll-with-animation="true" @scroll="onScroll">
         <!-- 消息列表 -->
         <view class="message-list">
           <view
-            v-for="(item) in chatListData"
+            v-for="item in chatListData"
             :key="item.chatId"
             class="message-item"
             :class="item.role === 'user' ? 'message-user' : 'message-ai'"
@@ -111,17 +101,17 @@
                 </view>
 
                 <!-- 思考与答案之间的分割线 -->
-                <view v-if="item.reasoningContent && !item.isThinkingStreaming && getMessageText(item.content)" class="thinking-divider" />
+                <view
+                  v-if="item.reasoningContent && !item.isThinkingStreaming && getMessageText(item.content)"
+                  class="thinking-divider"
+                />
 
                 <!-- 最终答案 -->
                 <chatMarkdown :content="getMessageText(item.content)" class="message-text" />
                 <!-- 流式加载动画 -->
                 <ChatLoading v-if="item.status === 'streaming' && !item.isThinkingStreaming" inline />
                 <!-- AI生成标记 -->
-                <text
-                  v-if="item.status === 'complete'"
-                  class="ai-label"
-                >AI生成</text>
+                <text v-if="item.status === 'complete'" class="ai-label">AI生成</text>
               </view>
 
               <!-- 用户消息 -->
@@ -131,13 +121,15 @@
 
               <!-- 操作栏 - AI 消息完成或失败时显示，用户消息也显示 -->
               <MessageActions
-                v-if="(item.role === 'assistant' && (item.status === 'complete' || item.status === 'error')) || item.role === 'user'"
+                v-if="
+                  (item.role === 'assistant' && (item.status === 'complete' || item.status === 'error')) ||
+                  item.role === 'user'
+                "
                 :actions="getActions(item)"
                 @action="handleMessageAction($event, item)"
               />
             </view>
           </view>
-
         </view>
 
         <!-- 底部占位 -->
@@ -153,7 +145,11 @@
         <view v-if="quotaStatus.total !== -1 && quotaStatus.hasRemaining" class="context-hint-right">
           <text class="context-hint-text">剩余 {{ quotaStatus.remaining }}/{{ quotaStatus.total }}</text>
         </view>
-        <view v-else-if="quotaStatus.total !== -1 && !quotaStatus.hasRemaining" class="context-hint-right" @tap="quotaDialogVisible = true">
+        <view
+          v-else-if="quotaStatus.total !== -1 && !quotaStatus.hasRemaining"
+          class="context-hint-right"
+          @tap="quotaDialogVisible = true"
+        >
           <text class="context-hint-link">额度用尽</text>
         </view>
       </view>
@@ -181,7 +177,10 @@
         content="您今日的AI问答次数已用完，可通过以下方式继续使用"
         :close-on-overlay-click="true"
         button-layout="horizontal"
-        :actions="[{ content: '看广告 +1', theme: 'primary' }, { content: '积分商城', theme: 'primary' }]"
+        :actions="[
+          { content: '看广告 +1', theme: 'primary' },
+          { content: '积分商城', theme: 'primary' },
+        ]"
         @action="handleQuotaAction"
       />
     </view>
@@ -198,152 +197,151 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, computed, onMounted, onUnmounted, nextTick, triggerRef } from 'vue';
-import TLTopBar from '@/components/TLTopBar/index.vue';
-import TLReload from '@/components/TLReload/index.vue';
-import MessageActions from './MessageActions.vue';
-import ChatLoading from './ChatLoading.vue';
-import ChatInput from './ChatInput.vue';
-import HistoryDrawer from './HistoryDrawer.vue';
-import chatMarkdown from '@tdesign/uniapp-chat/chat-markdown/chat-markdown.vue';
-import TDialog from '@tdesign/uniapp/dialog/dialog.vue';
-import { enAuth } from '@/utils/authManager';
-import { usePageLayout } from '@/composables/usePageLayout';
-import { sendMessage, regenerateMessage, deleteMessage, createSession, getSessionDetail } from '@/api/ai/chat';
-import type { Session } from '@/types/biz/ai/chat';
-import { useUserProfile } from '@/composables/useUserProfile';
-import { getCurrentSolarTerm } from '@/api/wisdom/solarTerm';
-	import type { SolarTermDetail } from '@/types/biz/wisdom/solarTerm';
-import { useQuota } from '@/composables/useQuota';
-import TLAdRewardedVideo from '@/components/TLAdRewardedVideo/index.vue';
+import { ref, computed, onMounted, onUnmounted, nextTick, triggerRef } from 'vue'
+import TLTopBar from '@/components/TLTopBar/index.vue'
+import TLReload from '@/components/TLReload/index.vue'
+import MessageActions from './MessageActions.vue'
+import ChatLoading from './ChatLoading.vue'
+import ChatInput from './ChatInput.vue'
+import HistoryDrawer from './HistoryDrawer.vue'
+import chatMarkdown from '@tdesign/uniapp-chat/chat-markdown/chat-markdown.vue'
+import TDialog from '@tdesign/uniapp/dialog/dialog.vue'
+import { enAuth } from '@/utils/authManager'
+import { usePageLayout } from '@/composables/usePageLayout'
+import { sendMessage, regenerateMessage, deleteMessage, createSession, getSessionDetail } from '@/api/ai/chat'
+import type { ChatContentItem, ChatMessageItem, Session } from '@/types/biz/ai/chat'
+import { useUserProfile } from '@/composables/useUserProfile'
+import { getCurrentSolarTerm } from '@/api/wisdom/solarTerm'
+import type { SolarTermDetail } from '@/types/biz/wisdom/solarTerm'
+import { useQuota } from '@/composables/useQuota'
+import TLAdRewardedVideo from '@/components/TLAdRewardedVideo/index.vue'
 
-const { constitution, fetchConstitution } = useUserProfile();
-const solarTerm = ref<SolarTermDetail | null>(null);
-	const fetchSolarTerm = async () => {
-	  try {
-	    solarTerm.value = await getCurrentSolarTerm();
-	  } catch (e) {
-	    console.error('获取当前节气失败:', e);
-	  }
-	};
-const { quotaStatus, loadQuota, decrementLocal, incrementLocal } = useQuota();
+const { constitution, fetchConstitution } = useUserProfile()
+const solarTerm = ref<SolarTermDetail | null>(null)
+const fetchSolarTerm = async () => {
+  try {
+    solarTerm.value = await getCurrentSolarTerm()
+  } catch (e) {
+    console.error('获取当前节气失败:', e)
+  }
+}
+const { quotaStatus, loadQuota, decrementLocal, incrementLocal } = useQuota()
 
 const contextHint = computed(() => {
-  const parts: string[] = [];
+  const parts: string[] = []
   if (constitution.value) {
-    parts.push(`已了解你的${constitution.value.constitutionName}`);
+    parts.push(`已了解你的${constitution.value.constitutionName}`)
   }
   if (solarTerm.value) {
-    parts.push(`${solarTerm.value.termName}时节`);
+    parts.push(`${solarTerm.value.termName}时节`)
   }
-  return parts.length > 0 ? `AI ${parts.join(' · ')}` : '';
-});
+  return parts.length > 0 ? `AI ${parts.join(' · ')}` : ''
+})
 
+const { contentPaddingTop } = usePageLayout()
 
-const { contentPaddingTop } = usePageLayout();
-
-const loadFailed = ref(false);
-const chatListData = ref<any[]>([]);
-const inputMessage = ref('');
-const isLoading = ref(false);
-const currentSessionId = ref('');
-const scrollTop = ref(0);
-let currentAbort: (() => void) | null = null;
-const historyVisible = ref(false);
+const loadFailed = ref(false)
+const chatListData = ref<ChatMessageItem[]>([])
+const inputMessage = ref('')
+const isLoading = ref(false)
+const currentSessionId = ref('')
+const scrollTop = ref(0)
+let currentAbort: (() => void) | null = null
+const historyVisible = ref(false)
 
 // 思考模式开关 - 本地持久化
-const thinkingEnabled = ref(uni.getStorageSync('tf_thinking_enabled') === 'true');
+const thinkingEnabled = ref(uni.getStorageSync('tf_thinking_enabled') === 'true')
 
 // 思考区域自动滚动位置
-const thinkingScrollTop = ref(0);
+const thinkingScrollTop = ref(0)
 
 // 滚动节流：避免每个 SSE chunk 都触发 DOM 测量
-let lastScrollTime = 0;
-const SCROLL_THROTTLE_MS = 200;
+let lastScrollTime = 0
+const SCROLL_THROTTLE_MS = 200
 
 // 页面卸载标志：离开页面后跳过 UI 更新
-let isUnmounted = false;
+let isUnmounted = false
 
-let uniqueId = 0;
+let uniqueId = 0
 const getUniqueKey = () => {
-  uniqueId += 1;
-  return `key-${uniqueId}`;
-};
+  uniqueId += 1
+  return `key-${uniqueId}`
+}
 
 const handleReload = () => {
-  loadFailed.value = false;
-  initSession();
-};
+  loadFailed.value = false
+  initSession()
+}
 
 const initSession = async () => {
   try {
-    const session = await createSession({ title: '新对话' });
-    currentSessionId.value = session.sessionId;
-    loadFailed.value = false;
+    const session = await createSession({ title: '新对话' })
+    currentSessionId.value = session.sessionId
+    loadFailed.value = false
   } catch (error) {
-    console.error('创建会话失败', error);
-    loadFailed.value = true;
-    uni.showToast({ title: '创建会话失败', icon: 'none' });
+    console.error('创建会话失败', error)
+    loadFailed.value = true
+    uni.showToast({ title: '创建会话失败', icon: 'none' })
   }
-};
+}
 
-const getMessageText = (content: any[]) => {
-  if (!content || content.length === 0) return '';
-  const textContent = content.find((item) => item.type === 'text' || item.type === 'markdown');
-  if (!textContent) return '';
+const getMessageText = (content: ChatContentItem[] | undefined) => {
+  if (!content || content.length === 0) return ''
+  const textContent = content.find((item) => item.type === 'text' || item.type === 'markdown')
+  if (!textContent) return ''
   return textContent.data
     .replace(/\\n/g, '\n')
     .replace(/^(#{1,6})([^\s#])/gm, '$1 $2')
-    .trim();
-};
+    .trim()
+}
 
 const scrollToBottom = () => {
-  const now = Date.now();
-  if (now - lastScrollTime < SCROLL_THROTTLE_MS) return;
-  lastScrollTime = now;
+  const now = Date.now()
+  if (now - lastScrollTime < SCROLL_THROTTLE_MS) return
+  lastScrollTime = now
   nextTick(() => {
-    if (isUnmounted) return;
-    const query = uni.createSelectorQuery();
-    query.select('.message-list').boundingClientRect();
+    if (isUnmounted) return
+    const query = uni.createSelectorQuery()
+    query.select('.message-list').boundingClientRect()
     query.exec((res) => {
       if (res && res[0]) {
-        scrollTop.value = res[0].height;
+        scrollTop.value = res[0].height
       }
-    });
-  });
-};
+    })
+  })
+}
 
-const toggleThinkingExpand = (item: any) => {
-  item.isThinkingExpanded = !item.isThinkingExpanded;
-  triggerRef(chatListData);
-};
+const toggleThinkingExpand = (item: ChatMessageItem) => {
+  item.isThinkingExpanded = !item.isThinkingExpanded
+  triggerRef(chatListData)
+}
 
 const handleThinkingToggle = () => {
-  thinkingEnabled.value = !thinkingEnabled.value;
-  uni.setStorageSync('tf_thinking_enabled', String(thinkingEnabled.value));
-};
+  thinkingEnabled.value = !thinkingEnabled.value
+  uni.setStorageSync('tf_thinking_enabled', String(thinkingEnabled.value))
+}
 
 const handleSend = async () => {
-  const message = inputMessage.value.trim();
-  if (!message || isLoading.value) return;
+  const message = inputMessage.value.trim()
+  if (!message || isLoading.value) return
 
-  const userMessage: any = {
+  const userMessage: ChatMessageItem = {
     chatId: getUniqueKey(),
     role: 'user',
     content: [{ type: 'text', data: message }],
     status: 'complete',
-  };
-  chatListData.value.push(userMessage);
-  inputMessage.value = '';
+  }
+  chatListData.value.push(userMessage)
+  inputMessage.value = ''
 
   if (!currentSessionId.value) {
-    await initSession();
+    await initSession()
   }
 
-  isLoading.value = true;
+  isLoading.value = true
 
-  let aiMessage: any = null;
-  let aiMessageIndex = -1;
+  let aiMessage: ChatMessageItem | null = null
+  let aiMessageIndex = -1
 
   try {
     // 始终立即创建 AI 消息占位
@@ -356,9 +354,9 @@ const handleSend = async () => {
       isThinkingExpanded: thinkingEnabled.value,
       isThinkingComplete: false,
       status: 'streaming',
-    };
-    chatListData.value.push(aiMessage);
-    aiMessageIndex = chatListData.value.length - 1;
+    }
+    chatListData.value.push(aiMessage)
+    aiMessageIndex = chatListData.value.length - 1
 
     currentAbort = sendMessage(
       {
@@ -369,177 +367,183 @@ const handleSend = async () => {
       },
       // onMessage
       (chunk: string) => {
-        if (isUnmounted) return;
+        if (isUnmounted) return
 
         if (aiMessage?.isThinkingStreaming) {
-          aiMessage.isThinkingStreaming = false;
-          aiMessage.isThinkingComplete = true;
-          aiMessage.isThinkingExpanded = false;
+          aiMessage.isThinkingStreaming = false
+          aiMessage.isThinkingComplete = true
+          aiMessage.isThinkingExpanded = false
         }
-        chatListData.value[aiMessageIndex].content[0].data += chunk;
-        triggerRef(chatListData);
+        chatListData.value[aiMessageIndex].content[0].data += chunk
+        triggerRef(chatListData)
 
-        scrollToBottom();
+        scrollToBottom()
       },
       // onError
       (error: string) => {
-        if (isUnmounted) return;
-        console.error('[handleSend] 流式发送消息失败:', error);
+        if (isUnmounted) return
+        console.error('[handleSend] 流式发送消息失败:', error)
         if (error && (error.includes('F15001') || error.includes('AI_DAILY_QUOTA_EXHAUSTED'))) {
-          showQuotaExceededDialog();
-          isLoading.value = false;
-          currentAbort = null;
+          showQuotaExceededDialog()
+          isLoading.value = false
+          currentAbort = null
         } else {
           if (aiMessage) {
-            aiMessage.content[0].data = '抱歉，生成回答时出现错误，请稍后重试。';
-            aiMessage.status = 'error';
-            aiMessage.isThinkingStreaming = false;
+            aiMessage.content[0].data = '抱歉，生成回答时出现错误，请稍后重试。'
+            aiMessage.status = 'error'
+            aiMessage.isThinkingStreaming = false
           }
-          isLoading.value = false;
-          currentAbort = null;
-          uni.showToast({ title: '发送消息失败', icon: 'none' });
+          isLoading.value = false
+          currentAbort = null
+          uni.showToast({ title: '发送消息失败', icon: 'none' })
         }
       },
       // onCompleted
       () => {
-        if (isUnmounted) return;
+        if (isUnmounted) return
         if (aiMessage) {
-          aiMessage.status = 'complete';
+          aiMessage.status = 'complete'
           if (aiMessage.isThinkingStreaming) {
-            aiMessage.isThinkingStreaming = false;
-            aiMessage.isThinkingComplete = true;
-            aiMessage.isThinkingExpanded = false;
+            aiMessage.isThinkingStreaming = false
+            aiMessage.isThinkingComplete = true
+            aiMessage.isThinkingExpanded = false
           }
         }
-        thinkingScrollTop.value = 0;
-        triggerRef(chatListData);
-        isLoading.value = false;
-        decrementLocal();
-        currentAbort = null;
+        thinkingScrollTop.value = 0
+        triggerRef(chatListData)
+        isLoading.value = false
+        decrementLocal()
+        currentAbort = null
       },
       // onThinking
       (thinkingChunk: string) => {
-        if (isUnmounted) return;
+        if (isUnmounted) return
         if (aiMessage) {
-          aiMessage.reasoningContent += thinkingChunk;
-          thinkingScrollTop.value += 50;
+          aiMessage.reasoningContent += thinkingChunk
+          thinkingScrollTop.value += 50
         }
-        scrollToBottom();
-      }
-    );
-  } catch (error: any) {
-    console.error('发送消息失败', error);
+        scrollToBottom()
+      },
+    )
+  } catch (error) {
+    console.error('发送消息失败', error)
     // 配额超限
-    if (error?.data?.code === 'F15001' || error?.data?.code === 'AI_DAILY_QUOTA_EXHAUSTED') {
-      showQuotaExceededDialog();
+    const apiError = error as { data?: { code?: string } }
+    if (apiError.data?.code === 'F15001' || apiError.data?.code === 'AI_DAILY_QUOTA_EXHAUSTED') {
+      showQuotaExceededDialog()
       if (aiMessage) {
-        chatListData.value.pop();
+        chatListData.value.pop()
       }
     } else {
       if (aiMessage) {
-        aiMessage.content[0].data = '抱歉，生成回答时出现错误，请稍后重试。';
-        aiMessage.status = 'error';
-        aiMessage.isThinkingStreaming = false;
+        aiMessage.content[0].data = '抱歉，生成回答时出现错误，请稍后重试。'
+        aiMessage.status = 'error'
+        aiMessage.isThinkingStreaming = false
       }
     }
-    isLoading.value = false;
-    currentAbort = null;
+    isLoading.value = false
+    currentAbort = null
   }
-};
+}
 
 // 配额超限弹窗
-const quotaDialogVisible = ref(false);
+const quotaDialogVisible = ref(false)
 const showQuotaExceededDialog = () => {
-  quotaDialogVisible.value = true;
-};
+  quotaDialogVisible.value = true
+}
 
 const handleQuotaAction = (context: { index: number }) => {
-  quotaDialogVisible.value = false;
+  quotaDialogVisible.value = false
   if (context.index === 0) {
-    showRewardedVideo();
+    showRewardedVideo()
   } else if (context.index === 1) {
-    goToPointsMall();
+    goToPointsMall()
   }
-};
+}
 
 const goToPointsMall = () => {
-  uni.navigateTo({ url: '/pages/fee/points/index' });
-};
+  uni.navigateTo({ url: '/pages/fee/points/index' })
+}
 
 // 激励视频广告
-const rewardedVideoRef = ref<InstanceType<typeof TLAdRewardedVideo> | null>(null);
-const adLoading = ref(false);
+const rewardedVideoRef = ref<InstanceType<typeof TLAdRewardedVideo> | null>(null)
+const adLoading = ref(false)
 
 const showRewardedVideo = () => {
-  if (adLoading.value) return;
-  adLoading.value = true;
-  rewardedVideoRef.value?.show();
-};
+  if (adLoading.value) return
+  adLoading.value = true
+  rewardedVideoRef.value?.show()
+}
 
 const onAdReward = () => {
-  incrementLocal(1);
-  adLoading.value = false;
-  uni.showToast({ title: '获得1次AI对话机会', icon: 'success' });
-};
+  incrementLocal(1)
+  adLoading.value = false
+  uni.showToast({ title: '获得1次AI对话机会', icon: 'success' })
+}
 
 const onAdError = () => {
-  adLoading.value = false;
-};
+  adLoading.value = false
+}
 
 const onAdClose = () => {
-  adLoading.value = false;
-};
+  adLoading.value = false
+}
 
 const handleStop = () => {
   if (currentAbort) {
-    currentAbort();
-    currentAbort = null;
+    currentAbort()
+    currentAbort = null
   }
-  isLoading.value = false;
-  uni.showToast({ title: '已停止生成', icon: 'none' });
-};
+  isLoading.value = false
+  uni.showToast({ title: '已停止生成', icon: 'none' })
+}
 
-const onFocus = () => {};
+const onFocus = () => {}
 
-const onScroll = () => {};
+const onScroll = () => {}
 
-const getActions = (item: any) => {
-  const isLastAi = chatListData.value
-    .filter((m: any) => m.role === 'assistant').pop()?.chatId === item.chatId;
-  const isError = item.status === 'error';
-  const isUser = item.role === 'user';
+const getActions = (item: ChatMessageItem) => {
+  const isLastAi = chatListData.value.filter((m) => m.role === 'assistant').pop()?.chatId === item.chatId
+  const isError = item.status === 'error'
+  const isUser = item.role === 'user'
   return [
     { name: 'copy' as const, iconClass: 'i-solar:copy-outline', show: !isError },
     { name: 'replay' as const, iconClass: 'i-solar:refresh-outline', show: !isUser && isLastAi },
     { name: 'delete' as const, iconClass: 'i-solar:trash-bin-minimalistic-2-outline', show: true },
-  ];
-};
+  ]
+}
 
-const handleMessageAction = (actionName: string, item: any) => {
+const handleMessageAction = (actionName: string, item: ChatMessageItem) => {
   switch (actionName) {
-    case 'copy': handleCopy(item); break;
-    case 'replay': handleReplay(item); break;
-    case 'delete': handleDelete(item); break;
+    case 'copy':
+      handleCopy(item)
+      break
+    case 'replay':
+      handleReplay(item)
+      break
+    case 'delete':
+      handleDelete(item)
+      break
   }
-};
+}
 
-const handleCopy = (item: any) => {
-  const text = getMessageText(item.content);
+const handleCopy = (item: ChatMessageItem) => {
+  const text = getMessageText(item.content)
   uni.setClipboardData({
     data: text,
     success: () => uni.showToast({ title: '复制成功', icon: 'none' }),
-  });
-};
+  })
+}
 
-const handleReplay = (item: any) => {
-  if (isLoading.value) return;
+const handleReplay = (item: ChatMessageItem) => {
+  if (isLoading.value) return
 
-  const targetIndex = chatListData.value.findIndex((m: any) => m.chatId === item.chatId);
-  if (targetIndex === -1) return;
+  const targetIndex = chatListData.value.findIndex((m) => m.chatId === item.chatId)
+  if (targetIndex === -1) return
 
-  isLoading.value = true;
+  isLoading.value = true
 
-  let aiMessage: any = null;
+  let aiMessage: ChatMessageItem | null = null
 
   // 始终立即创建 AI 消息（原地替换）
   aiMessage = {
@@ -551,8 +555,8 @@ const handleReplay = (item: any) => {
     isThinkingExpanded: thinkingEnabled.value,
     isThinkingComplete: false,
     status: 'streaming',
-  };
-  chatListData.value[targetIndex] = aiMessage;
+  }
+  chatListData.value[targetIndex] = aiMessage
 
   currentAbort = regenerateMessage(
     {
@@ -562,61 +566,61 @@ const handleReplay = (item: any) => {
     },
     // onMessage
     (chunk: string) => {
-      if (isUnmounted) return;
+      if (isUnmounted) return
 
       if (aiMessage?.isThinkingStreaming) {
-        aiMessage.isThinkingStreaming = false;
-        aiMessage.isThinkingComplete = true;
-        aiMessage.isThinkingExpanded = false;
+        aiMessage.isThinkingStreaming = false
+        aiMessage.isThinkingComplete = true
+        aiMessage.isThinkingExpanded = false
       }
-      chatListData.value[targetIndex].content[0].data += chunk;
-      triggerRef(chatListData);
+      chatListData.value[targetIndex].content[0].data += chunk
+      triggerRef(chatListData)
 
-      scrollToBottom();
+      scrollToBottom()
     },
     // onError
     (error: string) => {
-      if (isUnmounted) return;
-      console.error('[handleReplay] 重新生成失败:', error);
+      if (isUnmounted) return
+      console.error('[handleReplay] 重新生成失败:', error)
       if (aiMessage) {
-        aiMessage.content[0].data = '抱歉，重新生成回答时出现错误，请稍后重试。';
-        aiMessage.status = 'error';
-        aiMessage.isThinkingStreaming = false;
+        aiMessage.content[0].data = '抱歉，重新生成回答时出现错误，请稍后重试。'
+        aiMessage.status = 'error'
+        aiMessage.isThinkingStreaming = false
       }
-      isLoading.value = false;
-      currentAbort = null;
-      uni.showToast({ title: '重新生成失败', icon: 'none' });
+      isLoading.value = false
+      currentAbort = null
+      uni.showToast({ title: '重新生成失败', icon: 'none' })
     },
     // onCompleted
     () => {
-      if (isUnmounted) return;
+      if (isUnmounted) return
       if (aiMessage) {
-        aiMessage.status = 'complete';
+        aiMessage.status = 'complete'
         if (aiMessage.isThinkingStreaming) {
-          aiMessage.isThinkingStreaming = false;
-          aiMessage.isThinkingComplete = true;
-          aiMessage.isThinkingExpanded = false;
+          aiMessage.isThinkingStreaming = false
+          aiMessage.isThinkingComplete = true
+          aiMessage.isThinkingExpanded = false
         }
       }
-      thinkingScrollTop.value = 0;
-      triggerRef(chatListData);
-      isLoading.value = false;
-      currentAbort = null;
+      thinkingScrollTop.value = 0
+      triggerRef(chatListData)
+      isLoading.value = false
+      currentAbort = null
     },
     // onThinking
     (thinkingChunk: string) => {
-      if (isUnmounted) return;
+      if (isUnmounted) return
       if (aiMessage) {
-        aiMessage.reasoningContent += thinkingChunk;
-        thinkingScrollTop.value += 50;
+        aiMessage.reasoningContent += thinkingChunk
+        thinkingScrollTop.value += 50
       }
-      scrollToBottom();
+      scrollToBottom()
     },
-  );
-};
+  )
+}
 
-const handleDelete = (item: any) => {
-  if (isLoading.value) return;
+const handleDelete = (item: ChatMessageItem) => {
+  if (isLoading.value) return
 
   uni.showModal({
     title: '删除消息',
@@ -624,109 +628,109 @@ const handleDelete = (item: any) => {
     confirmText: '删除',
     confirmColor: '#e34d59',
     success: async (res) => {
-      if (!res.confirm) return;
+      if (!res.confirm) return
 
-      const targetIndex = chatListData.value.findIndex((m: any) => m.chatId === item.chatId);
-      if (targetIndex === -1) return;
+      const targetIndex = chatListData.value.findIndex((m) => m.chatId === item.chatId)
+      if (targetIndex === -1) return
 
       try {
-        await deleteMessage(currentSessionId.value, item.chatId);
-        chatListData.value.splice(targetIndex, 1);
-        uni.showToast({ title: '已删除', icon: 'none' });
+        await deleteMessage(currentSessionId.value, item.chatId)
+        chatListData.value.splice(targetIndex, 1)
+        uni.showToast({ title: '已删除', icon: 'none' })
       } catch (error) {
-        console.error('删除消息失败', error);
-        uni.showToast({ title: '删除失败', icon: 'none' });
+        console.error('删除消息失败', error)
+        uni.showToast({ title: '删除失败', icon: 'none' })
       }
     },
-  });
-};
+  })
+}
 
 const handleBack = () => {
-  const pages = getCurrentPages();
+  const pages = getCurrentPages()
   if (pages.length > 1) {
-    uni.navigateBack();
+    uni.navigateBack()
   } else {
     uni.switchTab({
       url: '/pages/index/index',
       fail: () => uni.navigateTo({ url: '/pages/index/index' }),
-    });
+    })
   }
-};
+}
 
 const handleHistory = () => {
-  historyVisible.value = true;
-};
+  historyVisible.value = true
+}
 
 const handleNewSession = () => {
-  currentSessionId.value = '';
-  chatListData.value = [];
-  historyVisible.value = false;
-};
+  currentSessionId.value = ''
+  chatListData.value = []
+  historyVisible.value = false
+}
 
 const handleSelectSession = (session: Session) => {
   // 切换会话时中断当前流（后端会保存部分响应）
   if (currentAbort) {
-    currentAbort();
-    currentAbort = null;
-    isLoading.value = false;
+    currentAbort()
+    currentAbort = null
+    isLoading.value = false
   }
-  currentSessionId.value = session.sessionId;
-  loadSessionMessages(session.sessionId);
-  uni.showToast({ title: '已切换会话', icon: 'none' });
-};
+  currentSessionId.value = session.sessionId
+  loadSessionMessages(session.sessionId)
+  uni.showToast({ title: '已切换会话', icon: 'none' })
+}
 
 const loadSessionMessages = async (sessionId: string) => {
   try {
-    chatListData.value = [];
-    const result = await getSessionDetail({ sessionId, pageNo: 1, pageSize: 100 });
+    chatListData.value = []
+    const result = await getSessionDetail({ sessionId, pageNo: 1, pageSize: 100 })
     if (result.list && result.list.length > 0) {
-      const messages = result.list.map((msg: any) => ({
+      const messages: ChatMessageItem[] = result.list.map((msg) => ({
         chatId: msg.messageId,
         role: msg.role,
         content: [{ type: 'text', data: msg.content || '' }],
         reasoningContent: msg.reasoningContent || '',
         isThinkingStreaming: false,
         isThinkingExpanded: false,
-        isThinkingComplete: !!(msg.reasoningContent),
-        status: (msg.status && msg.status !== 1) ? 'error' : 'complete' as string,
-      }));
-      chatListData.value = messages;
-      scrollToBottom();
+        isThinkingComplete: !!msg.reasoningContent,
+        status: msg.status && msg.status !== 1 ? ('error' as const) : ('complete' as const),
+      }))
+      chatListData.value = messages
+      scrollToBottom()
     }
   } catch (error) {
-    console.error('加载会话消息失败', error);
-    uni.showToast({ title: '加载失败', icon: 'none' });
+    console.error('加载会话消息失败', error)
+    uni.showToast({ title: '加载失败', icon: 'none' })
   }
-};
+}
 
 onMounted(async () => {
-  isUnmounted = false;
-  await enAuth();
+  isUnmounted = false
+  await enAuth()
 
   // 加载用户上下文（体质、节气）
-  fetchConstitution();
-  fetchSolarTerm();
-  loadQuota();
+  fetchConstitution()
+  fetchSolarTerm()
+  loadQuota()
 
   // P3: 场景化入口 — 从其他页面跳转时携带预设问题
-  const pages = getCurrentPages();
-  const currentPage = pages[pages.length - 1] as any;
-  const presetQuestion = currentPage?.options?.presetQuestion;
+  const pages = getCurrentPages()
+  const currentPage = pages[pages.length - 1] as unknown as { options?: { presetQuestion?: string } } | undefined
+  const presetQuestion = currentPage?.options?.presetQuestion
   if (presetQuestion) {
-    inputMessage.value = decodeURIComponent(presetQuestion);
+    inputMessage.value = decodeURIComponent(presetQuestion)
   }
-});
+})
 
 onUnmounted(() => {
-  isUnmounted = true;
+  isUnmounted = true
   // 中断 SSE 请求（后端已在 catch 块中保存部分响应）
   if (currentAbort) {
-    currentAbort();
-    currentAbort = null;
+    currentAbort()
+    currentAbort = null
   }
   // 释放聊天数据内存
-  chatListData.value = [];
-});
+  chatListData.value = []
+})
 </script>
 
 <style lang="scss">
@@ -866,14 +870,24 @@ onUnmounted(() => {
     background-color: $tf-brand;
     animation: thinking-dot-bounce 1.4s infinite ease-in-out both;
 
-    &:nth-child(1) { animation-delay: -0.32s; }
-    &:nth-child(2) { animation-delay: -0.16s; }
+    &:nth-child(1) {
+      animation-delay: -0.32s;
+    }
+    &:nth-child(2) {
+      animation-delay: -0.16s;
+    }
   }
 }
 
 @keyframes thinking-dot-bounce {
-  0%, 80%, 100% { transform: scale(0); }
-  40% { transform: scale(1); }
+  0%,
+  80%,
+  100% {
+    transform: scale(0);
+  }
+  40% {
+    transform: scale(1);
+  }
 }
 
 .thinking-header-text {

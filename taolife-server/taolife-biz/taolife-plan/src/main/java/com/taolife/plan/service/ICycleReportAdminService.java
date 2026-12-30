@@ -14,7 +14,7 @@ public interface ICycleReportAdminService {
     /**
      * 分页查询方案周期报告列表
      *
-     * @param pageNo   页码
+     * @param pageNo 页码
      * @param pageSize 每页大小
      * @return 分页结果
      */

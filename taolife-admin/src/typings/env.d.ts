@@ -32,6 +32,10 @@ interface ImportMetaEnv {
   readonly MODE: ServiceEnvType
   /** 后端服务地址 */
   readonly VITE_SERVICE_URL: string
+  /** 本地存储前缀 */
+  readonly VITE_STORAGE_PREFIX: string
+  /** 是否开启 API 加密 */
+  readonly VITE_API_ENCRYPT?: 'true' | 'false'
 }
 
 interface ImportMeta {

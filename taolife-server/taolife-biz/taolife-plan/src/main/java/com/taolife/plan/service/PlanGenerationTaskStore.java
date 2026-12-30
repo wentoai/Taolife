@@ -2,6 +2,7 @@ package com.taolife.plan.service;
 
 import com.taolife.plan.config.PlanGenerationProperties;
 import com.taolife.plan.vo.GenerationStatusVO;
+import java.util.concurrent.TimeUnit;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -9,11 +10,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import tools.jackson.databind.ObjectMapper;
 
-import java.util.concurrent.TimeUnit;
-
 /**
- * 方案生成任务状态存储
- * 基于 Redis 持久化任务状态与用户级防重锁，支持多实例部署与重启恢复
+ * 方案生成任务状态存储 基于 Redis 持久化任务状态与用户级防重锁，支持多实例部署与重启恢复
  *
  * @author 文二
  */
@@ -30,17 +28,16 @@ public class PlanGenerationTaskStore {
      * 任务状态序列化载体（包含归属账号，用于任务查询鉴权）
      *
      * @param accountId 账号ID
-     * @param status    任务状态
+     * @param status 任务状态
      */
-    public record TaskState(String accountId, GenerationStatusVO status) {
-    }
+    public record TaskState(String accountId, GenerationStatusVO status) {}
 
     /**
      * 创建并持久化任务状态
      *
-     * @param taskId    任务ID
+     * @param taskId 任务ID
      * @param accountId 账号ID
-     * @param status    初始状态
+     * @param status 初始状态
      */
     public void create(String taskId, String accountId, GenerationStatusVO status) {
         save(taskId, new TaskState(accountId, status));
@@ -83,15 +80,15 @@ public class PlanGenerationTaskStore {
     /**
      * 刷新任务状态中的进度信息
      *
-     * @param taskId       任务ID
-     * @param status       状态值
-     * @param progress     进度百分比
-     * @param message      进度描述
-     * @param result       结果方案ID（可为空）
+     * @param taskId 任务ID
+     * @param status 状态值
+     * @param progress 进度百分比
+     * @param message 进度描述
+     * @param result 结果方案ID（可为空）
      * @param errorMessage 错误信息（可为空）
      */
-    public void updateProgress(String taskId, Integer status, Integer progress, String message,
-                               String result, String errorMessage) {
+    public void updateProgress(
+            String taskId, Integer status, Integer progress, String message, String result, String errorMessage) {
         TaskState current = get(taskId);
         if (current == null || current.status() == null) {
             log.warn("方案生成任务状态不存在或已过期，忽略进度更新, taskId: {}", taskId);
@@ -114,15 +111,17 @@ public class PlanGenerationTaskStore {
      * 尝试获取单用户生成中锁，防止同一用户重复提交
      *
      * @param accountId 账号ID
-     * @param taskId    任务ID
+     * @param taskId 任务ID
      * @return true 表示获取成功
      */
     public boolean tryAcquireRunningLock(String accountId, String taskId) {
-        Boolean acquired = redisTemplate.opsForValue().setIfAbsent(
-                properties.getRunningKeyPrefix() + accountId,
-                taskId,
-                properties.getRunningLockTtlMinutes(),
-                TimeUnit.MINUTES);
+        Boolean acquired = redisTemplate
+                .opsForValue()
+                .setIfAbsent(
+                        properties.getRunningKeyPrefix() + accountId,
+                        taskId,
+                        properties.getRunningLockTtlMinutes(),
+                        TimeUnit.MINUTES);
         return Boolean.TRUE.equals(acquired);
     }
 
@@ -130,7 +129,7 @@ public class PlanGenerationTaskStore {
      * 释放单用户生成中锁（仅当锁持有者与当前任务一致时删除）
      *
      * @param accountId 账号ID
-     * @param taskId    任务ID
+     * @param taskId 任务ID
      */
     public void releaseRunningLock(String accountId, String taskId) {
         String key = properties.getRunningKeyPrefix() + accountId;
@@ -148,13 +147,18 @@ public class PlanGenerationTaskStore {
      * 写入任务状态
      *
      * @param taskId 任务ID
-     * @param state  任务状态载体
+     * @param state 任务状态载体
      */
     private void save(String taskId, TaskState state) {
         try {
             String json = objectMapper.writeValueAsString(state);
-            redisTemplate.opsForValue().set(properties.getTaskKeyPrefix() + taskId, json,
-                    properties.getTaskTtlMinutes(), TimeUnit.MINUTES);
+            redisTemplate
+                    .opsForValue()
+                    .set(
+                            properties.getTaskKeyPrefix() + taskId,
+                            json,
+                            properties.getTaskTtlMinutes(),
+                            TimeUnit.MINUTES);
         } catch (Exception e) {
             log.error("保存方案生成任务状态失败, taskId: {}", taskId, e);
             throw new IllegalStateException("保存方案生成任务状态失败", e);

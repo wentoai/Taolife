@@ -39,13 +39,17 @@ async function handlePause(id: string) {
 
 // 抽屉引用
 const currentPlanId = ref('')
-const taskDrawerRef = ref()
-const adjustmentDrawerRef = ref()
-const shareDrawerRef = ref()
-const cycleReportDrawerRef = ref()
-const detailDrawerRef = ref()
+const taskDrawerRef = ref<DrawerExpose | null>(null)
+const adjustmentDrawerRef = ref<DrawerExpose | null>(null)
+const shareDrawerRef = ref<DrawerExpose | null>(null)
+const cycleReportDrawerRef = ref<DrawerExpose | null>(null)
+const detailDrawerRef = ref<{ open: (id?: string) => void } | null>(null)
 
-function openDrawer(drawerRef: any, planId: string) {
+interface DrawerExpose {
+  open: () => void
+}
+
+function openDrawer(drawerRef: Ref<DrawerExpose | null>, planId: string) {
   currentPlanId.value = planId
   nextTick(() => drawerRef.value?.open())
 }
@@ -155,7 +159,7 @@ const columns: DataTableColumns<Entity.UserPlan> = [
             </NButton>
           </NDropdown>
           {row.status === 1 && (
-            <NPopconfirm onPositiveClick={() => handlePause(row.id!)}>
+            <NPopconfirm onPositiveClick={() => handlePause(row.id ?? '')}>
               {{
                 default: () => '确认暂停该方案？',
                 trigger: () => <NButton size="small" type="warning">暂停</NButton>,

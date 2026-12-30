@@ -1,8 +1,7 @@
 /**
  * Re-export @om/uni-base utilities
- * 页面中 import { xxx } from '@/utils' 即可使用
+ * 请求统一使用应用层 @/utils/request
  */
-export { request, get, post } from '@om/uni-base'
 export { setStorageKeyPrefix, getToken, setToken, removeToken } from '@om/uni-base'
 export { formatCount, parseTagsJson, parseTagsCsv, formatDate } from '@om/uni-base'
 export { getCapsulePosition, getNavbarHeight, getNavbarTop } from '@om/uni-base'

@@ -60,88 +60,93 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, getCurrentInstance } from 'vue';
-import type { FilterDimension, FilterParams } from '@/types/components/filterBar';
+import { ref, computed, getCurrentInstance } from 'vue'
+import type { FilterDimension, FilterParams } from '@/types/components/filterBar'
 
-const props = withDefaults(defineProps<{
-  mode?: 'tabs' | 'dropdown';
-  dimensions: FilterDimension[];
-}>(), {
-  mode: 'tabs',
-});
+const props = withDefaults(
+  defineProps<{
+    mode?: 'tabs' | 'dropdown'
+    dimensions: FilterDimension[]
+  }>(),
+  {
+    mode: 'tabs',
+  },
+)
 
 const emit = defineEmits<{
-  (e: 'change', params: FilterParams): void;
-}>();
+  (e: 'change', params: FilterParams): void
+}>()
 
 // tabs 模式
-const tabKey = props.dimensions[0]?.key ?? '';
+const tabKey = props.dimensions[0]?.key ?? ''
 const activeValue = ref<string | number | null>(
-  props.dimensions[0]?.defaultValue ?? props.dimensions[0]?.options[0]?.value ?? null
-);
+  props.dimensions[0]?.defaultValue ?? props.dimensions[0]?.options[0]?.value ?? null,
+)
 
 // dropdown 模式
-const currentValues = ref<FilterParams>({});
+const currentValues = ref<FilterParams>({})
 for (const dim of props.dimensions) {
-  currentValues.value[dim.key] = dim.defaultValue ?? dim.options[0]?.value ?? null;
+  currentValues.value[dim.key] = dim.defaultValue ?? dim.options[0]?.value ?? null
 }
 
-const openKey = ref<string | null>(null);
-const panelLeft = ref(0);
-const panelMinWidth = ref(0);
-const instance = getCurrentInstance();
+const openKey = ref<string | null>(null)
+const panelLeft = ref(0)
+const panelMinWidth = ref(0)
+const instance = getCurrentInstance()
 
 const toggleDropdown = (key: string) => {
   if (openKey.value === key) {
-    openKey.value = null;
-    return;
+    openKey.value = null
+    return
   }
   // 查询 trigger 位置来定位面板
-  const query = uni.createSelectorQuery().in(instance?.proxy);
-  query.select(`#trigger-${key}`).boundingClientRect((rect: any) => {
-    if (rect) {
-      panelLeft.value = rect.left;
-      panelMinWidth.value = rect.width;
-    }
-    openKey.value = key;
-  }).exec();
+  const query = uni.createSelectorQuery().in(instance?.proxy)
+  query
+    .select(`#trigger-${key}`)
+    .boundingClientRect((rect) => {
+      if (rect && !Array.isArray(rect)) {
+        panelLeft.value = rect.left ?? 0
+        panelMinWidth.value = rect.width ?? 0
+      }
+      openKey.value = key
+    })
+    .exec()
 }
 
 const panelStyle = computed(() => ({
   left: panelLeft.value + 'px',
   minWidth: panelMinWidth.value + 'px',
-}));
+}))
 
 const handleTabClick = (value: string | number | null) => {
-  activeValue.value = value;
-  emit('change', { [tabKey]: value });
+  activeValue.value = value
+  emit('change', { [tabKey]: value })
 }
 
 const closeDropdown = () => {
-  openKey.value = null;
+  openKey.value = null
 }
 
-const getOpenDim = () =>
-  openKey.value ? props.dimensions.find(d => d.key === openKey.value) : null
+const getOpenDim = () => (openKey.value ? props.dimensions.find((d) => d.key === openKey.value) : null)
 
 const handleOptionClick = (key: string, value: string | number | null) => {
-  currentValues.value = { ...currentValues.value, [key]: value };
-  openKey.value = null;
-  emit('change', { ...currentValues.value });
+  currentValues.value = { ...currentValues.value, [key]: value }
+  openKey.value = null
+  emit('change', { ...currentValues.value })
 }
 
 const handleReset = (key: string) => {
-  const dim = props.dimensions.find(d => d.key === key);
-  const defaultValue = dim?.defaultValue ?? dim?.options[0]?.value ?? null;
-  currentValues.value = { ...currentValues.value, [key]: defaultValue };
-  openKey.value = null;
-  emit('change', { ...currentValues.value });
+  const dim = props.dimensions.find((d) => d.key === key)
+  const defaultValue = dim?.defaultValue ?? dim?.options[0]?.value ?? null
+  currentValues.value = { ...currentValues.value, [key]: defaultValue }
+  openKey.value = null
+  emit('change', { ...currentValues.value })
 }
 
 const getDropdownTitle = (dim: FilterDimension): string => {
-  const current = currentValues.value[dim.key];
-  const found = dim.options.find(o => o.value === current);
-  return found?.label ?? dim.options[0]?.label ?? '';
+  const current = currentValues.value[dim.key]
+  const found = dim.options.find((o) => o.value === current)
+  return found?.label ?? dim.options[0]?.label ?? ''
 }
 </script>
 

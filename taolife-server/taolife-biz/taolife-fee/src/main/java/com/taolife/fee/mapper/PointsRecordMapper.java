@@ -5,10 +5,8 @@ import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryMethods;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.taolife.fee.entity.PointsRecord;
-
-import org.apache.ibatis.annotations.Mapper;
-
 import java.util.List;
+import org.apache.ibatis.annotations.Mapper;
 
 /**
  * 用户积分记录Mapper接口
@@ -19,17 +17,15 @@ import java.util.List;
 @Mapper
 public interface PointsRecordMapper extends BaseMapper<PointsRecord> {
 
-    /**
-     * 查询用户当前可用积分
-     */
+    /** 查询用户当前可用积分 */
     default Integer selectAvailablePointsByAccountId(String accountId) {
-        List<PointsRecord> records = selectListByQuery(
-            QueryWrapper.create()
-                .where(PointsRecord::getAccountId).eq(accountId)
-                .and(PointsRecord::getIsDeleted).eq(0)
+        List<PointsRecord> records = selectListByQuery(QueryWrapper.create()
+                .where(PointsRecord::getAccountId)
+                .eq(accountId)
+                .and(PointsRecord::getIsDeleted)
+                .eq(0)
                 .orderBy(PointsRecord::getCreateTime, false)
-                .limit(1)
-        );
+                .limit(1));
 
         if (records.isEmpty()) {
             return 0;
@@ -38,22 +34,21 @@ public interface PointsRecordMapper extends BaseMapper<PointsRecord> {
         return records.get(0).getBalanceAfter() != null ? records.get(0).getBalanceAfter() : 0;
     }
 
-    /**
-     * 查询用户历史获取的总积分（仅统计正向变动之和）
-     */
+    /** 查询用户历史获取的总积分（仅统计正向变动之和） */
     default Integer selectTotalPointsByAccountId(String accountId) {
         QueryWrapper wrapper = QueryWrapper.create()
-            .select(QueryMethods.sum(PointsRecord::getPointsChange))
-            .where(PointsRecord::getAccountId).eq(accountId)
-            .and(PointsRecord::getPointsChange).gt(0)
-            .and(PointsRecord::getIsDeleted).eq(0);
+                .select(QueryMethods.sum(PointsRecord::getPointsChange))
+                .where(PointsRecord::getAccountId)
+                .eq(accountId)
+                .and(PointsRecord::getPointsChange)
+                .gt(0)
+                .and(PointsRecord::getIsDeleted)
+                .eq(0);
         Integer total = selectObjectByQueryAs(wrapper, Integer.class);
         return total != null ? total : 0;
     }
 
-    /**
-     * 管理后台分页查询积分记录
-     */
+    /** 管理后台分页查询积分记录 */
     default Page<PointsRecord> selectAdminPage(Page<PointsRecord> page, String accountId) {
         QueryWrapper wrapper = QueryWrapper.create();
         wrapper.where(PointsRecord::getIsDeleted).eq(0);

@@ -4,12 +4,7 @@
 
 import { get, post } from '@/utils/request'
 import type { PageResult } from '@/types/common/request'
-import type {
-  PlanTaskItem,
-  PlanTaskDetail,
-  PlanTaskQueryParam,
-  TaskCompleteParam,
-} from '@/types/biz/plan/plan'
+import type { PlanTaskItem, PlanTaskDetail, PlanTaskQueryParam, TaskCompleteParam } from '@/types/biz/plan/plan'
 
 /** 分页查询任务列表 */
 export const getTaskPage = (userPlanId: string, params: PlanTaskQueryParam) => {

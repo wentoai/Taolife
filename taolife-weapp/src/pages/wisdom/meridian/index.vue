@@ -9,7 +9,7 @@
     </view>
 
     <!-- 内容区域 -->
-    <view class="content-area" :style="{ paddingTop: (contentPaddingTop + filterBarHeight) + 'px' }">
+    <view class="content-area" :style="{ paddingTop: contentPaddingTop + filterBarHeight + 'px' }">
       <TLReload v-if="loadFailed" @reload="handleReload" />
       <template v-else>
         <!-- 空状态 -->
@@ -27,12 +27,7 @@
 
         <!-- 经络列表 -->
         <view class="meridian-list">
-          <view
-            v-for="item in meridianList"
-            :key="item.id"
-            class="meridian-card"
-            @click="goToMeridianDetail(item.id)"
-          >
+          <view v-for="item in meridianList" :key="item.id" class="meridian-card" @click="goToMeridianDetail(item.id)">
             <view class="meridian-header">
               <view class="meridian-icon" :style="{ backgroundColor: item.lineColor + '20' }">
                 <view class="meridian-line" :style="{ backgroundColor: item.lineColor }"></view>
@@ -62,30 +57,29 @@
 
     <!-- 底部导航栏 -->
     <TLNavBar ref="navBarRef" title="全身经络" />
-
   </view>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
-import { onPullDownRefresh, onReachBottom } from '@dcloudio/uni-app';
-import TLTopBar from '@/components/TLTopBar/index.vue';
-import TLNavBar from '@/components/TLNavBar/index.vue';
-import TLReload from '@/components/TLReload/index.vue';
-import TLEmpty from '@/components/TLEmpty/index.vue';
-import TLFilterBar from '@/components/TLFilterBar/index.vue';
-import { getMeridianPage } from '@/api/wisdom/meridian';
-import { usePageLayout } from '@/composables/usePageLayout';
-import type { MeridianListItem } from '@/types/biz/wisdom/meridian';
-import type { FilterDimension, FilterParams } from '@/types/components/filterBar';
+import { ref, onMounted } from 'vue'
+import { onPullDownRefresh, onReachBottom } from '@dcloudio/uni-app'
+import TLTopBar from '@/components/TLTopBar/index.vue'
+import TLNavBar from '@/components/TLNavBar/index.vue'
+import TLReload from '@/components/TLReload/index.vue'
+import TLEmpty from '@/components/TLEmpty/index.vue'
+import TLFilterBar from '@/components/TLFilterBar/index.vue'
+import { getMeridianPage } from '@/api/wisdom/meridian'
+import { usePageLayout } from '@/composables/usePageLayout'
+import type { MeridianListItem, MeridianQueryParam } from '@/types/biz/wisdom/meridian'
+import type { FilterDimension, FilterParams } from '@/types/components/filterBar'
 
-const { contentPaddingTop, navBarRef } = usePageLayout();
+const { contentPaddingTop, navBarRef } = usePageLayout()
 
 // 筛选栏预估高度
-const filterBarHeight = 52;
+const filterBarHeight = 52
 
 // 搜索关键词
-const searchKeyword = ref('');
+const searchKeyword = ref('')
 
 // 筛选维度配置
 const filterDimensions: FilterDimension[] = [
@@ -98,121 +92,121 @@ const filterDimensions: FilterDimension[] = [
     ],
     defaultValue: 0,
   },
-];
+]
 
 // 经络列表
-const meridianList = ref<MeridianListItem[]>([]);
+const meridianList = ref<MeridianListItem[]>([])
 
 // 当前选中分类
-const activeCategory = ref(0);
+const activeCategory = ref(0)
 
 // 分页参数
-const page = ref(1);
-const pageSize = 10;
-const total = ref(0);
-const loading = ref(false);
-const noMore = ref(false);
-const loadFailed = ref(false);
+const page = ref(1)
+const pageSize = 10
+const total = ref(0)
+const loading = ref(false)
+const noMore = ref(false)
+const loadFailed = ref(false)
 
 /**
  * 获取经络列表
  */
 const fetchMeridianList = async (reset = false) => {
-  if (loading.value) return;
+  if (loading.value) return
 
-  loading.value = true;
-  loadFailed.value = false;
+  loading.value = true
+  loadFailed.value = false
 
   try {
     if (reset) {
-      page.value = 1;
-      noMore.value = false;
-      meridianList.value = [];
+      page.value = 1
+      noMore.value = false
+      meridianList.value = []
     }
 
-    const param: Record<string, any> = {
+    const param: MeridianQueryParam = {
       category: activeCategory.value,
       pageNo: page.value,
-      pageSize
-    };
-    if (searchKeyword.value) param.keyword = searchKeyword.value;
+      pageSize,
+    }
+    if (searchKeyword.value) param.keyword = searchKeyword.value
 
-    const result = await getMeridianPage(param);
+    const result = await getMeridianPage(param)
 
     if (reset) {
-      meridianList.value = result.list || [];
+      meridianList.value = result.list || []
     } else {
-      meridianList.value = [...meridianList.value, ...(result.list || [])];
+      meridianList.value = [...meridianList.value, ...(result.list || [])]
     }
 
-    total.value = result.total || 0;
+    total.value = result.total || 0
 
     // 判断是否还有更多
     if (meridianList.value.length >= total.value) {
-      noMore.value = true;
+      noMore.value = true
     }
-  } catch (error: any) {
-    console.error('获取经络列表失败:', error);
-    loadFailed.value = true;
+  } catch (error) {
+    console.error('获取经络列表失败:', error)
+    loadFailed.value = true
   } finally {
-    loading.value = false;
+    loading.value = false
   }
-};
+}
 
 /**
  * 重新加载
  */
 const handleReload = () => {
-  fetchMeridianList(true);
-};
+  fetchMeridianList(true)
+}
 
 /**
  * 搜索回调
  */
 const handleSearch = (keyword: string) => {
-  searchKeyword.value = keyword;
-  fetchMeridianList(true);
-};
+  searchKeyword.value = keyword
+  fetchMeridianList(true)
+}
 
 /**
  * 筛选变化回调
  */
 const handleFilterChange = (params: FilterParams) => {
-  activeCategory.value = (params.category ?? 0) as number;
-  fetchMeridianList(true);
-};
+  activeCategory.value = (params.category ?? 0) as number
+  fetchMeridianList(true)
+}
 
 /**
  * 跳转到经络详情页
  */
 const goToMeridianDetail = (id: string) => {
   uni.navigateTo({
-    url: `/pages/wisdom/meridian/MeridianDetail?id=${id}`
-  });
-};
+    url: `/pages/wisdom/meridian/MeridianDetail?id=${id}`,
+  })
+}
 
 /**
  * 下拉刷新
  */
 onPullDownRefresh(async () => {
-  await fetchMeridianList(true);
-  uni.stopPullDownRefresh();
-});
+  await fetchMeridianList(true)
+  uni.stopPullDownRefresh()
+})
 
 /**
  * 上拉加载更多
  */
 onReachBottom(() => {
   if (!noMore.value && !loading.value) {
-    page.value++;
-    fetchMeridianList();
+    page.value++
+    fetchMeridianList()
   }
-});
+})
 
 // 页面加载
 onMounted(() => {
-  fetchMeridianList(true);
-});
+  fetchMeridianList(true)
+})
 </script>
 
 <style lang="scss">
@@ -240,7 +234,7 @@ onMounted(() => {
 }
 
 .meridian-card {
-  background: #FFFFFF;
+  background: #ffffff;
   border-radius: 24rpx;
   padding: 32rpx;
   margin-bottom: 24rpx;

@@ -21,11 +21,11 @@ public interface PlanDetailRelationMapper extends BaseMapper<PlanDetailRelation>
      * @return 方案详情关联对象
      */
     default PlanDetailRelation selectById(String id) {
-        return selectOneByQuery(
-            QueryWrapper.create()
-                .where(PlanDetailRelation::getId).eq(id)
-                .and(PlanDetailRelation::getIsDeleted).eq(0)
-                .limit(1)
-        );
+        return selectOneByQuery(QueryWrapper.create()
+                .where(PlanDetailRelation::getId)
+                .eq(id)
+                .and(PlanDetailRelation::getIsDeleted)
+                .eq(0)
+                .limit(1));
     }
 }

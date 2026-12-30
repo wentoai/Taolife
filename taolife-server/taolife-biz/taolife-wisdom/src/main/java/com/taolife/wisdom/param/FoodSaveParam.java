@@ -3,8 +3,7 @@ package com.taolife.wisdom.param;
 import lombok.Data;
 
 /**
- * 食材保存参数
- * 用于创建和修改食材信息
+ * 食材保存参数 用于创建和修改食材信息
  *
  * @author 文二
  * @date 2026-04-12

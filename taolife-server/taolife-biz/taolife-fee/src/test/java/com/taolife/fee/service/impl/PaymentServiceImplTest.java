@@ -1,5 +1,16 @@
 package com.taolife.fee.service.impl;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import com.taolife.common.exception.BusinessException;
 import com.taolife.common.exception.ExceptionCode;
 import com.taolife.common.properties.WxPayProperties;
@@ -18,28 +29,13 @@ import com.wechat.pay.java.service.payments.model.Transaction;
 import com.wechat.pay.java.service.payments.model.TransactionAmount;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
+import java.time.LocalDateTime;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import java.time.LocalDateTime;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
-/**
- * 支付服务单元测试
- * 覆盖回调验签失败、金额不一致、重复回调幂等、正常发放会员权益与订单归属校验
- */
+/** 支付服务单元测试 覆盖回调验签失败、金额不一致、重复回调幂等、正常发放会员权益与订单归属校验 */
 class PaymentServiceImplTest {
 
     private PayOrderMapper payOrderMapper;
@@ -70,8 +66,14 @@ class PaymentServiceImplTest {
         wxPayProperties.setMchId("mch-1");
         wxPayProperties.setAppId("app-1");
 
-        paymentService = new PaymentServiceImpl(payOrderMapper, memberPlanMapper, accountMapper,
-                accountService, memberGrowthService, redisTemplate, meterRegistry);
+        paymentService = new PaymentServiceImpl(
+                payOrderMapper,
+                memberPlanMapper,
+                accountMapper,
+                accountService,
+                memberGrowthService,
+                redisTemplate,
+                meterRegistry);
         ReflectionTestUtils.setField(paymentService, "notificationParser", notificationParser);
         ReflectionTestUtils.setField(paymentService, "wxPayProperties", wxPayProperties);
 
@@ -110,7 +112,8 @@ class PaymentServiceImplTest {
         when(notificationParser.parse(any(RequestParam.class), eq(Transaction.class)))
                 .thenThrow(new RuntimeException("invalid signature"));
 
-        BusinessException ex = assertThrows(BusinessException.class,
+        BusinessException ex = assertThrows(
+                BusinessException.class,
                 () -> paymentService.handleWxPayCallback("serial", "nonce", "sign", "123", "{}"));
 
         assertEquals(ExceptionCode.PAY_CALLBACK_VERIFY_FAILED, ex.getCode());
@@ -121,10 +124,12 @@ class PaymentServiceImplTest {
     @Test
     void shouldRejectCallbackWhenAmountMismatch() {
         Transaction transaction = buildTransaction(99);
-        when(notificationParser.parse(any(RequestParam.class), eq(Transaction.class))).thenReturn(transaction);
+        when(notificationParser.parse(any(RequestParam.class), eq(Transaction.class)))
+                .thenReturn(transaction);
         when(payOrderMapper.selectByOrderNo(ORDER_NO)).thenReturn(buildOrder(OrderStatusEnum.PENDING.getCode()));
 
-        BusinessException ex = assertThrows(BusinessException.class,
+        BusinessException ex = assertThrows(
+                BusinessException.class,
                 () -> paymentService.handleWxPayCallback("serial", "nonce", "sign", "123", "{}"));
 
         assertEquals(ExceptionCode.PAY_CALLBACK_VERIFY_FAILED, ex.getCode());
@@ -135,23 +140,28 @@ class PaymentServiceImplTest {
     @Test
     void shouldBeIdempotentWhenOrderAlreadyPaid() {
         Transaction transaction = buildTransaction(100);
-        when(notificationParser.parse(any(RequestParam.class), eq(Transaction.class))).thenReturn(transaction);
+        when(notificationParser.parse(any(RequestParam.class), eq(Transaction.class)))
+                .thenReturn(transaction);
         when(payOrderMapper.selectByOrderNo(ORDER_NO)).thenReturn(buildOrder(OrderStatusEnum.PENDING.getCode()));
-        when(payOrderMapper.markPaid(eq(ORDER_NO), eq("wx-tx-1"), any(LocalDateTime.class), eq(100))).thenReturn(0);
+        when(payOrderMapper.markPaid(eq(ORDER_NO), eq("wx-tx-1"), any(LocalDateTime.class), eq(100)))
+                .thenReturn(0);
         when(payOrderMapper.selectByOrderNo(ORDER_NO)).thenReturn(buildOrder(OrderStatusEnum.PAID.getCode()));
 
         paymentService.handleWxPayCallback("serial", "nonce", "sign", "123", "{}");
 
         verify(accountService, never()).updateMemberInfo(anyString(), any(), any());
-        verify(memberGrowthService, never()).addGrowth(anyString(), anyInt(), anyInt(), anyString(), any(), anyString());
+        verify(memberGrowthService, never())
+                .addGrowth(anyString(), anyInt(), anyInt(), anyString(), any(), anyString());
     }
 
     @Test
     void shouldMarkPaidAndGrantMembershipOnValidCallback() {
         Transaction transaction = buildTransaction(100);
-        when(notificationParser.parse(any(RequestParam.class), eq(Transaction.class))).thenReturn(transaction);
+        when(notificationParser.parse(any(RequestParam.class), eq(Transaction.class)))
+                .thenReturn(transaction);
         when(payOrderMapper.selectByOrderNo(ORDER_NO)).thenReturn(buildOrder(OrderStatusEnum.PENDING.getCode()));
-        when(payOrderMapper.markPaid(eq(ORDER_NO), eq("wx-tx-1"), any(LocalDateTime.class), eq(100))).thenReturn(1);
+        when(payOrderMapper.markPaid(eq(ORDER_NO), eq("wx-tx-1"), any(LocalDateTime.class), eq(100)))
+                .thenReturn(1);
 
         Account account = new Account();
         account.setMemberExpireTime(null);
@@ -165,8 +175,8 @@ class PaymentServiceImplTest {
         verify(payOrderMapper).markPaid(eq(ORDER_NO), eq("wx-tx-1"), any(LocalDateTime.class), eq(100));
         verify(accountService).updateMemberInfo(eq(ACCOUNT_ID), eq(1), any(LocalDateTime.class));
         verify(redisTemplate).delete("taolife:member:status:" + ACCOUNT_ID);
-        verify(memberGrowthService).addGrowth(eq(ACCOUNT_ID), eq(10), anyInt(), eq("member_purchase"),
-                eq("order-id-1"), anyString());
+        verify(memberGrowthService)
+                .addGrowth(eq(ACCOUNT_ID), eq(10), anyInt(), eq("member_purchase"), eq("order-id-1"), anyString());
     }
 
     @Test
@@ -183,8 +193,8 @@ class PaymentServiceImplTest {
         when(payOrderMapper.cancelPendingOrder(ORDER_NO, "other-account")).thenReturn(0);
         when(payOrderMapper.selectByOrderNo(ORDER_NO)).thenReturn(buildOrder(OrderStatusEnum.PENDING.getCode()));
 
-        BusinessException ex = assertThrows(BusinessException.class,
-                () -> paymentService.cancelOrder("other-account", ORDER_NO));
+        BusinessException ex =
+                assertThrows(BusinessException.class, () -> paymentService.cancelOrder("other-account", ORDER_NO));
 
         assertEquals(ExceptionCode.ORDER_NOT_FOUND, ex.getCode());
         verify(payOrderMapper, never()).update(any(PayOrder.class));

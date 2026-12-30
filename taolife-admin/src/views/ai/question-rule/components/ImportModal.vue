@@ -1,4 +1,5 @@
 <script setup lang="tsx">
+import type { UploadCustomRequestOptions } from 'naive-ui'
 import { useBoolean } from '@/hooks'
 import { importQuestionRules } from '@/service/api/ai'
 import { NAlert, NUpload, NSpace, NSpin, NUploadDragger } from 'naive-ui'
@@ -15,7 +16,8 @@ function open() {
 }
 defineExpose({ openModal: open })
 
-async function handleUpload({ file }: { file: any }) {
+async function handleUpload(options: UploadCustomRequestOptions) {
+  const file = options.file.file
   if (!file) return
   startUpload()
   result.value = null
@@ -58,7 +60,9 @@ async function handleUpload({ file }: { file: any }) {
           </NSpace>
         </NAlert>
         <div v-if="result.failList.length > 0" style="max-height: 200px; overflow-y: auto">
-          <div v-for="(item, index) in result.failList" :key="index" style="font-size: 12px; color: #999">{{ item }}</div>
+          <div v-for="(item, index) in result.failList" :key="index" style="font-size: 12px; color: #999">
+            {{ item }}
+          </div>
         </div>
       </div>
     </NSpin>

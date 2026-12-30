@@ -10,14 +10,13 @@ import com.taolife.fee.param.PointsGoodsPageParam;
 import com.taolife.fee.param.PointsGoodsSaveParam;
 import com.taolife.fee.service.IPointsGoodsAdminService;
 import com.taolife.fee.vo.PointsGoodsAdminVO;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * 积分商品管理端服务实现
@@ -45,9 +44,8 @@ public class PointsGoodsAdminServiceImpl implements IPointsGoodsAdminService {
                 param.getPageNo(), param.getPageSize(),
                 param.getGoodsCode(), param.getGoodsType());
         // 转换实体为VO
-        List<PointsGoodsAdminVO> list = page.getRecords().stream()
-                .map(this::convertToAdminVO)
-                .collect(Collectors.toList());
+        List<PointsGoodsAdminVO> list =
+                page.getRecords().stream().map(this::convertToAdminVO).collect(Collectors.toList());
         return new PageResult<>(list, param.getPageNo(), param.getPageSize(), page.getTotalRow());
     }
 
@@ -97,7 +95,7 @@ public class PointsGoodsAdminServiceImpl implements IPointsGoodsAdminService {
     /**
      * 修改积分商品信息
      *
-     * @param id    积分商品ID
+     * @param id 积分商品ID
      * @param param 积分商品保存参数
      */
     @Override
@@ -137,7 +135,7 @@ public class PointsGoodsAdminServiceImpl implements IPointsGoodsAdminService {
     /**
      * 修改积分商品启用状态
      *
-     * @param id        积分商品ID
+     * @param id 积分商品ID
      * @param isEnabled 是否启用：0-否，1-是
      */
     @Override

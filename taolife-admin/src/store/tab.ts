@@ -75,8 +75,8 @@ export const useTabStore = defineStore('tab-store', {
     },
 
     hasExistTab(fullPath: string) {
-      const _tabs = [...this.tabs, ...this.pinTabs]
-      return _tabs.some((item) => {
+      const tabs = [...this.tabs, ...this.pinTabs]
+      return tabs.some((item) => {
         return item.fullPath === fullPath
       })
     },

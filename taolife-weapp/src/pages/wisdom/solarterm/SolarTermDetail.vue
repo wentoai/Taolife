@@ -7,11 +7,7 @@
     <view v-else-if="detail" class="content-area">
       <!-- 顶部背景大图 -->
       <view class="hero-section">
-        <image
-          class="hero-image"
-          :src="detail.backgroundUrl || detail.coverUrl || defaultBg"
-          mode="aspectFill"
-        />
+        <image class="hero-image" :src="detail.backgroundUrl || detail.coverUrl || defaultBg" mode="aspectFill" />
         <view class="hero-overlay" />
         <view class="hero-content">
           <view v-if="detail.isCurrent" class="current-tag">
@@ -145,9 +141,7 @@ onLoad((options) => {
   id = options?.id || ''
 })
 
-const { data: detail, loadFailed, load: _loadDetail } = useDetailLoader<SolarTermDetail>(
-  () => getSolarTermDetail(id)
-)
+const { data: detail, loadFailed, load: _loadDetail } = useDetailLoader<SolarTermDetail>(() => getSolarTermDetail(id))
 
 const parsedHealthPrinciples = computed(() => parseTagsJson(detail.value?.healthPrinciples))
 const parsedCustoms = computed(() => parseTagsJson(detail.value?.customs))

@@ -1,36 +1,26 @@
 <script setup lang="ts">
-import { onLaunch, onShow, onHide } from "@dcloudio/uni-app";
-import {
-  launchSilentLogin,
-  checkLocalAuthState,
-} from "@/utils/authManager";
-import { useTheme } from "@/composables/useTheme";
-import { miniAppMonitor } from "@/utils/monitor";
+import { onLaunch, onShow, onHide } from '@dcloudio/uni-app'
+import { launchSilentLogin, checkLocalAuthState } from '@/utils/authManager'
+import { useTheme } from '@/composables/useTheme'
+import { miniAppMonitor } from '@/utils/monitor'
 
-const { setNavStyle, onThemeChange } = useTheme();
+const { setNavStyle, onThemeChange } = useTheme()
 
 onLaunch(() => {
-  console.log("App Launch");
-  miniAppMonitor.start();
-  setNavStyle();
-  onThemeChange();
+  miniAppMonitor.start()
+  setNavStyle()
+  onThemeChange()
   // 同步检查本地 token 状态（立即设置 isAuth，避免 UI 闪烁）
-  checkLocalAuthState();
+  checkLocalAuthState()
   // 后台异步执行静默登录（强制服务端验证，不短路）
-  launchSilentLogin().then((success) => {
-    if (success) {
-      console.log("Silent login succeeded");
-    } else {
-      console.log("Silent login failed");
-    }
-  });
-});
+  launchSilentLogin()
+})
 onShow(() => {
-  console.log("App Show");
-});
+  miniAppMonitor.start()
+})
 onHide(() => {
-  console.log("App Hide");
-});
+  miniAppMonitor.flush()
+})
 </script>
 <style lang="scss">
 /**
@@ -39,11 +29,11 @@ onHide(() => {
 page {
   // 品牌色
   --tf-brand: #059669;
-  --tf-brand-dark: #064E3B;
+  --tf-brand-dark: #064e3b;
   --tf-brand-700: #047857;
-  --tf-brand-light: #10B981;
-  --tf-brand-bg: #ECFDF5;
-  --tf-brand-bg-light: #F0FDF4;
+  --tf-brand-light: #10b981;
+  --tf-brand-bg: #ecfdf5;
+  --tf-brand-bg-light: #f0fdf4;
   --tf-brand-alpha-4: rgba(5, 150, 105, 0.04);
   --tf-brand-alpha-6: rgba(5, 150, 105, 0.06);
   --tf-brand-alpha-8: rgba(5, 150, 105, 0.08);
@@ -54,36 +44,36 @@ page {
   --tf-brand-alpha-40: rgba(5, 150, 105, 0.4);
 
   // 渐变色
-  --tf-gradient-from: #2D5A27;
-  --tf-gradient-to: #4F7942;
+  --tf-gradient-from: #2d5a27;
+  --tf-gradient-to: #4f7942;
 
   // 中性灰
-  --tf-gray-50: #F9FAFB;
-  --tf-gray-100: #F5F5F5;
-  --tf-gray-200: #F3F4F6;
-  --tf-gray-300: #E5E7EB;
-  --tf-gray-400: #D1D5DB;
-  --tf-gray-500: #9CA3AF;
-  --tf-gray-600: #6B7280;
-  --tf-gray-700: #4B5563;
+  --tf-gray-50: #f9fafb;
+  --tf-gray-100: #f5f5f5;
+  --tf-gray-200: #f3f4f6;
+  --tf-gray-300: #e5e7eb;
+  --tf-gray-400: #d1d5db;
+  --tf-gray-500: #9ca3af;
+  --tf-gray-600: #6b7280;
+  --tf-gray-700: #4b5563;
   --tf-gray-800: #374151;
-  --tf-gray-900: #1F2937;
+  --tf-gray-900: #1f2937;
 
   // 表面色
   --tf-surface: #ffffff;
-  --tf-surface-dim: #F3F7F2;
+  --tf-surface-dim: #f3f7f2;
   --tf-page-bg: #f7f8fa;
 
   // 功能色
-  --tf-warning: #F59E0B;
-  --tf-warning-bg: #FEF3C7;
-  --tf-warning-dark: #D97706;
+  --tf-warning: #f59e0b;
+  --tf-warning-bg: #fef3c7;
+  --tf-warning-dark: #d97706;
   --tf-warning-alpha-10: rgba(245, 158, 11, 0.1);
 
   // 渐变
-  --tf-gradient-brand: linear-gradient(135deg, #2D5A27, #4F7942);
-  --tf-gradient-brand-alt: linear-gradient(135deg, #059669, #2D5A27);
-  --tf-gradient-progress: linear-gradient(90deg, #2D5A27, #4F7942);
+  --tf-gradient-brand: linear-gradient(135deg, #2d5a27, #4f7942);
+  --tf-gradient-brand-alt: linear-gradient(135deg, #059669, #2d5a27);
+  --tf-gradient-progress: linear-gradient(90deg, #2d5a27, #4f7942);
 
   // 阴影
   --tf-shadow-card: 0 2rpx 12rpx rgba(45, 90, 39, 0.08);
@@ -141,9 +131,9 @@ page {
     --tf-page-bg: #111111;
 
     // 功能色
-    --tf-warning: #FBBF24;
+    --tf-warning: #fbbf24;
     --tf-warning-bg: rgba(251, 191, 36, 0.15);
-    --tf-warning-dark: #F59E0B;
+    --tf-warning-dark: #f59e0b;
     --tf-warning-alpha-10: rgba(251, 191, 36, 0.1);
 
     // 渐变

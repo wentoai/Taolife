@@ -1,9 +1,8 @@
 package com.taolife.plan.vo;
 
-import lombok.Data;
-
 import java.io.Serializable;
 import java.math.BigDecimal;
+import lombok.Data;
 
 /**
  * 用户方案列表VO（管理后台）

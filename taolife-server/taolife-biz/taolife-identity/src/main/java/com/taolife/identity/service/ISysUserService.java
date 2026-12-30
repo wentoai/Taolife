@@ -1,10 +1,10 @@
 package com.taolife.identity.service;
 
+import com.taolife.common.utils.PageResult;
 import com.taolife.identity.param.SysUserPageParam;
 import com.taolife.identity.param.SysUserSaveParam;
 import com.taolife.identity.vo.SysUserDetailVO;
 import com.taolife.identity.vo.SysUserVO;
-import com.taolife.common.utils.PageResult;
 
 /**
  * 系统用户服务接口

@@ -3,13 +3,11 @@ package com.taolife.identity.mapper;
 import com.mybatisflex.core.BaseMapper;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.taolife.identity.entity.SysRolePermission;
+import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 
-import java.util.List;
-
 /**
- * 角色权限关联Mapper
- * 封装角色权限关联的数据库查询操作
+ * 角色权限关联Mapper 封装角色权限关联的数据库查询操作
  *
  * @author 文二
  * @date 2026-04-10
@@ -26,9 +24,7 @@ public interface SysRolePermissionMapper extends BaseMapper<SysRolePermission> {
     default List<SysRolePermission> selectByRoleId(String roleId) {
         // 构建查询条件：根据角色ID查询关联记录
         return selectListByQuery(
-            QueryWrapper.create()
-                .where(SysRolePermission::getRoleId).eq(roleId)
-        );
+                QueryWrapper.create().where(SysRolePermission::getRoleId).eq(roleId));
     }
 
     /**
@@ -37,9 +33,6 @@ public interface SysRolePermissionMapper extends BaseMapper<SysRolePermission> {
      * @param roleId 角色ID
      */
     default void deleteByRoleId(String roleId) {
-        deleteByQuery(
-            QueryWrapper.create()
-                .where(SysRolePermission::getRoleId).eq(roleId)
-        );
+        deleteByQuery(QueryWrapper.create().where(SysRolePermission::getRoleId).eq(roleId));
     }
 }

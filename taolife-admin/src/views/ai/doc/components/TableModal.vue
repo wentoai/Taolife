@@ -1,6 +1,7 @@
 <script setup lang="tsx">
+import type { FormInst } from 'naive-ui'
 import { useBoolean } from '@/hooks'
-import { createDocument, getDocumentDetail, modifyDocumentInfo } from '@/service/api/ai'
+import { createDocument, modifyDocumentInfo } from '@/service/api/ai'
 import { NButton, NForm, NFormItem, NInput, NSelect, NSpace } from 'naive-ui'
 
 const props = defineProps<{ modalName: string }>()
@@ -10,11 +11,17 @@ const { bool: modalVisible, setTrue: openModal, setFalse: closeModal } = useBool
 const { bool: submitLoading, setTrue: startLoading, setFalse: endLoading } = useBoolean(false)
 const modalType = ref<'add' | 'edit'>('add')
 const currentData = ref<Entity.KnowledgeVO | null>(null)
-const modalRef = ref()
+const modalRef = ref<FormInst | null>(null)
 
 const formData = ref({
-  title: '', content: '', category: '', tags: [] as string[], source: '',
-  constitutionType: '', season: '',
+  id: '',
+  title: '',
+  content: '',
+  category: '',
+  tags: [] as string[],
+  source: '',
+  constitutionType: '',
+  season: '',
 })
 
 const categoryOptions = [
@@ -30,14 +37,26 @@ function open(type: 'add' | 'edit', data?: Entity.KnowledgeVO) {
     currentData.value = data
     formData.value = {
       id: data.id,
-      title: data.title, content: data.content || '',
-      category: data.category || '', tags: data.tags || [],
-      source: data.source || '', constitutionType: data.constitutionType || '',
+      title: data.title,
+      content: data.content || '',
+      category: data.category || '',
+      tags: data.tags || [],
+      source: data.source || '',
+      constitutionType: data.constitutionType || '',
       season: data.season || '',
     }
   } else {
     currentData.value = null
-    formData.value = { title: '', content: '', category: '', tags: [], source: '', constitutionType: '', season: '' }
+    formData.value = {
+      id: '',
+      title: '',
+      content: '',
+      category: '',
+      tags: [],
+      source: '',
+      constitutionType: '',
+      season: '',
+    }
   }
   openModal()
 }
@@ -45,7 +64,7 @@ function open(type: 'add' | 'edit', data?: Entity.KnowledgeVO) {
 defineExpose({ openModal: open })
 
 async function handleSubmit() {
-  modalRef.value?.validate(async (errors: any) => {
+  modalRef.value?.validate(async (errors) => {
     if (errors) return
     startLoading()
     try {
@@ -66,8 +85,13 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <n-modal v-model:show="modalVisible" :mask-closable="false" preset="card"
-    :title="modalType === 'add' ? `新建${props.modalName}` : `编辑${props.modalName}`" style="width: 700px">
+  <n-modal
+    v-model:show="modalVisible"
+    :mask-closable="false"
+    preset="card"
+    :title="modalType === 'add' ? `新建${props.modalName}` : `编辑${props.modalName}`"
+    style="width: 700px"
+  >
     <n-form ref="modalRef" :model="formData" label-placement="left" label-width="100">
       <n-grid :cols="2" :x-gap="12">
         <n-form-item-gi label="标题" path="title" style="grid-column: span 2">

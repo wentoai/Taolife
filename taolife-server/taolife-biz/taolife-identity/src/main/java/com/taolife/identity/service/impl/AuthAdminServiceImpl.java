@@ -1,5 +1,8 @@
 package com.taolife.identity.service.impl;
 
+import com.taolife.common.exception.BusinessException;
+import com.taolife.common.exception.ExceptionCode;
+import com.taolife.common.security.JwtManager;
 import com.taolife.identity.entity.SysPermission;
 import com.taolife.identity.entity.SysRole;
 import com.taolife.identity.entity.SysRolePermission;
@@ -10,29 +13,24 @@ import com.taolife.identity.mapper.SysRolePermissionMapper;
 import com.taolife.identity.mapper.SysUserMapper;
 import com.taolife.identity.service.IAuthAdminService;
 import com.taolife.identity.vo.LoginAdminVO;
+import com.taolife.identity.vo.PermissionTreeVO;
 import com.taolife.identity.vo.RouteAdminVO;
 import com.taolife.identity.vo.UserInfoAdminVO;
-import com.taolife.identity.vo.PermissionTreeVO;
-import com.taolife.common.exception.BusinessException;
-import com.taolife.common.exception.ExceptionCode;
-import com.taolife.common.security.JwtManager;
 import io.micrometer.core.instrument.MeterRegistry;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 管理员认证服务实现类
- * 处理管理员登录认证、令牌管理、权限树构建等核心业务逻辑
+ * 管理员认证服务实现类 处理管理员登录认证、令牌管理、权限树构建等核心业务逻辑
  *
  * @author 文二
  * @date 2026-04-10
@@ -51,8 +49,7 @@ public class AuthAdminServiceImpl implements IAuthAdminService {
     private final MeterRegistry meterRegistry;
 
     /**
-     * 管理员登录
-     * 验证用户名密码，生成JWT令牌，更新登录信息
+     * 管理员登录 验证用户名密码，生成JWT令牌，更新登录信息
      *
      * @param username 用户名
      * @param password 密码
@@ -96,7 +93,9 @@ public class AuthAdminServiceImpl implements IAuthAdminService {
         sysUserMapper.update(user);
 
         log.info("管理员登录成功：username={}, role={}", username, role.getRoleCode());
-        meterRegistry.counter("biz.user.login", "source", "admin", "status", "success").increment();
+        meterRegistry
+                .counter("biz.user.login", "source", "admin", "status", "success")
+                .increment();
 
         // 构建返回结果
         UserInfoAdminVO userInfoVO = convertToUserInfoVO(user, role);
@@ -104,8 +103,7 @@ public class AuthAdminServiceImpl implements IAuthAdminService {
     }
 
     /**
-     * 管理员退出登录
-     * 移除服务端token记录
+     * 管理员退出登录 移除服务端token记录
      *
      * @param adminId 管理员ID
      */
@@ -116,10 +114,7 @@ public class AuthAdminServiceImpl implements IAuthAdminService {
         log.info("管理员退出登录：adminId={}", adminId);
     }
 
-    /**
-     * 刷新管理员令牌
-     * 验证refreshToken，签发新的双Token
-     */
+    /** 刷新管理员令牌 验证refreshToken，签发新的双Token */
     @Override
     public LoginAdminVO refreshToken(String refreshToken) {
         if (!jwtManager.validateRefreshToken(refreshToken)) {
@@ -150,8 +145,7 @@ public class AuthAdminServiceImpl implements IAuthAdminService {
     }
 
     /**
-     * 获取当前管理员信息
-     * 根据管理员ID查询用户信息和角色信息
+     * 获取当前管理员信息 根据管理员ID查询用户信息和角色信息
      *
      * @param adminId 管理员ID
      * @return 管理员用户信息
@@ -171,8 +165,7 @@ public class AuthAdminServiceImpl implements IAuthAdminService {
     }
 
     /**
-     * 获取当前角色的权限树
-     * 查询角色关联的权限列表，自动补全缺失的父级节点，构建完整树形结构
+     * 获取当前角色的权限树 查询角色关联的权限列表，自动补全缺失的父级节点，构建完整树形结构
      *
      * @param adminId 管理员ID
      * @return 权限树列表
@@ -193,9 +186,8 @@ public class AuthAdminServiceImpl implements IAuthAdminService {
         }
 
         // 提取权限ID列表
-        List<String> permissionIds = rolePermissions.stream()
-            .map(SysRolePermission::getPermissionId)
-            .toList();
+        List<String> permissionIds =
+                rolePermissions.stream().map(SysRolePermission::getPermissionId).toList();
 
         // 批量查询启用的权限
         List<SysPermission> permissions = sysPermissionMapper.selectEnabledByIds(permissionIds);
@@ -205,8 +197,7 @@ public class AuthAdminServiceImpl implements IAuthAdminService {
     }
 
     /**
-     * 获取当前管理员可访问的路由列表
-     * 查询角色关联的菜单权限，返回扁平路由列表
+     * 获取当前管理员可访问的路由列表 查询角色关联的菜单权限，返回扁平路由列表
      *
      * @param adminId 管理员ID
      * @return 扁平路由列表
@@ -226,22 +217,21 @@ public class AuthAdminServiceImpl implements IAuthAdminService {
         }
 
         // 提取权限ID列表
-        List<String> permissionIds = rolePermissions.stream()
-            .map(SysRolePermission::getPermissionId)
-            .toList();
+        List<String> permissionIds =
+                rolePermissions.stream().map(SysRolePermission::getPermissionId).toList();
 
         // 批量查询启用的权限（仅菜单类型）
         List<SysPermission> permissions = sysPermissionMapper.selectEnabledByIds(permissionIds).stream()
-            .filter(p -> p.getPermissionType() != null && p.getPermissionType() == 1)
-            .toList();
+                .filter(p -> p.getPermissionType() != null && p.getPermissionType() == 1)
+                .toList();
 
         // 补全缺失的父级目录节点
         List<String> allIds = permissions.stream().map(SysPermission::getId).toList();
         List<String> missingParentIds = permissions.stream()
-            .map(SysPermission::getParentId)
-            .filter(id -> id != null && !allIds.contains(id))
-            .distinct()
-            .toList();
+                .map(SysPermission::getParentId)
+                .filter(id -> id != null && !allIds.contains(id))
+                .distinct()
+                .toList();
 
         List<SysPermission> allPermissions = new ArrayList<>(permissions);
         if (!missingParentIds.isEmpty()) {
@@ -249,14 +239,11 @@ public class AuthAdminServiceImpl implements IAuthAdminService {
         }
 
         // 转换为路由VO（扁平列表）
-        return allPermissions.stream()
-            .map(this::convertToRouteVO)
-            .toList();
+        return allPermissions.stream().map(this::convertToRouteVO).toList();
     }
 
     /**
-     * 构建权限树
-     * 自动补全缺失的父级节点，构建完整的树形结构
+     * 构建权限树 自动补全缺失的父级节点，构建完整的树形结构
      *
      * @param permissions 权限列表
      * @return 权限树列表（仅顶级节点）
@@ -267,10 +254,10 @@ public class AuthAdminServiceImpl implements IAuthAdminService {
 
         // 查找缺失的父级节点（parentId不在当前列表中的）
         List<String> parentIds = permissions.stream()
-            .map(SysPermission::getParentId)
-            .filter(id -> id != null && !allIds.contains(id))
-            .distinct()
-            .toList();
+                .map(SysPermission::getParentId)
+                .filter(id -> id != null && !allIds.contains(id))
+                .distinct()
+                .toList();
 
         // 合并当前权限和补全的父级节点
         List<SysPermission> allPermissions = new ArrayList<>(permissions);
@@ -281,23 +268,22 @@ public class AuthAdminServiceImpl implements IAuthAdminService {
         }
 
         // 转换为VO
-        List<PermissionTreeVO> allVOs = allPermissions.stream()
-            .map(this::convertToPermissionTreeVO)
-            .toList();
+        List<PermissionTreeVO> allVOs =
+                allPermissions.stream().map(this::convertToPermissionTreeVO).toList();
 
         // 按父ID分组，构建父子关系
         Map<String, List<PermissionTreeVO>> childrenMap = allVOs.stream()
-            .filter(vo -> vo.getParentId() != null)
-            .collect(Collectors.groupingBy(PermissionTreeVO::getParentId));
+                .filter(vo -> vo.getParentId() != null)
+                .collect(Collectors.groupingBy(PermissionTreeVO::getParentId));
 
         // 设置每个节点的子节点列表
         allVOs.forEach(vo -> vo.setChildren(childrenMap.get(vo.getId())));
 
         // 过滤出顶级节点并按排序序号排序
         return allVOs.stream()
-            .filter(vo -> vo.getParentId() == null || vo.getParentId().isEmpty())
-            .sorted(Comparator.comparingInt(vo -> vo.getSortOrder() != null ? vo.getSortOrder() : 0))
-            .toList();
+                .filter(vo -> vo.getParentId() == null || vo.getParentId().isEmpty())
+                .sorted(Comparator.comparingInt(vo -> vo.getSortOrder() != null ? vo.getSortOrder() : 0))
+                .toList();
     }
 
     /**

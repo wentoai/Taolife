@@ -18,23 +18,15 @@ public interface IQuotaService {
      */
     void checkAndDecrementAiQuota(String accountId);
 
-    /**
-     * 获取AI问答配额状态
-     */
+    /** 获取AI问答配额状态 */
     QuotaStatusVO getAiQuotaStatus(String accountId);
 
-    /**
-     * 增加AI问答配额（通过积分兑换或广告奖励）
-     */
+    /** 增加AI问答配额（通过积分兑换或广告奖励） */
     void incrementAiQuota(String accountId, int count);
 
-    /**
-     * 检查体质评估配额
-     */
+    /** 检查体质评估配额 */
     void checkAssessmentQuota(String accountId);
 
-    /**
-     * 增加体质评估配额
-     */
+    /** 增加体质评估配额 */
     void incrementAssessmentQuota(String accountId, int count);
 }

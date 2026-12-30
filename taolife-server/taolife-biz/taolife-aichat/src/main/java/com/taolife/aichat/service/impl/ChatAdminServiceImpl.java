@@ -5,25 +5,24 @@ import com.taolife.aichat.entity.ChatMessage;
 import com.taolife.aichat.entity.ChatSession;
 import com.taolife.aichat.mapper.ChatMessageMapper;
 import com.taolife.aichat.mapper.ChatSessionMapper;
-import com.taolife.wisdom.service.IFitnessService;
-import com.taolife.wisdom.vo.FitnessResultVO;
 import com.taolife.aichat.param.RemoveSessionAdminParam;
 import com.taolife.aichat.param.SessionDetailAdminParam;
 import com.taolife.aichat.param.SessionPageAdminParam;
 import com.taolife.aichat.service.IChatAdminService;
 import com.taolife.aichat.vo.MessageAdminVO;
-import com.taolife.aichat.vo.SessionDetailAdminVO;
 import com.taolife.aichat.vo.SessionAdminVO;
+import com.taolife.aichat.vo.SessionDetailAdminVO;
 import com.taolife.common.exception.BusinessException;
 import com.taolife.common.exception.ExceptionCode;
 import com.taolife.common.utils.PageResult;
+import com.taolife.wisdom.service.IFitnessService;
+import com.taolife.wisdom.vo.FitnessResultVO;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 /**
  * 管理员AI会话服务实现
@@ -38,6 +37,7 @@ public class ChatAdminServiceImpl implements IChatAdminService {
 
     private final ChatSessionMapper chatSessionMapper;
     private final ChatMessageMapper chatMessageMapper;
+
     @Lazy
     private final IFitnessService fitnessService;
 
@@ -51,17 +51,18 @@ public class ChatAdminServiceImpl implements IChatAdminService {
     public PageResult<SessionAdminVO> getSessionPage(SessionPageAdminParam param) {
         Page<ChatSession> page;
         if (param.getAccountId() != null && !param.getAccountId().trim().isEmpty()) {
-            page = chatSessionMapper.paginateByAccountIdForAdmin(param.getAccountId(), param.getPageNo(), param.getPageSize());
+            page = chatSessionMapper.paginateByAccountIdForAdmin(
+                    param.getAccountId(), param.getPageNo(), param.getPageSize());
         } else if (param.getKeyword() != null && !param.getKeyword().trim().isEmpty()) {
-            page = chatSessionMapper.searchByKeywordForAdmin(param.getKeyword(), param.getPageNo(), param.getPageSize());
+            page = chatSessionMapper.searchByKeywordForAdmin(
+                    param.getKeyword(), param.getPageNo(), param.getPageSize());
         } else {
             page = chatSessionMapper.paginateForAdmin(param.getPageNo(), param.getPageSize());
         }
 
         PageResult<ChatSession> pageResult = PageResult.of(page);
-        List<SessionAdminVO> list = pageResult.getList().stream()
-                .map(this::convertToSessionAdminVO)
-                .toList();
+        List<SessionAdminVO> list =
+                pageResult.getList().stream().map(this::convertToSessionAdminVO).toList();
 
         PageResult<SessionAdminVO> result = new PageResult<>();
         result.setList(list);
@@ -88,9 +89,8 @@ public class ChatAdminServiceImpl implements IChatAdminService {
         SessionAdminVO sessionVO = convertToSessionAdminVO(session);
 
         List<ChatMessage> messages = chatMessageMapper.selectBySessionId(param.getSessionId());
-        List<MessageAdminVO> messageVOs = messages.stream()
-                .map(this::convertToMessageAdminVO)
-                .toList();
+        List<MessageAdminVO> messageVOs =
+                messages.stream().map(this::convertToMessageAdminVO).toList();
 
         SessionDetailAdminVO detailVO = new SessionDetailAdminVO();
         detailVO.setSession(sessionVO);

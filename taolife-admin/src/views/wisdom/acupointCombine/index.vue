@@ -1,5 +1,5 @@
 <script setup lang="tsx">
-import type { DataTableColumns, FormInst } from 'naive-ui'
+import type { DataTableColumns } from 'naive-ui'
 import { useBoolean } from '@/hooks'
 import { getAcupointCombinePage, modifyAcupointCombineStatus, removeAcupointCombine } from '@/service'
 import { NButton, NPopconfirm, NSpace, NSwitch, NTag } from 'naive-ui'
@@ -23,7 +23,6 @@ const categoryOptions = [
   { label: '日常保健', value: 4 },
 ]
 
-const formRef = ref<FormInst | null>()
 const modalRef = ref()
 
 async function handleDelete(id: string) {
@@ -82,7 +81,7 @@ const columns: DataTableColumns<Entity.AcupointCombine> = [
           checked-value={0}
           unchecked-value={1}
           onUpdateValue={(value: 0 | 1) =>
-            handleUpdateDisabled(value, row.id!)}
+            handleUpdateDisabled(value, row.id ?? '')}
         >
           {{ checked: () => '启用', unchecked: () => '禁用' }}
         </NSwitch>
@@ -159,7 +158,13 @@ function changePage(page: number, size: number) {
       <n-form ref="formRef" :model="model" label-placement="left" inline :show-feedback="false">
         <n-flex>
           <n-form-item label="分类" path="category">
-            <n-select v-model:value="model.category" :options="categoryOptions" clearable placeholder="全部分类" style="width: 140px" />
+            <n-select
+              v-model:value="model.category"
+              :options="categoryOptions"
+              clearable
+              placeholder="全部分类"
+              style="width: 140px"
+            />
           </n-form-item>
           <n-form-item label="名称搜索" path="keyword">
             <n-input v-model:value="model.keyword" placeholder="请输入" />

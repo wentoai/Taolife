@@ -4,9 +4,8 @@ import com.mybatisflex.core.BaseMapper;
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.taolife.aichat.entity.AiSceneConfig;
-import org.apache.ibatis.annotations.Mapper;
-
 import java.util.List;
+import org.apache.ibatis.annotations.Mapper;
 
 /**
  * AI场景配置Mapper接口
@@ -24,12 +23,12 @@ public interface AiSceneConfigMapper extends BaseMapper<AiSceneConfig> {
      * @return 场景配置
      */
     default AiSceneConfig selectBySceneCode(String sceneCode) {
-        return selectOneByQuery(
-            QueryWrapper.create()
-                .where(AiSceneConfig::getSceneCode).eq(sceneCode)
-                .and(AiSceneConfig::getIsEnabled).eq(1)
-                .limit(1)
-        );
+        return selectOneByQuery(QueryWrapper.create()
+                .where(AiSceneConfig::getSceneCode)
+                .eq(sceneCode)
+                .and(AiSceneConfig::getIsEnabled)
+                .eq(1)
+                .limit(1));
     }
 
     /**
@@ -38,19 +37,18 @@ public interface AiSceneConfigMapper extends BaseMapper<AiSceneConfig> {
      * @return 场景配置列表
      */
     default List<AiSceneConfig> selectAllEnabled() {
-        return selectListByQuery(
-            QueryWrapper.create()
-                .where(AiSceneConfig::getIsEnabled).eq(1)
-                .orderBy(AiSceneConfig::getSceneCode, true)
-        );
+        return selectListByQuery(QueryWrapper.create()
+                .where(AiSceneConfig::getIsEnabled)
+                .eq(1)
+                .orderBy(AiSceneConfig::getSceneCode, true));
     }
 
     /**
      * 分页查询场景配置列表
      *
-     * @param pageNo   页码
+     * @param pageNo 页码
      * @param pageSize 每页大小
-     * @param keyword  关键词（可选）
+     * @param keyword 关键词（可选）
      * @return 分页结果
      */
     default Page<AiSceneConfig> selectPageByKeyword(Integer pageNo, Integer pageSize, String keyword) {

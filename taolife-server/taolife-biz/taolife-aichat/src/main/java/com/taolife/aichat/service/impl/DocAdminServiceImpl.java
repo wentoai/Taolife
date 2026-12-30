@@ -12,17 +12,15 @@ import com.taolife.aichat.vo.DocAdminVO;
 import com.taolife.common.exception.BusinessException;
 import com.taolife.common.exception.ExceptionCode;
 import com.taolife.common.utils.PageResult;
+import java.time.LocalDateTime;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-import java.util.UUID;
-
 /**
- * 管理员文档管理服务实现
- * 基于 PostgreSQL + pgvector
+ * 管理员文档管理服务实现 基于 PostgreSQL + pgvector
  *
  * @author 文二
  * @date 2026-04-12

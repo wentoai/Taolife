@@ -1,14 +1,20 @@
 package com.taolife.wisdom.controller;
 
-import com.taolife.wisdom.param.*;
-import com.taolife.wisdom.service.ISolarTermAdminService;
-import com.taolife.wisdom.vo.SolarTermAdminVO;
-import org.springframework.security.access.prepost.PreAuthorize;
 import com.taolife.common.exception.ExceptionResult;
 import com.taolife.common.utils.PageResult;
+import com.taolife.wisdom.param.RemoveSolarTermAdminParam;
+import com.taolife.wisdom.param.SolarTermDetailAdminParam;
+import com.taolife.wisdom.param.SolarTermPageAdminParam;
+import com.taolife.wisdom.param.SolarTermSaveAdminParam;
+import com.taolife.wisdom.service.ISolarTermAdminService;
+import com.taolife.wisdom.vo.SolarTermAdminVO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 管理员节气管理控制器

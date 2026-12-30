@@ -1,5 +1,5 @@
 <script setup lang="tsx">
-import type { DataTableColumns, FormInst } from 'naive-ui'
+import type { DataTableColumns } from 'naive-ui'
 import { useBoolean } from '@/hooks'
 import { getAcupointPage, modifyAcupointStatus, removeAcupoint } from '@/service'
 import { NButton, NPopconfirm, NSpace, NSwitch } from 'naive-ui'
@@ -15,7 +15,6 @@ function handleResetSearch() {
   model.value = { ...initialModel }
 }
 
-const formRef = ref<FormInst | null>()
 const modalRef = ref()
 
 async function handleDeleteAcupoint(id: string) {
@@ -61,7 +60,7 @@ const columns: DataTableColumns<Entity.Acupoint> = [
           checked-value={0}
           unchecked-value={1}
           onUpdateValue={(value: 0 | 1) =>
-            handleUpdateDisabled(value, row.id!)}
+            handleUpdateDisabled(value, row.id ?? '')}
         >
           {{ checked: () => '启用', unchecked: () => '禁用' }}
         </NSwitch>

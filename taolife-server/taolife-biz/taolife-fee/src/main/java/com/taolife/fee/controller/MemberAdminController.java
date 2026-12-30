@@ -1,6 +1,5 @@
 package com.taolife.fee.controller;
 
-import org.springframework.security.access.prepost.PreAuthorize;
 import com.taolife.common.exception.ExceptionResult;
 import com.taolife.common.utils.PageResult;
 import com.taolife.fee.param.MemberPlanPageParam;
@@ -8,15 +7,19 @@ import com.taolife.fee.param.MemberPlanSaveParam;
 import com.taolife.fee.service.IMemberPlanService;
 import com.taolife.fee.vo.MemberPlanVO;
 import jakarta.validation.Valid;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 会员管理控制器
- * 负责处理管理端会员套餐相关的HTTP请求
+ * 会员管理控制器 负责处理管理端会员套餐相关的HTTP请求
  *
  * @author 文二
  * @date 2026-04-18
@@ -86,8 +89,8 @@ public class MemberAdminController {
      * @return 操作结果
      */
     @PostMapping("/modifyMemberPlan")
-    public ExceptionResult<Void> modifyMemberPlan(@RequestParam("id") String id,
-                                                   @Valid @RequestBody MemberPlanSaveParam param) {
+    public ExceptionResult<Void> modifyMemberPlan(
+            @RequestParam("id") String id, @Valid @RequestBody MemberPlanSaveParam param) {
         log.info("修改会员套餐，id：{}，参数：{}", id, param);
         memberPlanService.modifyMemberPlan(id, param);
         return ExceptionResult.success();

@@ -2,13 +2,11 @@ package com.taolife.wisdom.param;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import java.math.BigDecimal;
 import lombok.Data;
 
-import java.math.BigDecimal;
-
 /**
- * 经络保存参数
- * 用于创建和修改经络
+ * 经络保存参数 用于创建和修改经络
  *
  * @author 文二
  * @date 2026-04-12

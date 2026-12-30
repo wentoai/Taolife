@@ -6,7 +6,6 @@ import com.taolife.aichat.param.AiRemoveParam;
 import com.taolife.aichat.param.AiStatusParam;
 import com.taolife.aichat.vo.AiPromptTemplateVO;
 import com.taolife.common.utils.PageResult;
-
 import java.util.Map;
 
 /**
@@ -73,7 +72,7 @@ public interface IAiPromptTemplateService {
      * 渲染提示词模板（替换变量）
      *
      * @param templateCode 模板编码
-     * @param variables    变量map
+     * @param variables 变量map
      * @return 渲染后的内容
      */
     String renderTemplate(String templateCode, Map<String, Object> variables);

@@ -12,19 +12,17 @@ import com.taolife.wisdom.param.MeridianSaveParam;
 import com.taolife.wisdom.service.IMeridianService;
 import com.taolife.wisdom.vo.MeridianDetailVO;
 import com.taolife.wisdom.vo.MeridianListVO;
+import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.List;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-import java.util.Collections;
-import java.util.List;
-import java.util.stream.Collectors;
-
 /**
- * 经络服务实现类
- * 实现经络管理的具体业务逻辑
+ * 经络服务实现类 实现经络管理的具体业务逻辑
  *
  * @author 文二
  * @date 2026-03-24
@@ -37,8 +35,7 @@ public class MeridianServiceImpl implements IMeridianService {
     private final MeridianMapper meridianMapper;
 
     /**
-     * 获取经络列表
-     * 根据条件分页获取经络数据
+     * 获取经络列表 根据条件分页获取经络数据
      *
      * @param param 查询参数
      * @return 分页结果
@@ -51,9 +48,7 @@ public class MeridianServiceImpl implements IMeridianService {
         // 转换为VO列表
         List<MeridianListVO> voList;
         if (page.getRecords() != null) {
-            voList = page.getRecords().stream()
-                .map(this::convertToListVO)
-                .collect(Collectors.toList());
+            voList = page.getRecords().stream().map(this::convertToListVO).collect(Collectors.toList());
         } else {
             voList = Collections.emptyList();
         }
@@ -62,8 +57,7 @@ public class MeridianServiceImpl implements IMeridianService {
     }
 
     /**
-     * 获取经络详情
-     * 根据经络ID查询经络详情，如果经络不存在则抛出业务异常
+     * 获取经络详情 根据经络ID查询经络详情，如果经络不存在则抛出业务异常
      *
      * @param id 经络ID
      * @return 经络详情
@@ -113,7 +107,7 @@ public class MeridianServiceImpl implements IMeridianService {
     /**
      * 修改经络信息
      *
-     * @param id    经络ID
+     * @param id 经络ID
      * @param param 经络保存参数
      */
     @Override
@@ -187,7 +181,7 @@ public class MeridianServiceImpl implements IMeridianService {
     /**
      * 修改经络状态
      *
-     * @param id         经络ID
+     * @param id 经络ID
      * @param isDisabled 禁用标记（0：启用，1：禁用）
      */
     @Override

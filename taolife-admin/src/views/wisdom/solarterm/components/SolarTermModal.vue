@@ -92,8 +92,13 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <n-modal v-model:show="modalVisible" :mask-closable="false" preset="card"
-    :title="modalType === 'add' ? `新建${props.modalName}` : `编辑${props.modalName}`" style="width: 700px">
+  <n-modal
+    v-model:show="modalVisible"
+    :mask-closable="false"
+    preset="card"
+    :title="modalType === 'add' ? `新建${props.modalName}` : `编辑${props.modalName}`"
+    style="width: 700px"
+  >
     <n-form :model="formData" label-placement="left" label-width="100">
       <n-grid :cols="2" :x-gap="12">
         <n-form-item-gi label="节气名称" path="termName">
@@ -128,8 +133,16 @@ async function handleSubmit() {
             :file-list="formData.coverUrl ? [{ url: formData.coverUrl, name: 'cover', type: 'image' }] : []"
             file-type="image"
             button-text="上传封面图"
-            @success="(url: string) => { formData.coverUrl = url }"
-            @remove="() => { formData.coverUrl = '' }"
+            @success="
+              (url: string) => {
+                formData.coverUrl = url
+              }
+            "
+            @remove="
+              () => {
+                formData.coverUrl = ''
+              }
+            "
           />
         </div>
       </n-form-item>
@@ -140,8 +153,16 @@ async function handleSubmit() {
             :file-list="formData.backgroundUrl ? [{ url: formData.backgroundUrl, name: 'bg', type: 'image' }] : []"
             file-type="image"
             button-text="上传背景图"
-            @success="(url: string) => { formData.backgroundUrl = url }"
-            @remove="() => { formData.backgroundUrl = '' }"
+            @success="
+              (url: string) => {
+                formData.backgroundUrl = url
+              }
+            "
+            @remove="
+              () => {
+                formData.backgroundUrl = ''
+              }
+            "
           />
         </div>
       </n-form-item>
@@ -152,7 +173,12 @@ async function handleSubmit() {
         <n-input v-model:value="formData.climate" type="textarea" :rows="3" placeholder="气候特点描述" />
       </n-form-item>
       <n-form-item label="养生原则" path="healthPrinciples">
-        <n-input v-model:value="formData.healthPrinciples" type="textarea" :rows="3" placeholder="JSON数组格式的养生原则" />
+        <n-input
+          v-model:value="formData.healthPrinciples"
+          type="textarea"
+          :rows="3"
+          placeholder="JSON数组格式的养生原则"
+        />
       </n-form-item>
       <n-form-item label="传统习俗" path="customs">
         <n-input v-model:value="formData.customs" type="textarea" :rows="3" placeholder="JSON数组格式的传统习俗" />

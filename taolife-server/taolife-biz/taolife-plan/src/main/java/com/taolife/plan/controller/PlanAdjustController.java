@@ -2,28 +2,30 @@ package com.taolife.plan.controller;
 
 import com.taolife.common.exception.ExceptionResult;
 import com.taolife.common.security.UserContext;
+import com.taolife.common.utils.PageResult;
 import com.taolife.plan.param.AiAdjustParam;
 import com.taolife.plan.param.BatchAiAdjustParam;
 import com.taolife.plan.param.BatchConfirmAdjustParam;
 import com.taolife.plan.param.ConfirmAdjustParam;
-import com.taolife.plan.param.PlanAdjustRecordQueryParam;
 import com.taolife.plan.param.ManualAdjustmentParam;
+import com.taolife.plan.param.PlanAdjustRecordQueryParam;
 import com.taolife.plan.service.IPlanAdjustService;
 import com.taolife.plan.vo.AdjustmentRecordVO;
 import com.taolife.plan.vo.AiAdjustResultVO;
 import com.taolife.plan.vo.BatchAiAdjustResultVO;
-import com.taolife.common.utils.PageResult;
+import jakarta.validation.Valid;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.*;
-
-import jakarta.validation.Valid;
-
-import java.util.List;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 方案调整控制器
- * 处理方案调整相关的HTTP请求
+ * 方案调整控制器 处理方案调整相关的HTTP请求
  *
  * @author 文二
  * @date 2026-04-06
@@ -54,13 +56,12 @@ public class PlanAdjustController {
      * 获取智能调整推荐标签
      *
      * @param userPlanId 用户方案ID
-     * @param planType   方案类型
+     * @param planType 方案类型
      * @return 推荐标签列表
      */
     @GetMapping("/suggestions")
     public ExceptionResult<List<String>> getSuggestions(
-            @RequestParam("userPlanId") String userPlanId,
-            @RequestParam("planType") Integer planType) {
+            @RequestParam("userPlanId") String userPlanId, @RequestParam("planType") Integer planType) {
         String accountId = UserContext.getAccountId();
         return ExceptionResult.success(planAdjustService.getAdjustmentSuggestions(accountId, userPlanId, planType));
     }
@@ -74,7 +75,11 @@ public class PlanAdjustController {
     @PostMapping("/aiAdjust")
     public ExceptionResult<AiAdjustResultVO> aiAdjust(@Valid @RequestBody AiAdjustParam param) {
         String accountId = UserContext.getAccountId();
-        log.info("AI单条调整方案，accountId: {}, userPlanId: {}, planType: {}", accountId, param.getUserPlanId(), param.getPlanType());
+        log.info(
+                "AI单条调整方案，accountId: {}, userPlanId: {}, planType: {}",
+                accountId,
+                param.getUserPlanId(),
+                param.getPlanType());
         return ExceptionResult.success(planAdjustService.aiAdjust(accountId, param));
     }
 
@@ -114,7 +119,10 @@ public class PlanAdjustController {
     @PostMapping("/batchConfirmAiAdjust")
     public ExceptionResult<Void> batchConfirmAiAdjust(@Valid @RequestBody BatchConfirmAdjustParam param) {
         String accountId = UserContext.getAccountId();
-        log.info("批量确认AI调整，accountId: {}, count: {}", accountId, param.getAdjustmentIds().size());
+        log.info(
+                "批量确认AI调整，accountId: {}, count: {}",
+                accountId,
+                param.getAdjustmentIds().size());
         planAdjustService.batchConfirmAiAdjust(accountId, param.getAdjustmentIds());
         return ExceptionResult.success();
     }
@@ -123,13 +131,12 @@ public class PlanAdjustController {
      * 分页查询调整记录
      *
      * @param userPlanId 用户方案ID
-     * @param param      查询参数
+     * @param param 查询参数
      * @return 调整记录分页结果
      */
     @GetMapping("/getAdjustmentRecordPage")
     public ExceptionResult<PageResult<AdjustmentRecordVO>> getAdjustmentRecordPage(
-            @RequestParam("userPlanId") String userPlanId,
-            @Valid PlanAdjustRecordQueryParam param) {
+            @RequestParam("userPlanId") String userPlanId, @Valid PlanAdjustRecordQueryParam param) {
         log.info("分页查询调整记录，userPlanId: {}", userPlanId);
         return ExceptionResult.success(planAdjustService.getAdjustmentRecordPage(userPlanId, param));
     }

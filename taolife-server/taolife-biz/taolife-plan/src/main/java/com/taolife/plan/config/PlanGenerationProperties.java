@@ -4,8 +4,7 @@ import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
- * 方案生成任务配置属性
- * 控制任务状态的 Redis 存储 TTL、单用户防重锁 TTL 与全局并发上限
+ * 方案生成任务配置属性 控制任务状态的 Redis 存储 TTL、单用户防重锁 TTL 与全局并发上限
  *
  * @author 文二
  */

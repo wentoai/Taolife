@@ -17,16 +17,15 @@ import com.taolife.plan.mapper.LifestylePlanMapper;
 import com.taolife.plan.mapper.MeridianPlanMapper;
 import com.taolife.plan.mapper.UserPlanMapper;
 import com.taolife.plan.service.IPlanAdminService;
-import com.taolife.plan.vo.UserPlanDetailAdminVO;
 import com.taolife.plan.vo.UserPlanAdminVO;
+import com.taolife.plan.vo.UserPlanDetailAdminVO;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * 用户方案管理服务实现类（管理后台）
@@ -49,24 +48,23 @@ public class PlanAdminServiceImpl implements IPlanAdminService {
     /**
      * 分页查询用户方案
      *
-     * @param pageNo   页码
+     * @param pageNo 页码
      * @param pageSize 每页条数
-     * @param keyword  关键词（可选）
-     * @param status   状态（可选）
+     * @param keyword 关键词（可选）
+     * @param status 状态（可选）
      * @return 分页结果
      */
     @Override
-    public PageResult<UserPlanAdminVO> getUserPlanPage(Integer pageNo, Integer pageSize, String keyword, Integer status) {
+    public PageResult<UserPlanAdminVO> getUserPlanPage(
+            Integer pageNo, Integer pageSize, String keyword, Integer status) {
         Page<UserPlan> page = userPlanMapper.selectAdminPage(new Page<>(pageNo, pageSize), keyword, status);
-        List<UserPlanAdminVO> voList = page.getRecords().stream()
-                .map(this::convertToListVO)
-                .collect(Collectors.toList());
+        List<UserPlanAdminVO> voList =
+                page.getRecords().stream().map(this::convertToListVO).collect(Collectors.toList());
         return new PageResult<>(voList, pageNo, pageSize, page.getTotalRow());
     }
 
     /**
-     * 获取用户方案详情
-     * 查询方案基本信息及5个子方案内容
+     * 获取用户方案详情 查询方案基本信息及5个子方案内容
      *
      * @param id 方案ID
      * @return 方案详细信息
@@ -83,7 +81,7 @@ public class PlanAdminServiceImpl implements IPlanAdminService {
     /**
      * 修改用户方案状态
      *
-     * @param id     方案ID
+     * @param id 方案ID
      * @param status 状态值
      */
     @Override

@@ -19,15 +19,20 @@
         :current="currentBannerIndex"
         @change="onBannerChange"
       >
-        <swiper-item
-          v-for="banner in bannerList"
-          :key="banner.id"
-        >
+        <swiper-item v-for="banner in bannerList" :key="banner.id">
           <view class="home-banner-card" @click="onBannerClick(banner)">
-            <image class="home-banner-bg" :src="banner.imageUrl" mode="aspectFill" @load="onBannerImageLoad(banner, $event)" />
+            <image
+              class="home-banner-bg"
+              :src="banner.imageUrl"
+              mode="aspectFill"
+              @load="onBannerImageLoad(banner, $event)"
+            />
             <view class="home-banner-overlay-bottom" />
             <view class="home-banner-overlay-top" />
-            <view class="home-banner-content" :class="bannerTextColorMap[banner.id] === 'dark' ? 'text-dark' : 'text-light'">
+            <view
+              class="home-banner-content"
+              :class="bannerTextColorMap[banner.id] === 'dark' ? 'text-dark' : 'text-light'"
+            >
               <view class="home-banner-title">{{ banner.title }}</view>
               <view v-if="banner.subtitle" class="home-banner-subtitle">{{ banner.subtitle }}</view>
             </view>
@@ -35,17 +40,12 @@
         </swiper-item>
       </swiper>
       <!-- 隐藏 Canvas，用于采样 Banner 图片像素亮度 -->
-      <canvas canvas-id="bannerLuminanceCanvas" style="position: fixed; left: -9999px; width: 1px; height: 1px;" />
+      <canvas canvas-id="bannerLuminanceCanvas" style="position: fixed; left: -9999px; width: 1px; height: 1px" />
 
       <!-- 核心入口宫格 -->
       <view class="entry-grid-wrapper">
         <view class="entry-grid">
-          <view
-            v-for="item in gridItems"
-            :key="item.id"
-            class="entry-card"
-            @click="item.onClick"
-          >
+          <view v-for="item in gridItems" :key="item.id" class="entry-card" @click="item.onClick">
             <view :class="item.icon" class="entry-icon" />
             <text class="entry-title">{{ item.text }}</text>
             <text class="entry-desc">{{ item.description }}</text>
@@ -56,8 +56,11 @@
       <!-- 今日养生（签到 + 任务并排） -->
       <view class="daily-wellness-wrapper" v-if="showDailyWellness">
         <view class="daily-wellness-card" @click="handleCheckinClick">
-          <view class="daily-wellness-icon-wrapper" :class="{ 'checked': !checkinStatus.canCheckin }">
-            <view :class="!checkinStatus.canCheckin ? 'i-solar:check-square-broken' : 'i-solar:calendar-add-outline'" class="daily-wellness-icon" />
+          <view class="daily-wellness-icon-wrapper" :class="{ checked: !checkinStatus.canCheckin }">
+            <view
+              :class="!checkinStatus.canCheckin ? 'i-solar:check-square-broken' : 'i-solar:calendar-add-outline'"
+              class="daily-wellness-icon"
+            />
           </view>
           <view class="daily-wellness-info">
             <text class="daily-wellness-label">{{ checkinStatus.canCheckin ? '每日签到' : '已签到' }}</text>
@@ -87,12 +90,7 @@
           <view class="section-line" />
         </view>
         <view class="article-grid">
-          <view
-            v-for="item in articles"
-            :key="item.id"
-            class="article-card"
-            @click="goToArticleDetail(item.id)"
-          >
+          <view v-for="item in articles" :key="item.id" class="article-card" @click="goToArticleDetail(item.id)">
             <image class="article-cover" :src="item.coverImageUrl" mode="aspectFill" />
             <view class="article-info">
               <text class="article-title">{{ item.title }}</text>
@@ -104,13 +102,21 @@
           </view>
         </view>
         <!-- 空状态 -->
-        <TLEmpty v-if="!loading && articles.length === 0" title="暂无精选文章" description="精彩内容正在准备中~" icon-size="80rpx"
-          padding="60rpx 32rpx" min-height="200rpx" title-size="26rpx" title-margin="24rpx" desc-size="22rpx" />
+        <TLEmpty
+          v-if="!loading && articles.length === 0"
+          title="暂无精选文章"
+          description="精彩内容正在准备中~"
+          icon-size="80rpx"
+          padding="60rpx 32rpx"
+          min-height="200rpx"
+          title-size="26rpx"
+          title-margin="24rpx"
+          desc-size="22rpx"
+        />
 
         <!-- 底部Banner广告 -->
         <TLAdBanner config-key="banner_home" />
       </view>
-
     </view>
 
     <!-- 签到成功弹窗 -->
@@ -145,7 +151,6 @@
         </view>
       </template>
     </t-dialog>
-
   </view>
 </template>
 
@@ -191,7 +196,7 @@ const checkinStatus = ref<TodayCheckinStatus>({
   userLevel: 1,
   points: 0,
   levelUp: false,
-  rewards: []
+  rewards: [],
 })
 const checkinLoading = ref(false)
 const checkinSuccessDialogVisible = ref(false)
@@ -203,43 +208,45 @@ const gridItems = computed(() => [
     text: '全身经络',
     description: '经络穴位知识',
     icon: 'i-solar:meditation-round-outline',
-    onClick: () => goToMeridian()
+    onClick: () => goToMeridian(),
   },
   {
     id: 2,
     text: '养生资讯',
     description: '精选养生文章',
     icon: 'i-solar:document-text-outline',
-    onClick: () => viewMore()
+    onClick: () => viewMore(),
   },
   {
     id: 3,
     text: '节气养生',
     description: '传统节气知识',
     icon: 'i-solar:sun-fog-outline',
-    onClick: () => goToSolarTerm()
+    onClick: () => goToSolarTerm(),
   },
   {
     id: 4,
     text: '运动养生',
     description: '运动知识库',
     icon: 'i-solar:running-round-outline',
-    onClick: () => goToExercise()
+    onClick: () => goToExercise(),
   },
   {
     id: 5,
     text: '体质测评',
     description: 'AI 辩证分析',
     icon: 'i-solar:stretching-round-outline',
-    onClick: () => goToTest()
+    onClick: () => goToTest(),
   },
   {
     id: 6,
     text: '我的方案',
-    description: activePlan.value ? `${activePlan.value.taskSummary.completedCount}/${activePlan.value.taskSummary.todayTaskCount} 已完成` : '查看调理方案',
+    description: activePlan.value
+      ? `${activePlan.value.taskSummary.completedCount}/${activePlan.value.taskSummary.todayTaskCount} 已完成`
+      : '查看调理方案',
     icon: 'i-solar:notebook-minimalistic-outline',
-    onClick: () => goToPlan()
-  }
+    onClick: () => goToPlan(),
+  },
 ])
 
 // 文章列表加载状态
@@ -265,7 +272,7 @@ const goToTasks = () => {
   }
   const { completedCount, todayTaskCount } = activePlan.value.taskSummary
   uni.navigateTo({
-    url: `/pages/plan/Tasks?userPlanId=${activePlan.value.id}&completedCount=${completedCount}&totalTasks=${todayTaskCount}`
+    url: `/pages/plan/Tasks?userPlanId=${activePlan.value.id}&completedCount=${completedCount}&totalTasks=${todayTaskCount}`,
   })
 }
 
@@ -274,7 +281,7 @@ const fetchBannerList = async () => {
   try {
     const result = await getBannerList()
     bannerList.value = result || []
-  } catch (error: any) {
+  } catch (error) {
     console.error('获取轮播列表失败:', error)
     bannerList.value = []
   }
@@ -285,7 +292,7 @@ const bannerTextColorMap = ref<Record<string, 'light' | 'dark'>>({})
 const luminanceCanvasCtx = uni.createCanvasContext('bannerLuminanceCanvas')
 
 /** Banner 图片加载完成，采样底部区域亮度 */
-const onBannerImageLoad = (banner: HomeBannerItem, e: any) => {
+const onBannerImageLoad = (banner: HomeBannerItem, _e: unknown) => {
   const imgUrl = banner.imageUrl
   if (!imgUrl || bannerTextColorMap.value[banner.id]) return
 
@@ -322,20 +329,20 @@ const onBannerImageLoad = (banner: HomeBannerItem, e: any) => {
             },
             fail: () => {
               bannerTextColorMap.value[banner.id] = 'light'
-            }
+            },
           })
         }, 100)
       })
     },
     fail: () => {
       bannerTextColorMap.value[banner.id] = 'light'
-    }
+    },
   })
 }
 
 /** 轮播切换事件 */
-const onBannerChange = (e: any) => {
-  const currentIndex = e?.detail?.current ?? e?.current ?? e ?? 0
+const onBannerChange = (e: { detail?: { current?: number }; current?: number } | number) => {
+  const currentIndex = typeof e === 'number' ? e : (e?.detail?.current ?? e?.current ?? 0)
   currentBannerIndex.value = currentIndex
 }
 
@@ -355,7 +362,7 @@ const fetchArticleList = async () => {
     const param = { isFeatured: 1, pageNo: 1, pageSize: 10 }
     const result = await getArticlePage(param)
     articles.value = result.list || []
-  } catch (error: any) {
+  } catch (error) {
     console.error('获取文章列表失败:', error)
     loadFailed.value = true
   } finally {
@@ -382,7 +389,7 @@ const fetchCheckinStatus = async () => {
   try {
     const result = await getTodayCheckinStatus()
     checkinStatus.value = result
-  } catch (error: any) {
+  } catch (error) {
     console.error('获取签到状态失败:', error)
   }
 }
@@ -395,7 +402,7 @@ const handleDailyCheckin = async () => {
     const result = await dailyCheckin()
     checkinStatus.value = result
     checkinSuccessDialogVisible.value = true
-  } catch (error: any) {
+  } catch (error) {
     console.error('签到失败:', error)
     uni.showToast({ title: '签到失败，请稍后重试', icon: 'none' })
   } finally {
@@ -757,7 +764,7 @@ const goToExercise = () => {
   gap: $tf-space-2;
   margin-top: $tf-space-4;
   padding: $tf-space-2 $tf-space-6;
-  background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
   border-radius: $tf-radius-pill;
 }
 

@@ -62,8 +62,7 @@ async function openModal(type: ModalType = 'add', data?: Entity.PointsRule) {
   if (type === 'add') {
     formModel.value = { ...formDefault }
     editingId.value = ''
-  }
-  else if (data) {
+  } else if (data) {
     formModel.value = {
       ruleCode: data.ruleCode ?? '',
       ruleName: data.ruleName ?? '',
@@ -147,13 +146,7 @@ const rules = {
       action: true,
     }"
   >
-    <n-form
-      ref="formRef"
-      :rules="rules"
-      label-placement="left"
-      :model="formModel"
-      :label-width="80"
-    >
+    <n-form ref="formRef" :rules="rules" label-placement="left" :model="formModel" :label-width="80">
       <n-form-item label="规则编码" path="ruleCode">
         <n-input v-model:value="formModel.ruleCode" placeholder="如 DAILY_CHECKIN" :disabled="modalType === 'edit'" />
       </n-form-item>
@@ -167,7 +160,11 @@ const rules = {
         <n-input-number v-model:value="formModel.points" placeholder="请输入积分" class="w-full" />
       </n-form-item>
       <n-form-item label="条件类型" path="conditionType">
-        <n-select v-model:value="formModel.conditionType" :options="conditionTypeOptions" placeholder="请选择条件类型" />
+        <n-select
+          v-model:value="formModel.conditionType"
+          :options="conditionTypeOptions"
+          placeholder="请选择条件类型"
+        />
       </n-form-item>
       <n-form-item v-if="formModel.conditionType !== 0" label="条件值" path="conditionValue">
         <n-input-number v-model:value="formModel.conditionValue" placeholder="天数" class="w-full" />

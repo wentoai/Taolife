@@ -5,9 +5,8 @@ import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.taolife.fee.entity.HomeBanner;
 import com.taolife.fee.param.BannerPageAdminParam;
-import org.apache.ibatis.annotations.Mapper;
-
 import java.util.List;
+import org.apache.ibatis.annotations.Mapper;
 
 /**
  * 首页轮播Mapper接口
@@ -25,12 +24,12 @@ public interface HomeBannerMapper extends BaseMapper<HomeBanner> {
      * @return 轮播对象
      */
     default HomeBanner selectById(String id) {
-        return selectOneByQuery(
-            QueryWrapper.create()
-                .where(HomeBanner::getId).eq(id)
-                .and(HomeBanner::getIsDeleted).eq(0)
-                .limit(1)
-        );
+        return selectOneByQuery(QueryWrapper.create()
+                .where(HomeBanner::getId)
+                .eq(id)
+                .and(HomeBanner::getIsDeleted)
+                .eq(0)
+                .limit(1));
     }
 
     /**
@@ -39,12 +38,13 @@ public interface HomeBannerMapper extends BaseMapper<HomeBanner> {
      * @return 轮播列表
      */
     default List<HomeBanner> selectEnabledBanners() {
-        return selectListByQuery(
-            QueryWrapper.create()
-                .where(HomeBanner::getIsDeleted).eq(0)
-                .and(HomeBanner::getStatus).eq(1)
-                .orderBy(HomeBanner::getSortOrder).desc()
-        );
+        return selectListByQuery(QueryWrapper.create()
+                .where(HomeBanner::getIsDeleted)
+                .eq(0)
+                .and(HomeBanner::getStatus)
+                .eq(1)
+                .orderBy(HomeBanner::getSortOrder)
+                .desc());
     }
 
     /**
@@ -54,8 +54,8 @@ public interface HomeBannerMapper extends BaseMapper<HomeBanner> {
      * @return 分页结果
      */
     default Page<HomeBanner> selectPageByParam(BannerPageAdminParam param) {
-        QueryWrapper wrapper = QueryWrapper.create()
-                .where(HomeBanner::getIsDeleted).eq(0);
+        QueryWrapper wrapper =
+                QueryWrapper.create().where(HomeBanner::getIsDeleted).eq(0);
 
         if (param.getStatus() != null) {
             wrapper.and(HomeBanner::getStatus).eq(param.getStatus());

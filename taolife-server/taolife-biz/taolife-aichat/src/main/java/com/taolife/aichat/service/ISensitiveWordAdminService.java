@@ -1,9 +1,13 @@
 package com.taolife.aichat.service;
 
-import com.taolife.aichat.param.*;
 import com.taolife.aichat.param.ImportAdminParam;
-import com.taolife.aichat.vo.SensitiveWordAdminVO;
+import com.taolife.aichat.param.ModifySensitiveWordStatusAdminParam;
+import com.taolife.aichat.param.RemoveSensitiveWordAdminParam;
+import com.taolife.aichat.param.SensitiveWordDetailAdminParam;
+import com.taolife.aichat.param.SensitiveWordPageAdminParam;
+import com.taolife.aichat.param.SensitiveWordSaveAdminParam;
 import com.taolife.aichat.vo.ImportResultVO;
+import com.taolife.aichat.vo.SensitiveWordAdminVO;
 import com.taolife.common.utils.PageResult;
 
 /**

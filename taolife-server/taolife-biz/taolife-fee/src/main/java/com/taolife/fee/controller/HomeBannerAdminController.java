@@ -1,16 +1,20 @@
 package com.taolife.fee.controller;
 
-import org.springframework.security.access.prepost.PreAuthorize;
 import com.taolife.common.exception.ExceptionResult;
 import com.taolife.common.utils.PageResult;
 import com.taolife.fee.param.BannerPageAdminParam;
 import com.taolife.fee.param.BannerSaveAdminParam;
 import com.taolife.fee.service.IHomeBannerService;
 import com.taolife.fee.vo.BannerAdminVO;
-
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 首页轮播管理控制器（管理端）
@@ -93,13 +97,13 @@ public class HomeBannerAdminController {
     /**
      * 修改轮播状态
      *
-     * @param id     轮播ID
+     * @param id 轮播ID
      * @param status 状态（0：禁用，1：启用）
      * @return 操作结果
      */
     @PostMapping("/modifyBannerStatus")
-    public ExceptionResult<Void> modifyBannerStatus(@RequestParam("id") String id,
-                                                      @RequestParam("status") Integer status) {
+    public ExceptionResult<Void> modifyBannerStatus(
+            @RequestParam("id") String id, @RequestParam("status") Integer status) {
         log.info("管理端修改轮播状态，id：{}，status：{}", id, status);
         homeBannerService.modifyBannerStatus(id, status);
         return ExceptionResult.success();

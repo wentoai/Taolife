@@ -1,9 +1,8 @@
 package com.taolife.identity.param;
 
 import jakarta.validation.constraints.Size;
-import lombok.Data;
-
 import java.io.Serializable;
+import lombok.Data;
 
 /**
  * 账号注销申请参数
@@ -16,9 +15,7 @@ public class AccountCancelParam implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    /**
-     * 注销原因
-     */
+    /** 注销原因 */
     @Size(max = 500, message = "注销原因不能超过500字")
     private String reason;
 }

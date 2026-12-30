@@ -18,7 +18,7 @@ const tabStore = useTabStore()
 const { tabs } = storeToRefs(useTabStore())
 const appStore = useAppStore()
 
-const { scrollbar, onWheel } = useTabScroll(computed(() => tabStore.currentTabPath))
+const { onWheel } = useTabScroll(computed(() => tabStore.currentTabPath))
 
 const router = useRouter()
 function handleTab(route: RouteLocationNormalized) {
@@ -67,7 +67,7 @@ const currentRoute = ref()
 function handleSelect(key: string) {
   showDropdown.value = false
   interface HandleFn {
-    [key: string]: any
+    [key: string]: () => void
   }
   const handleFn: HandleFn = {
     reload() {
@@ -89,7 +89,7 @@ function handleSelect(key: string) {
       tabStore.closeAllTabs()
     },
   }
-  handleFn[key]()
+  handleFn[key]?.()
 }
 function handleContextMenu(e: MouseEvent, route: RouteLocationNormalized) {
   e.preventDefault()

@@ -4,14 +4,12 @@ import com.mybatisflex.annotation.Column;
 import com.mybatisflex.annotation.Id;
 import com.mybatisflex.annotation.KeyType;
 import com.mybatisflex.annotation.Table;
-import lombok.Data;
-
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import lombok.Data;
 
 /**
- * 用户互动记录实体
- * 对应数据库表 tf_user_interaction
+ * 用户互动记录实体 对应数据库表 tf_user_interaction
  *
  * @author 文二
  * @date 2026-04-28

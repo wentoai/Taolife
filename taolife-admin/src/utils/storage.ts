@@ -1,9 +1,30 @@
-const STORAGE_PREFIX = import.meta.env.VITE_STORAGE_PREFIX
+const STORAGE_PREFIX = import.meta.env.VITE_STORAGE_PREFIX || ''
 
 interface StorageData<T> {
   value: T
   expire: number | null
 }
+
+/**
+ * 安全解析 JSON，避免本地缓存损坏导致应用启动崩溃
+ */
+function safeParse<T>(json: string | null): T | null {
+  if (!json) return null
+  try {
+    return JSON.parse(json) as T
+  } catch {
+    return null
+  }
+}
+
+function clearLocalStorage() {
+  window.localStorage.clear()
+}
+
+function clearSessionStorage() {
+  window.sessionStorage.clear()
+}
+
 /**
  * LocalStorage部分操作
  */
@@ -23,7 +44,7 @@ function createLocalStorage<T extends Storage.Local>() {
     const json = window.localStorage.getItem(`${STORAGE_PREFIX}${String(key)}`)
     if (!json) return null
 
-    const storageData: StorageData<T[K]> | null = JSON.parse(json)
+    const storageData = safeParse<StorageData<T[K]>>(json)
 
     if (storageData) {
       const { value, expire } = storageData
@@ -37,13 +58,11 @@ function createLocalStorage<T extends Storage.Local>() {
     window.localStorage.removeItem(`${STORAGE_PREFIX}${String(key)}`)
   }
 
-  const clear = window.localStorage.clear
-
   return {
     set,
     get,
     remove,
-    clear,
+    clear: clearLocalStorage,
   }
 }
 /**
@@ -56,10 +75,10 @@ function createSessionStorage<T extends Storage.Session>() {
     window.sessionStorage.setItem(`${STORAGE_PREFIX}${String(key)}`, json)
   }
   function get<K extends keyof T>(key: K) {
-    const json = sessionStorage.getItem(`${STORAGE_PREFIX}${String(key)}`)
+    const json = window.sessionStorage.getItem(`${STORAGE_PREFIX}${String(key)}`)
     if (!json) return null
 
-    const storageData: T[K] | null = JSON.parse(json)
+    const storageData = safeParse<T[K]>(json)
 
     if (storageData) return storageData
 
@@ -68,13 +87,11 @@ function createSessionStorage<T extends Storage.Session>() {
   function remove(key: keyof T) {
     window.sessionStorage.removeItem(`${STORAGE_PREFIX}${String(key)}`)
   }
-  const clear = window.sessionStorage.clear
-
   return {
     set,
     get,
     remove,
-    clear,
+    clear: clearSessionStorage,
   }
 }
 

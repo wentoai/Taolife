@@ -1,8 +1,7 @@
 package com.taolife.wisdom.vo;
 
-import lombok.Data;
-
 import java.io.Serializable;
+import lombok.Data;
 
 /**
  * 运动项目列表VO

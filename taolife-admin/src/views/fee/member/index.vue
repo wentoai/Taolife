@@ -214,13 +214,24 @@ onMounted(() => {
         </NButton>
       </template>
       <NSpace vertical>
-        <n-data-table :columns="columns" :data="listData" :loading="loading" :row-key="(row: Entity.MemberPlanVO) => row.id ?? ''" />
+        <n-data-table
+          :columns="columns"
+          :data="listData"
+          :loading="loading"
+          :row-key="(row: Entity.MemberPlanVO) => row.id ?? ''"
+        />
         <Pagination :count="count" @change="changePage" />
       </NSpace>
     </n-card>
 
     <!-- 新增/编辑弹窗 -->
-    <n-modal v-model:show="showModal" preset="card" :title="isEdit ? '编辑套餐' : '新增套餐'" style="width: 640px" :mask-closable="false">
+    <n-modal
+      v-model:show="showModal"
+      preset="card"
+      :title="isEdit ? '编辑套餐' : '新增套餐'"
+      style="width: 640px"
+      :mask-closable="false"
+    >
       <n-form ref="formRef" :model="formData" :rules="formRules" label-placement="left" label-width="110">
         <n-grid :cols="2" :x-gap="16">
           <n-form-item-gi label="套餐代码" path="planCode">
@@ -251,16 +262,31 @@ onMounted(() => {
             <n-input-number v-model:value="formData.aiDailyQuota" :min="-1" placeholder="-1=无限" style="width: 100%" />
           </n-form-item-gi>
           <n-form-item-gi label="方案上限">
-            <n-input-number v-model:value="formData.maxActivePlans" :min="-1" placeholder="-1=无限" style="width: 100%" />
+            <n-input-number
+              v-model:value="formData.maxActivePlans"
+              :min="-1"
+              placeholder="-1=无限"
+              style="width: 100%"
+            />
           </n-form-item-gi>
           <n-form-item-gi label="方案周期(天)">
             <n-input-number v-model:value="formData.maxCycleDays" :min="1" style="width: 100%" />
           </n-form-item-gi>
           <n-form-item-gi label="调整次数">
-            <n-input-number v-model:value="formData.maxAdjustments" :min="-1" placeholder="-1=无限" style="width: 100%" />
+            <n-input-number
+              v-model:value="formData.maxAdjustments"
+              :min="-1"
+              placeholder="-1=无限"
+              style="width: 100%"
+            />
           </n-form-item-gi>
           <n-form-item-gi label="评估配额/月">
-            <n-input-number v-model:value="formData.assessmentMonthlyQuota" :min="-1" placeholder="-1=无限" style="width: 100%" />
+            <n-input-number
+              v-model:value="formData.assessmentMonthlyQuota"
+              :min="-1"
+              placeholder="-1=无限"
+              style="width: 100%"
+            />
           </n-form-item-gi>
           <n-form-item-gi label="积分倍率">
             <n-input-number v-model:value="formData.pointsMultiplier" :min="1" style="width: 100%" />
@@ -269,10 +295,20 @@ onMounted(() => {
             <n-input-number v-model:value="formData.storeDiscount" :min="0" :max="1" :step="0.05" style="width: 100%" />
           </n-form-item-gi>
           <n-form-item-gi label="积分抵现比">
-            <n-input-number v-model:value="formData.pointsToYuanRatio" :min="1" placeholder="50=50积分=1元" style="width: 100%" />
+            <n-input-number
+              v-model:value="formData.pointsToYuanRatio"
+              :min="1"
+              placeholder="50=50积分=1元"
+              style="width: 100%"
+            />
           </n-form-item-gi>
           <n-form-item-gi label="开通成长值">
-            <n-input-number v-model:value="formData.subGrowthBonus" :min="0" placeholder="开通/续费奖励成长值" style="width: 100%" />
+            <n-input-number
+              v-model:value="formData.subGrowthBonus"
+              :min="0"
+              placeholder="开通/续费奖励成长值"
+              style="width: 100%"
+            />
           </n-form-item-gi>
           <n-form-item-gi label="启用">
             <n-switch v-model:value="formData.isEnabled" :checked-value="1" :unchecked-value="0" />

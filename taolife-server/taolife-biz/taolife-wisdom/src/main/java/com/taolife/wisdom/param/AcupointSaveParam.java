@@ -5,8 +5,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 /**
- * 穴位保存参数
- * 用于创建和修改穴位
+ * 穴位保存参数 用于创建和修改穴位
  *
  * @author 文二
  * @date 2026-04-12

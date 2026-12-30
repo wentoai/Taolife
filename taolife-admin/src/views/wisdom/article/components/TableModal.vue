@@ -34,7 +34,7 @@ const contentTypeOptions = [
 const formDefault: Entity.ArticleSaveParam = {
   title: '',
   subtitle: '',
-  category: undefined,
+  category: 0,
   author: '',
   source: '',
   summary: '',
@@ -73,7 +73,7 @@ async function openModal(type: ModalType = 'add', data?: Entity.Article) {
       formModel.value = {
         title: data.title ?? '',
         subtitle: data.subtitle ?? '',
-        category: data.category,
+        category: data.category ?? 0,
         author: data.author ?? '',
         source: data.source ?? '',
         summary: data.summary ?? '',
@@ -91,7 +91,7 @@ async function openModal(type: ModalType = 'add', data?: Entity.Article) {
       formModel.value = {
         title: data.title ?? '',
         subtitle: data.subtitle ?? '',
-        category: data.category,
+        category: data.category ?? 0,
         author: data.author ?? '',
         source: data.source ?? '',
         summary: data.summary ?? '',
@@ -197,11 +197,21 @@ const rules = {
           <n-input v-model:value="formModel.coverImageUrl" placeholder="封面图URL" />
           <div class="mt-8px">
             <UploadFile
-              :file-list="formModel.coverImageUrl ? [{ url: formModel.coverImageUrl, name: 'cover', type: 'image' }] : []"
+              :file-list="
+                formModel.coverImageUrl ? [{ url: formModel.coverImageUrl, name: 'cover', type: 'image' }] : []
+              "
               file-type="image"
               button-text="上传封面图"
-              @success="(url) => { formModel.coverImageUrl = url }"
-              @remove="() => { formModel.coverImageUrl = '' }"
+              @success="
+                (url) => {
+                  formModel.coverImageUrl = url
+                }
+              "
+              @remove="
+                () => {
+                  formModel.coverImageUrl = ''
+                }
+              "
             />
           </div>
         </n-form-item-grid-item>

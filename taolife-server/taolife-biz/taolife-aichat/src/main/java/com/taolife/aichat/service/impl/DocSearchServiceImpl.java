@@ -4,15 +4,13 @@ import com.taolife.aichat.entity.HealthDocument;
 import com.taolife.aichat.repository.PgVectorDocRepo;
 import com.taolife.aichat.service.IDocSearchService;
 import com.taolife.aichat.service.IEmbeddingService;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-
 /**
- * 文档检索服务实现
- * 基于 PostgreSQL + pgvector 向量检索
+ * 文档检索服务实现 基于 PostgreSQL + pgvector 向量检索
  *
  * @author 文二
  * @date 2026-03-26
@@ -26,8 +24,7 @@ public class DocSearchServiceImpl implements IDocSearchService {
     private final PgVectorDocRepo pgVectorDocRepo;
 
     /**
-     * 向量检索文档（无分类过滤）
-     * 将查询文本向量化后，在 PostgreSQL 中进行向量相似度检索，返回最相关的文档
+     * 向量检索文档（无分类过滤） 将查询文本向量化后，在 PostgreSQL 中进行向量相似度检索，返回最相关的文档
      *
      * @param query 查询文本
      * @param topK 返回的最相似文档数量
@@ -39,8 +36,7 @@ public class DocSearchServiceImpl implements IDocSearchService {
     }
 
     /**
-     * 向量检索文档（按分类过滤）
-     * 将查询文本向量化后，在 PostgreSQL 中按指定分类进行向量相似度检索
+     * 向量检索文档（按分类过滤） 将查询文本向量化后，在 PostgreSQL 中按指定分类进行向量相似度检索
      *
      * @param query 查询文本
      * @param topK 返回的最相似文档数量

@@ -1,16 +1,10 @@
 <template>
   <view class="page-container">
-
     <!-- 自定义 tabbar -->
     <TLTabBar :current="3" />
 
     <!-- 加载失败组件 -->
-    <TLReload
-      v-if="loadFailed"
-      title="加载失败"
-      description="无法获取养生方案信息，请稍后重试"
-      @reload="loadData"
-    />
+    <TLReload v-if="loadFailed" title="加载失败" description="无法获取养生方案信息，请稍后重试" @reload="loadData" />
 
     <!-- 正在加载 -->
     <view v-if="isLoading && !loadFailed" class="loading-state">
@@ -19,7 +13,6 @@
 
     <!-- 主内容区 -->
     <view v-if="!isLoading && !loadFailed" class="content-area" :style="{ paddingTop: contentPaddingTop + 'px' }">
-
       <!-- 方案生成进度（替代无方案提示区域） -->
       <view v-if="showGenerateModal" class="generate-section">
         <view class="generate-icon-wrapper i-solar:atom-outline" />
@@ -48,7 +41,6 @@
 
       <!-- 有方案时显示以下内容 -->
       <template v-else>
-
         <!-- 今日重点 -->
         <view class="today-focus-section">
           <text class="today-focus-label">今日重点：</text>
@@ -57,12 +49,7 @@
 
         <!-- 入口卡片区 1x3 -->
         <view class="entrance-grid">
-          <view
-            v-for="card in entranceCards"
-            :key="card.key"
-            class="entrance-card"
-            @click="card.onClick"
-          >
+          <view v-for="card in entranceCards" :key="card.key" class="entrance-card" @click="card.onClick">
             <view :class="card.icon" class="entrance-icon" />
             <text class="entrance-title">{{ card.title }}</text>
             <text class="entrance-subtitle">{{ card.subtitle }}</text>
@@ -77,7 +64,12 @@
               <text class="plan-title">{{ planDetail.planTitle || '综合方案' }}</text>
             </view>
             <view class="plan-actions">
-              <view class="plan-action-item" v-for="(action, index) in planActions" :key="index" @click="action.onClick">
+              <view
+                class="plan-action-item"
+                v-for="(action, index) in planActions"
+                :key="index"
+                @click="action.onClick"
+              >
                 <view :class="action.icon" :style="{ color: action.iconColor }" />
               </view>
             </view>
@@ -85,12 +77,7 @@
 
           <!-- 方案列表 -->
           <view class="plan-list">
-            <view
-              class="plan-item"
-              v-for="item in planItems"
-              :key="item.type"
-              @click="navigateToPlanDetail(item)"
-            >
+            <view class="plan-item" v-for="item in planItems" :key="item.type" @click="navigateToPlanDetail(item)">
               <view class="plan-item-left">
                 <view :class="item.icon" />
                 <view class="plan-item-content">
@@ -138,9 +125,7 @@
           :initial-text="batchInitialText"
           @confirmed="onBatchConfirmed"
         />
-
       </template>
-
     </view>
 
     <!-- 周期选择弹窗 -->
@@ -155,7 +140,11 @@
             :class="{ 'cycle-option-active': selectedCycleDays === opt.value }"
             @click="selectedCycleDays = opt.value"
           >
-            <text class="cycle-option-label" :class="{ 'cycle-option-label-active': selectedCycleDays === opt.value }">{{ opt.label }}</text>
+            <text
+              class="cycle-option-label"
+              :class="{ 'cycle-option-label-active': selectedCycleDays === opt.value }"
+              >{{ opt.label }}</text
+            >
             <text class="cycle-option-desc">{{ opt.desc }}</text>
           </view>
         </view>
@@ -164,7 +153,6 @@
         </view>
       </view>
     </view>
-
   </view>
 </template>
 
@@ -189,7 +177,6 @@ const isLoading = ref(true)
 
 // 加载失败状态
 const loadFailed = ref(false)
-
 
 // 方案详情（null表示无活跃方案）
 const planDetail = ref<PlanSummary | null>(null)
@@ -225,33 +212,26 @@ const entranceCards = computed(() => [
     icon: 'i-solar:global-outline',
     title: '方案广场',
     subtitle: '发现好方案',
-    onClick: navigateToSquare
+    onClick: navigateToSquare,
   },
   {
     key: 'tasks',
     icon: 'i-solar:checklist-minimalistic-outline',
     title: '每日任务',
     subtitle: `${completionRate.value}%`,
-    onClick: navigateToTasks
+    onClick: navigateToTasks,
   },
   {
     key: 'constitution',
     icon: 'i-solar:user-outline',
     title: planDetail.value?.constitutionName || '体质',
     subtitle: planDetail.value?.constitutionCode || '',
-    onClick: () => {}
-  }
+    onClick: () => {},
+  },
 ])
 
 // AI调整选项
-const aiOptions = ref([
-  '最近没时间运动',
-  '睡眠质量不好',
-  '想吃清淡点',
-  '最近胃不舒服',
-  '想减肥',
-  '压力大'
-])
+const aiOptions = ref(['最近没时间运动', '睡眠质量不好', '想吃清淡点', '最近胃不舒服', '想减肥', '压力大'])
 
 // 获取今日重点
 const getTodayFocus = () => {
@@ -269,7 +249,7 @@ const planItems = computed(() => [
     title: '饮食方案',
     tags: parseTagsJson(planDetail.value?.foodPlanTags),
     fallback: '查看饮食方案',
-    url: `/pages/plan/details/FoodPlanDetail?id=${planDetail.value?.id || ''}`
+    url: `/pages/plan/details/FoodPlanDetail?id=${planDetail.value?.id || ''}`,
   },
   {
     type: 'exercise',
@@ -277,7 +257,7 @@ const planItems = computed(() => [
     title: '运动方案',
     tags: parseTagsJson(planDetail.value?.exercisePlanTags),
     fallback: '查看运动方案',
-    url: `/pages/plan/details/ExercisePlanDetail?id=${planDetail.value?.id || ''}`
+    url: `/pages/plan/details/ExercisePlanDetail?id=${planDetail.value?.id || ''}`,
   },
   {
     type: 'acupoint',
@@ -285,7 +265,7 @@ const planItems = computed(() => [
     title: '穴位按摩',
     tags: parseTagsJson(planDetail.value?.acupointPlanTags),
     fallback: '查看穴位方案',
-    url: `/pages/plan/details/AcupointPlanDetail?id=${planDetail.value?.id || ''}`
+    url: `/pages/plan/details/AcupointPlanDetail?id=${planDetail.value?.id || ''}`,
   },
   {
     type: 'meridian',
@@ -293,7 +273,7 @@ const planItems = computed(() => [
     title: '经络调理',
     tags: parseTagsJson(planDetail.value?.meridianPlanTags),
     fallback: '查看经络方案',
-    url: `/pages/plan/details/MeridianPlanDetail?id=${planDetail.value?.id || ''}`
+    url: `/pages/plan/details/MeridianPlanDetail?id=${planDetail.value?.id || ''}`,
   },
   {
     type: 'lifestyle',
@@ -301,8 +281,8 @@ const planItems = computed(() => [
     title: '睡眠建议',
     tags: parseTagsJson(planDetail.value?.lifestylePlanTags),
     fallback: '查看生活建议',
-    url: `/pages/plan/details/LifestylePlanDetail?id=${planDetail.value?.id || ''}`
-  }
+    url: `/pages/plan/details/LifestylePlanDetail?id=${planDetail.value?.id || ''}`,
+  },
 ])
 
 // 导航到方案详情页
@@ -334,7 +314,7 @@ const onBatchConfirmed = () => {
 // 导航到方案历史
 const navigateToHistory = () => {
   uni.navigateTo({
-    url: '/pages/plan/PlanHistory'
+    url: '/pages/plan/PlanHistory',
   })
 }
 
@@ -343,14 +323,14 @@ const navigateToTasks = () => {
   if (!planDetail.value) return
   const { taskSummary } = planDetail.value
   uni.navigateTo({
-    url: `/pages/plan/Tasks?userPlanId=${planDetail.value.id}&completedCount=${taskSummary?.completedCount || 0}&totalTasks=${taskSummary?.todayTaskCount || 0}`
+    url: `/pages/plan/Tasks?userPlanId=${planDetail.value.id}&completedCount=${taskSummary?.completedCount || 0}&totalTasks=${taskSummary?.todayTaskCount || 0}`,
   })
 }
 
 // 导航到方案广场
 const navigateToSquare = () => {
   uni.navigateTo({
-    url: '/pages/plan/square/index'
+    url: '/pages/plan/square/index',
   })
 }
 
@@ -360,7 +340,7 @@ const handleShare = () => {
   const planTitle = encodeURIComponent(planDetail.value.planTitle || '我的养生方案')
   const planTags = encodeURIComponent(planDetail.value.planTags || '[]')
   uni.navigateTo({
-    url: `/pages/plan/square/SquareShare?planId=${planDetail.value.id}&planTitle=${planTitle}&planTags=${planTags}`
+    url: `/pages/plan/square/SquareShare?planId=${planDetail.value.id}&planTitle=${planTitle}&planTags=${planTags}`,
   })
 }
 
@@ -377,7 +357,7 @@ const handleGeneratePlan = async () => {
         if (res.confirm) {
           openCyclePicker()
         }
-      }
+      },
     })
     return
   }
@@ -416,7 +396,9 @@ const doGeneratePlan = async (cycleDays: number) => {
 
     if (!result?.taskId) {
       generationStatusText.value = '生成任务提交失败'
-      setTimeout(() => { showGenerateModal.value = false }, 1500)
+      setTimeout(() => {
+        showGenerateModal.value = false
+      }, 1500)
       return
     }
 
@@ -425,10 +407,11 @@ const doGeneratePlan = async (cycleDays: number) => {
 
     // 开始轮询状态
     startPolling()
-  } catch (error: any) {
+  } catch (error) {
     console.error('生成方案失败:', error)
     // 如果是未测评错误，引导用户去测评
-    if (error?.code === 'D13002' || error?.message?.includes('暂无测评记录')) {
+    const apiError = error as { code?: string; message?: string }
+    if (apiError?.code === 'D13002' || apiError?.message?.includes('暂无测评记录')) {
       generationStatusText.value = '请先完成体质测评'
       setTimeout(() => {
         showGenerateModal.value = false
@@ -436,7 +419,9 @@ const doGeneratePlan = async (cycleDays: number) => {
       }, 1500)
     } else {
       generationStatusText.value = '生成失败，请重试'
-      setTimeout(() => { showGenerateModal.value = false }, 1500)
+      setTimeout(() => {
+        showGenerateModal.value = false
+      }, 1500)
     }
   }
 }
@@ -455,7 +440,9 @@ const startPolling = () => {
       stopPolling()
       generationStatus.value = 'error'
       generationStatusText.value = '方案生成超时，请稍后重试'
-      setTimeout(() => { showGenerateModal.value = false }, 2000)
+      setTimeout(() => {
+        showGenerateModal.value = false
+      }, 2000)
       return
     }
     try {
@@ -479,7 +466,9 @@ const startPolling = () => {
         stopPolling()
         generationStatus.value = 'error'
         generationStatusText.value = status.errorMessage || '方案生成失败，请稍后重试'
-        setTimeout(() => { showGenerateModal.value = false }, 2000)
+        setTimeout(() => {
+          showGenerateModal.value = false
+        }, 2000)
       }
     } catch (error) {
       console.error('查询生成状态失败:', error)
@@ -514,20 +503,20 @@ const planActions = ref([
     icon: 'i-solar:refresh-outline',
     text: '重新生成',
     iconColor: '#F59E0B',
-    onClick: handleGeneratePlan
+    onClick: handleGeneratePlan,
   },
   {
     icon: 'i-solar:clock-circle-outline',
     text: '方案历史',
     iconColor: '#3B82F6',
-    onClick: navigateToHistory
+    onClick: navigateToHistory,
   },
   {
     icon: 'i-solar:share-outline',
     text: '分享方案',
     iconColor: '#10B981',
-    onClick: handleShare
-  }
+    onClick: handleShare,
+  },
 ])
 
 // 标签颜色池（柔和和谐）
@@ -829,7 +818,7 @@ onUnmounted(() => {
 
 .ai-option {
   padding: 12rpx 20rpx;
-  background: #F0FDF4;
+  background: #f0fdf4;
   color: $tf-brand;
   border-radius: 24rpx;
   font-size: 22rpx;
@@ -844,9 +833,9 @@ onUnmounted(() => {
   justify-content: space-between;
   align-items: center;
   padding: 20rpx 24rpx;
-  background: #F9FAFB;
+  background: #f9fafb;
   border-radius: 12rpx;
-  border: 1rpx solid #E5E7EB;
+  border: 1rpx solid #e5e7eb;
 }
 
 .custom-input-placeholder {
@@ -888,7 +877,7 @@ onUnmounted(() => {
 .progress-bar {
   width: 100%;
   height: 40rpx;
-  background: #E8F5E9;
+  background: #e8f5e9;
   border-radius: 40rpx;
   overflow: hidden;
   position: relative;
@@ -926,12 +915,16 @@ onUnmounted(() => {
 }
 
 @keyframes progressWave {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(50%); }
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(50%);
+  }
 }
 
 .progress-bar-inner.progress-error {
-  background: linear-gradient(90deg, #D32F2F, #EF5350);
+  background: linear-gradient(90deg, #d32f2f, #ef5350);
 }
 
 .progress-label {
@@ -1047,14 +1040,14 @@ onUnmounted(() => {
   align-items: center;
   padding: 24rpx 12rpx;
   border-radius: 16rpx;
-  border: 2rpx solid #E5E7EB;
-  background: #F9FAFB;
+  border: 2rpx solid #e5e7eb;
+  background: #f9fafb;
   gap: 8rpx;
 }
 
 .cycle-option-active {
   border-color: $tf-primary-color;
-  background: #F0FDF4;
+  background: #f0fdf4;
 }
 
 .cycle-option-label {
@@ -1085,5 +1078,4 @@ onUnmounted(() => {
   color: $tf-surface;
   font-weight: 600;
 }
-
 </style>

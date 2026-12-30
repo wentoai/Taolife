@@ -1,6 +1,14 @@
 <template>
   <view class="page-container">
-    <TLNavBar ref="navBarRef" title="运动详情" :buttons="['back', 'like', 'collect']" :is-liked="isLiked" :is-collected="isCollected" @like="handleLike" @collect="handleCollect" />
+    <TLNavBar
+      ref="navBarRef"
+      title="运动详情"
+      :buttons="['back', 'like', 'collect']"
+      :is-liked="isLiked"
+      :is-collected="isCollected"
+      @like="handleLike"
+      @collect="handleCollect"
+    />
 
     <TLReload v-if="loadFailed" @reload="loadDetail" />
     <TLLoading v-else-if="loading" />
@@ -146,39 +154,54 @@ const defaultImage = 'https://modao.cc/agent-py/media/generated_images/2026-03-1
 const difficultyMap: Record<number, string> = { 1: '简单', 2: '中等', 3: '困难' }
 const seasonMap: Record<number, string> = { 1: '春季', 2: '夏季', 3: '秋季', 4: '冬季' }
 const constitutionCodeMap: Record<string, string> = {
-  QX: '气虚', YX: '阴虚', YANG: '阳虚', TS: '痰湿', SR: '湿热',
-  XY: '血瘀', QY: '气郁', TB: '特禀', HP: '平和',
+  QX: '气虚',
+  YX: '阴虚',
+  YANG: '阳虚',
+  TS: '痰湿',
+  SR: '湿热',
+  XY: '血瘀',
+  QY: '气郁',
+  TB: '特禀',
+  HP: '平和',
 }
 
 const { navBarRef } = usePageLayout()
 
 let exerciseId = ''
 
-const { data: detail, isLoading: loading, loadFailed, load: _loadDetail } = useDetailLoader<ExerciseDetail>(
-  () => getExerciseDetail(exerciseId),
-  { ensureAuth: enAuth }
-)
+const {
+  data: detail,
+  isLoading: loading,
+  loadFailed,
+  load: _loadDetail,
+} = useDetailLoader<ExerciseDetail>(() => getExerciseDetail(exerciseId), { ensureAuth: enAuth })
 
-const { isLiked, isCollected, loadStatus, toggleLike: handleLike, toggleCollect: handleCollect } = useInteraction(
-  { toggle: toggleInteraction, getStatus: getInteractionStatus },
-  4,
-  () => detail.value?.id || '',
-)
+const {
+  isLiked,
+  isCollected,
+  loadStatus,
+  toggleLike: handleLike,
+  toggleCollect: handleCollect,
+} = useInteraction({ toggle: toggleInteraction, getStatus: getInteractionStatus }, 4, () => detail.value?.id || '')
 
 const constitutionTags = computed(() => {
   if (!detail.value?.targetConstitutionCodes) return []
   try {
     const codes: string[] = JSON.parse(detail.value.targetConstitutionCodes)
-    return codes.map(c => constitutionCodeMap[c] || c).filter(Boolean)
-  } catch { return [] }
+    return codes.map((c) => constitutionCodeMap[c] || c).filter(Boolean)
+  } catch {
+    return []
+  }
 })
 
 const seasonTags = computed(() => {
   if (!detail.value?.targetSeason) return []
   try {
     const seasons: number[] = JSON.parse(detail.value.targetSeason)
-    return seasons.map(s => seasonMap[s]).filter(Boolean)
-  } catch { return [] }
+    return seasons.map((s) => seasonMap[s]).filter(Boolean)
+  } catch {
+    return []
+  }
 })
 
 const loadDetail = () => _loadDetail()
@@ -285,7 +308,7 @@ const askAi = () => {
 
 .calories-text {
   font-size: $tf-text-sm;
-  color: #D97706;
+  color: #d97706;
 }
 
 .section-card {
@@ -304,12 +327,12 @@ const askAi = () => {
 }
 
 .title-warning {
-  color: #DC2626;
+  color: #dc2626;
 }
 
 .section-warning {
-  background: #FEF2F2;
-  border: 1rpx solid #FECACA;
+  background: #fef2f2;
+  border: 1rpx solid #fecaca;
 }
 
 .section-text {
@@ -404,7 +427,7 @@ const askAi = () => {
 }
 
 .tag-green {
-  background: #D1FAE5;
+  background: #d1fae5;
   color: #059669;
 }
 

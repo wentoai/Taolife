@@ -1,13 +1,13 @@
 package com.taolife.plan.controller;
 
-import org.springframework.security.access.prepost.PreAuthorize;
 import com.taolife.common.exception.ExceptionResult;
 import com.taolife.common.utils.PageResult;
 import com.taolife.plan.service.IPlanAdminService;
-import com.taolife.plan.vo.UserPlanDetailAdminVO;
 import com.taolife.plan.vo.UserPlanAdminVO;
+import com.taolife.plan.vo.UserPlanDetailAdminVO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -32,10 +32,10 @@ public class PlanAdminController {
     /**
      * 分页查询用户方案
      *
-     * @param pageNo   页码
+     * @param pageNo 页码
      * @param pageSize 每页条数
-     * @param keyword  关键词（可选）
-     * @param status   状态（可选）
+     * @param keyword 关键词（可选）
+     * @param status 状态（可选）
      * @return 分页结果
      */
     @GetMapping("/getUserPlanPage")
@@ -63,13 +63,13 @@ public class PlanAdminController {
     /**
      * 修改用户方案状态
      *
-     * @param id     方案ID
+     * @param id 方案ID
      * @param status 状态值
      * @return 操作结果
      */
     @PostMapping("/modifyUserPlanStatus")
-    public ExceptionResult<Void> modifyUserPlanStatus(@RequestParam("id") String id,
-                                                       @RequestParam("status") Integer status) {
+    public ExceptionResult<Void> modifyUserPlanStatus(
+            @RequestParam("id") String id, @RequestParam("status") Integer status) {
         log.info("修改用户方案状态，id：{}，status：{}", id, status);
         planAdminService.modifyUserPlanStatus(id, status);
         return ExceptionResult.success();

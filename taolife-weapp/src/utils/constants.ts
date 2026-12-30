@@ -106,7 +106,7 @@ export const ExceptionCode = {
   RESOURCE_CONFLICT: 'E25004',
 } as const
 
-export type ExceptionCodeType = string;
+export type ExceptionCodeType = string
 
 /**
  * 状态码消息映射
@@ -204,7 +204,7 @@ export const ExceptionCodeMsg: Record<string, string> = {
 
   // 未知错误
   [ExceptionCode.UNKNOWN_ERROR]: '未知错误',
-};
+}
 
 /**
  * 检查是否为成功响应
@@ -238,6 +238,6 @@ export const isAuthError = (code: string): boolean => {
     ExceptionCode.REFRESH_TOKEN_EXPIRED,
     ExceptionCode.ACCESS_DENIED,
     ExceptionCode.NOT_LOGGED_IN,
-  ];
-  return authErrorCodes.includes(code);
+  ]
+  return authErrorCodes.includes(code)
 }

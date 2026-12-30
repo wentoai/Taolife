@@ -2,9 +2,7 @@ package com.taolife.common.monitor.vo;
 
 import lombok.Data;
 
-/**
- * 数据库连接池指标
- */
+/** 数据库连接池指标 */
 @Data
 public class DbPoolMetricsVO {
     /** 活跃连接数 */

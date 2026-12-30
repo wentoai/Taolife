@@ -3,8 +3,7 @@ package com.taolife.fee.service;
 import java.time.LocalDate;
 
 /**
- * 积分服务接口
- * 定义积分计算、记录等业务操作
+ * 积分服务接口 定义积分计算、记录等业务操作
  *
  * @author 文二
  * @date 2026-04-02
@@ -14,29 +13,33 @@ public interface IPointsService {
     /**
      * 增加积分
      *
-     * @param accountId    账号ID
-     * @param points       积分数量
-     * @param pointsType   积分类型：1-签到，2-健康计划，3-消费
+     * @param accountId 账号ID
+     * @param points 积分数量
+     * @param pointsType 积分类型：1-签到，2-健康计划，3-消费
      * @param businessType 业务类型
-     * @param businessId   业务ID
-     * @param remark       备注
+     * @param businessId 业务ID
+     * @param remark 备注
      * @return 变化后余额
      */
-    Integer addPoints(String accountId, Integer points, Integer pointsType,
-                      String businessType, String businessId, String remark);
+    Integer addPoints(
+            String accountId,
+            Integer points,
+            Integer pointsType,
+            String businessType,
+            String businessId,
+            String remark);
 
     /**
      * 扣除积分
      *
-     * @param accountId    账号ID
-     * @param points       积分数量
+     * @param accountId 账号ID
+     * @param points 积分数量
      * @param businessType 业务类型
-     * @param businessId   业务ID
-     * @param remark       备注
+     * @param businessId 业务ID
+     * @param remark 备注
      * @return 变化后余额
      */
-    Integer deductPoints(String accountId, Integer points,
-                         String businessType, String businessId, String remark);
+    Integer deductPoints(String accountId, Integer points, String businessType, String businessId, String remark);
 
     /**
      * 获取用户可用积分
@@ -66,14 +69,13 @@ public interface IPointsService {
      * 获取今日已获得积分
      *
      * @param accountId 账号ID
-     * @param today     今日日期
+     * @param today 今日日期
      * @return 今日积分
      */
     Integer getTodayPoints(String accountId, LocalDate today);
 
     /**
-     * 锁定账号行以串行化积分变更
-     * 必须在事务中调用，用于兑换等需要先校验再扣减的复合场景
+     * 锁定账号行以串行化积分变更 必须在事务中调用，用于兑换等需要先校验再扣减的复合场景
      *
      * @param accountId 账号ID
      */

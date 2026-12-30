@@ -91,7 +91,7 @@ function changePage(page: number, size: number) {
             <n-select
               v-model:value="questionMode"
               :options="[
-                { label: '全部', value: null },
+                { label: '全部', value: null as any },
                 { label: '简易模式', value: 1 },
                 { label: '精细模式', value: 2 },
               ]"

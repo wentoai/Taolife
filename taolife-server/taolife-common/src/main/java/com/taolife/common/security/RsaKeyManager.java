@@ -1,16 +1,17 @@
 package com.taolife.common.security;
 
 import com.taolife.common.properties.ApiEncryptionProperties;
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
+import java.security.NoSuchAlgorithmException;
+import java.security.spec.MGF1ParameterSpec;
+import java.util.Base64;
+import javax.crypto.Cipher;
+import javax.crypto.spec.OAEPParameterSpec;
+import javax.crypto.spec.PSource;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.crypto.Cipher;
-import java.security.*;
-import java.util.Base64;
-
-/**
- * RSA 密钥对管理器
- * 服务启动时生成 RSA 密钥对，提供公钥分发和私钥解密能力
- */
+/** RSA 密钥对管理器 服务启动时生成 RSA 密钥对，提供公钥分发和私钥解密能力 */
 @Slf4j
 public class RsaKeyManager {
 
@@ -50,8 +51,11 @@ public class RsaKeyManager {
      */
     public byte[] decryptWithPrivateKey(byte[] encrypted) {
         try {
-            Cipher cipher = Cipher.getInstance("RSA/ECB/OAEPWithSHA-256AndMGF1Padding");
-            cipher.init(Cipher.DECRYPT_MODE, keyPair.getPrivate());
+            Cipher cipher = Cipher.getInstance("RSA/ECB/OAEPPadding");
+            // 显式指定 OAEP 摘要与 MGF1 摘要均为 SHA-256，与浏览器 Web Crypto (RSA-OAEP/SHA-256) 保持一致
+            OAEPParameterSpec spec =
+                    new OAEPParameterSpec("SHA-256", "MGF1", MGF1ParameterSpec.SHA256, PSource.PSpecified.DEFAULT);
+            cipher.init(Cipher.DECRYPT_MODE, keyPair.getPrivate(), spec);
             return cipher.doFinal(encrypted);
         } catch (Exception e) {
             throw new RuntimeException("RSA解密失败", e);

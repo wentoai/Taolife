@@ -21,12 +21,12 @@ public interface SysAgreementMapper extends BaseMapper<SysAgreement> {
      * @return 协议实体
      */
     default SysAgreement selectById(String id) {
-        return selectOneByQuery(
-            QueryWrapper.create()
-                .where(SysAgreement::getId).eq(id)
-                .and(SysAgreement::getIsDeleted).eq(0)
-                .limit(1)
-        );
+        return selectOneByQuery(QueryWrapper.create()
+                .where(SysAgreement::getId)
+                .eq(id)
+                .and(SysAgreement::getIsDeleted)
+                .eq(0)
+                .limit(1));
     }
 
     /**
@@ -36,11 +36,11 @@ public interface SysAgreementMapper extends BaseMapper<SysAgreement> {
      * @return 协议实体
      */
     default SysAgreement selectByCode(String code) {
-        return selectOneByQuery(
-            QueryWrapper.create()
-                .where(SysAgreement::getCode).eq(code)
-                .and(SysAgreement::getIsDeleted).eq(0)
-                .limit(1)
-        );
+        return selectOneByQuery(QueryWrapper.create()
+                .where(SysAgreement::getCode)
+                .eq(code)
+                .and(SysAgreement::getIsDeleted)
+                .eq(0)
+                .limit(1));
     }
 }

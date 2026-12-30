@@ -1,8 +1,7 @@
 package com.taolife.wisdom.vo;
 
-import lombok.Data;
-
 import java.math.BigDecimal;
+import lombok.Data;
 
 /**
  * 体质测评记录VO
@@ -13,43 +12,27 @@ import java.math.BigDecimal;
 @Data
 public class FitnessRecordVO {
 
-    /**
-     * 记录ID
-     */
+    /** 记录ID */
     private String recordId;
 
-    /**
-     * 体质编码
-     */
+    /** 体质编码 */
     private String constitutionCode;
 
-    /**
-     * 体质名称
-     */
+    /** 体质名称 */
     private String constitutionName;
 
-    /**
-     * 体质得分
-     */
+    /** 体质得分 */
     private BigDecimal score;
 
-    /**
-     * 置信度
-     */
+    /** 置信度 */
     private BigDecimal confidence;
 
-    /**
-     * 测评模式：1-简易模式，2-精细模式
-     */
+    /** 测评模式：1-简易模式，2-精细模式 */
     private Integer assessmentMode;
 
-    /**
-     * 兼夹体质JSON
-     */
+    /** 兼夹体质JSON */
     private String mixedTypes;
 
-    /**
-     * 测评时间
-     */
+    /** 测评时间 */
     private String createTime;
 }

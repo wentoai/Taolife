@@ -7,12 +7,11 @@ import com.taolife.common.utils.PageResult;
 import com.taolife.plan.entity.PlanSquare;
 import com.taolife.plan.mapper.PlanSquareMapper;
 import com.taolife.plan.service.ISquareAdminService;
+import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
 
 /**
  * 方案广场管理服务实现类（后台管理）
@@ -30,9 +29,9 @@ public class SquareAdminServiceImpl implements ISquareAdminService {
     /**
      * 分页查询方案广场
      *
-     * @param pageNo   页码
+     * @param pageNo 页码
      * @param pageSize 每页条数
-     * @param status   状态（可选）
+     * @param status 状态（可选）
      * @return 分页结果
      */
     @Override
@@ -42,10 +41,9 @@ public class SquareAdminServiceImpl implements ISquareAdminService {
     }
 
     /**
-     * 修改方案广场状态
-     * 审核或管理方案在广场的展示状态
+     * 修改方案广场状态 审核或管理方案在广场的展示状态
      *
-     * @param id     方案ID
+     * @param id 方案ID
      * @param status 状态值
      */
     @Override

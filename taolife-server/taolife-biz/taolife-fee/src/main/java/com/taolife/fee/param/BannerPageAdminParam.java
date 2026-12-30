@@ -11,18 +11,12 @@ import lombok.Data;
 @Data
 public class BannerPageAdminParam {
 
-    /**
-     * 页码
-     */
+    /** 页码 */
     private Integer pageNo = 1;
 
-    /**
-     * 每页数量
-     */
+    /** 每页数量 */
     private Integer pageSize = 20;
 
-    /**
-     * 状态筛选：0-禁用，1-启用
-     */
+    /** 状态筛选：0-禁用，1-启用 */
     private Integer status;
 }

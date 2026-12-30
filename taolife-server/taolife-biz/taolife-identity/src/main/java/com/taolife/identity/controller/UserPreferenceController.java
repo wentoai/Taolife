@@ -3,12 +3,21 @@ package com.taolife.identity.controller;
 import com.taolife.common.exception.ExceptionCode;
 import com.taolife.common.exception.ExceptionResult;
 import com.taolife.common.security.UserContext;
-import com.taolife.identity.param.*;
+import com.taolife.identity.param.AiPreferenceParam;
+import com.taolife.identity.param.DietaryPreferenceParam;
+import com.taolife.identity.param.ExercisePreferenceParam;
+import com.taolife.identity.param.HealthGoalsParam;
+import com.taolife.identity.param.HealthProfileParam;
+import com.taolife.identity.param.LifestylePreferenceParam;
 import com.taolife.identity.service.IUserPreferenceService;
 import com.taolife.identity.vo.UserPreferenceProfileVO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 用户偏好/健康档案控制器
@@ -24,8 +33,7 @@ public class UserPreferenceController {
     private final IUserPreferenceService userPreferenceService;
 
     /**
-     * 获取偏好聚合档案
-     * 查询当前用户的完整偏好档案（身体数据、饮食偏好、运动偏好、生活习惯、健康目标、AI偏好）
+     * 获取偏好聚合档案 查询当前用户的完整偏好档案（身体数据、饮食偏好、运动偏好、生活习惯、健康目标、AI偏好）
      *
      * @return 偏好聚合档案
      */
@@ -39,8 +47,7 @@ public class UserPreferenceController {
     }
 
     /**
-     * 更新身体数据
-     * 更新用户的身高、体重、血型、过敏史、病史等信息
+     * 更新身体数据 更新用户的身高、体重、血型、过敏史、病史等信息
      *
      * @param param 身体数据参数
      * @return 操作结果
@@ -56,8 +63,7 @@ public class UserPreferenceController {
     }
 
     /**
-     * 更新饮食偏好
-     * 更新用户的饮食偏好、忌口食材、膳食限制、偏好菜系等信息
+     * 更新饮食偏好 更新用户的饮食偏好、忌口食材、膳食限制、偏好菜系等信息
      *
      * @param param 饮食偏好参数
      * @return 操作结果
@@ -73,8 +79,7 @@ public class UserPreferenceController {
     }
 
     /**
-     * 更新运动偏好
-     * 更新用户的运动类型、强度、时段、时长等偏好
+     * 更新运动偏好 更新用户的运动类型、强度、时段、时长等偏好
      *
      * @param param 运动偏好参数
      * @return 操作结果
@@ -90,8 +95,7 @@ public class UserPreferenceController {
     }
 
     /**
-     * 更新生活习惯
-     * 更新用户的睡眠时间、压力水平、烟酒状态等生活习惯
+     * 更新生活习惯 更新用户的睡眠时间、压力水平、烟酒状态等生活习惯
      *
      * @param param 生活习惯参数
      * @return 操作结果
@@ -107,8 +111,7 @@ public class UserPreferenceController {
     }
 
     /**
-     * 更新健康目标
-     * 更新用户的主要健康目标和具体目标列表
+     * 更新健康目标 更新用户的主要健康目标和具体目标列表
      *
      * @param param 健康目标参数
      * @return 操作结果
@@ -124,8 +127,7 @@ public class UserPreferenceController {
     }
 
     /**
-     * 更新AI偏好
-     * 更新用户的AI回复风格和详细程度设置
+     * 更新AI偏好 更新用户的AI回复风格和详细程度设置
      *
      * @param param AI偏好参数
      * @return 操作结果
@@ -141,8 +143,7 @@ public class UserPreferenceController {
     }
 
     /**
-     * 记录用户行为
-     * 记录用户的操作行为（查看食材/运动/穴位、收藏食材等），用于偏好计算
+     * 记录用户行为 记录用户的操作行为（查看食材/运动/穴位、收藏食材等），用于偏好计算
      *
      * @param body 行为数据，包含 behaviorType（行为类型）和 behaviorDetail（行为详情JSON）
      * @return 操作结果

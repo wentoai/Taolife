@@ -22,18 +22,18 @@ public interface PlanCommentMapper extends BaseMapper<PlanComment> {
      * @return 方案评论对象
      */
     default PlanComment selectById(String id) {
-        return selectOneByQuery(
-            QueryWrapper.create()
-                .where(PlanComment::getId).eq(id)
-                .and(PlanComment::getIsDeleted).eq(0)
-                .limit(1)
-        );
+        return selectOneByQuery(QueryWrapper.create()
+                .where(PlanComment::getId)
+                .eq(id)
+                .and(PlanComment::getIsDeleted)
+                .eq(0)
+                .limit(1));
     }
 
     /**
      * 管理后台分页查询方案评论列表
      *
-     * @param page         分页参数
+     * @param page 分页参数
      * @param planSquareId 方案广场ID（可选，不传则查全部）
      * @return 分页结果
      */

@@ -4,9 +4,8 @@ import com.mybatisflex.core.BaseMapper;
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.taolife.aichat.entity.AiPromptTemplate;
-import org.apache.ibatis.annotations.Mapper;
-
 import java.util.List;
+import org.apache.ibatis.annotations.Mapper;
 
 /**
  * AI提示词模板Mapper接口
@@ -24,30 +23,31 @@ public interface AiPromptTemplateMapper extends BaseMapper<AiPromptTemplate> {
      * @return 最新版本的模板
      */
     default AiPromptTemplate selectLatestByCode(String templateCode) {
-        return selectOneByQuery(
-            QueryWrapper.create()
-                .where(AiPromptTemplate::getTemplateCode).eq(templateCode)
-                .and(AiPromptTemplate::getIsEnabled).eq(1)
+        return selectOneByQuery(QueryWrapper.create()
+                .where(AiPromptTemplate::getTemplateCode)
+                .eq(templateCode)
+                .and(AiPromptTemplate::getIsEnabled)
+                .eq(1)
                 .orderBy(AiPromptTemplate::getVersion, false)
-                .limit(1)
-        );
+                .limit(1));
     }
 
     /**
      * 根据模板编码和版本查询模板
      *
      * @param templateCode 模板编码
-     * @param version       版本号
+     * @param version 版本号
      * @return 模板
      */
     default AiPromptTemplate selectByCodeAndVersion(String templateCode, Integer version) {
-        return selectOneByQuery(
-            QueryWrapper.create()
-                .where(AiPromptTemplate::getTemplateCode).eq(templateCode)
-                .and(AiPromptTemplate::getVersion).eq(version)
-                .and(AiPromptTemplate::getIsEnabled).eq(1)
-                .limit(1)
-        );
+        return selectOneByQuery(QueryWrapper.create()
+                .where(AiPromptTemplate::getTemplateCode)
+                .eq(templateCode)
+                .and(AiPromptTemplate::getVersion)
+                .eq(version)
+                .and(AiPromptTemplate::getIsEnabled)
+                .eq(1)
+                .limit(1));
     }
 
     /**
@@ -56,11 +56,10 @@ public interface AiPromptTemplateMapper extends BaseMapper<AiPromptTemplate> {
      * @return 模板列表
      */
     default List<AiPromptTemplate> selectAllEnabled() {
-        return selectListByQuery(
-            QueryWrapper.create()
-                .where(AiPromptTemplate::getIsEnabled).eq(1)
-                .orderBy(AiPromptTemplate::getTemplateCode, true)
-        );
+        return selectListByQuery(QueryWrapper.create()
+                .where(AiPromptTemplate::getIsEnabled)
+                .eq(1)
+                .orderBy(AiPromptTemplate::getTemplateCode, true));
     }
 
     /**
@@ -70,24 +69,25 @@ public interface AiPromptTemplateMapper extends BaseMapper<AiPromptTemplate> {
      * @return 模板列表
      */
     default List<AiPromptTemplate> selectEnabledByType(String templateType) {
-        return selectListByQuery(
-            QueryWrapper.create()
-                .where(AiPromptTemplate::getTemplateType).eq(templateType)
-                .and(AiPromptTemplate::getIsEnabled).eq(1)
-                .orderBy(AiPromptTemplate::getUpdateTime, false)
-        );
+        return selectListByQuery(QueryWrapper.create()
+                .where(AiPromptTemplate::getTemplateType)
+                .eq(templateType)
+                .and(AiPromptTemplate::getIsEnabled)
+                .eq(1)
+                .orderBy(AiPromptTemplate::getUpdateTime, false));
     }
 
     /**
      * 分页查询模板列表
      *
-     * @param pageNo       页码
-     * @param pageSize     每页大小
+     * @param pageNo 页码
+     * @param pageSize 每页大小
      * @param templateType 模板类型（可选）
-     * @param keyword      关键词（可选）
+     * @param keyword 关键词（可选）
      * @return 分页结果
      */
-    default Page<AiPromptTemplate> selectPageByParam(Integer pageNo, Integer pageSize, String templateType, String keyword) {
+    default Page<AiPromptTemplate> selectPageByParam(
+            Integer pageNo, Integer pageSize, String templateType, String keyword) {
         QueryWrapper wrapper = QueryWrapper.create();
 
         if (templateType != null && !templateType.trim().isEmpty()) {

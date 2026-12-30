@@ -1,6 +1,5 @@
 <template>
   <view class="page-container">
-
     <!-- 顶部导航栏 -->
     <TLTopBar :title="planDetail?.planTitle || '方案详情'" :show-back="true" />
 
@@ -11,7 +10,6 @@
 
     <!-- 主内容区 -->
     <view v-if="!isLoading && planDetail" class="content-area" :style="{ paddingTop: contentPaddingTop + 'px' }">
-
       <!-- 方案信息卡片 -->
       <view class="info-card">
         <view class="info-row">
@@ -129,9 +127,7 @@
           <chatMarkdown :content="planDetail.lifestylePlanContent" />
         </view>
       </view>
-
     </view>
-
   </view>
 </template>
 
@@ -176,10 +172,7 @@ onMounted(async () => {
 
   isLoading.value = true
   try {
-    const [detail, report] = await Promise.all([
-      getHealthPlanDetail(planId),
-      getCycleReportByPlanId(planId),
-    ])
+    const [detail, report] = await Promise.all([getHealthPlanDetail(planId), getCycleReportByPlanId(planId)])
     planDetail.value = detail
     cycleReport.value = report
   } catch (error) {
@@ -274,12 +267,24 @@ onMounted(async () => {
   font-size: 32rpx;
   flex-shrink: 0;
 
-  &.report-icon { color: #D97706; }
-  &.food-icon { color: $tf-brand; }
-  &.exercise-icon { color: #3B82F6; }
-  &.acupoint-icon { color: #8B5CF6; }
-  &.meridian-icon { color: #7C3AED; }
-  &.lifestyle-icon { color: #2563EB; }
+  &.report-icon {
+    color: #d97706;
+  }
+  &.food-icon {
+    color: $tf-brand;
+  }
+  &.exercise-icon {
+    color: #3b82f6;
+  }
+  &.acupoint-icon {
+    color: #8b5cf6;
+  }
+  &.meridian-icon {
+    color: #7c3aed;
+  }
+  &.lifestyle-icon {
+    color: #2563eb;
+  }
 }
 
 .section-title {
@@ -311,22 +316,52 @@ onMounted(async () => {
     overflow-wrap: break-word;
     word-break: break-word;
 
-    h1, h2, h3, h4, h5, h6 {
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
       font-weight: bold;
       color: $tf-gray-900;
       margin-top: 0;
       margin-bottom: 16rpx;
     }
-    h1 { font-size: 32rpx; }
-    h2 { font-size: 28rpx; }
-    h3 { font-size: 26rpx; }
-    h4, h5, h6 { font-size: 24rpx; }
+    h1 {
+      font-size: 32rpx;
+    }
+    h2 {
+      font-size: 28rpx;
+    }
+    h3 {
+      font-size: 26rpx;
+    }
+    h4,
+    h5,
+    h6 {
+      font-size: 24rpx;
+    }
 
-    p { font-size: 24rpx; line-height: 1.8; color: $tf-gray-700; }
-    ul, ol { font-size: 24rpx; color: $tf-gray-700; padding-left: 32rpx; }
-    li { margin-bottom: 8rpx; }
-    strong { color: $tf-gray-900; }
-    em { color: $tf-gray-600; }
+    p {
+      font-size: 24rpx;
+      line-height: 1.8;
+      color: $tf-gray-700;
+    }
+    ul,
+    ol {
+      font-size: 24rpx;
+      color: $tf-gray-700;
+      padding-left: 32rpx;
+    }
+    li {
+      margin-bottom: 8rpx;
+    }
+    strong {
+      color: $tf-gray-900;
+    }
+    em {
+      color: $tf-gray-600;
+    }
   }
 }
 </style>

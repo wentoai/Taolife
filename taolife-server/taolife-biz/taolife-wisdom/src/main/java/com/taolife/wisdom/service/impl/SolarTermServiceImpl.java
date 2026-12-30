@@ -7,13 +7,12 @@ import com.taolife.wisdom.mapper.SolarTermMapper;
 import com.taolife.wisdom.service.ISolarTermService;
 import com.taolife.wisdom.vo.SolarTermDetailVO;
 import com.taolife.wisdom.vo.SolarTermListVO;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-
 import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
 
 /**
  * 节气Service实现类
@@ -31,8 +30,7 @@ public class SolarTermServiceImpl implements ISolarTermService {
     private static final String[] SEASON_NAMES = {"", "春", "夏", "秋", "冬"};
 
     /**
-     * 获取节气列表
-     * 遍历所有节气并标记当前节气
+     * 获取节气列表 遍历所有节气并标记当前节气
      *
      * @return 节气列表VO
      */
@@ -41,9 +39,7 @@ public class SolarTermServiceImpl implements ISolarTermService {
         List<SolarTerm> terms = solarTermMapper.selectAllSolarTerms();
         SolarTerm currentTerm = findCurrentSolarTerm();
 
-        return terms.stream()
-                .map(term -> convertToListVO(term, currentTerm))
-                .collect(Collectors.toList());
+        return terms.stream().map(term -> convertToListVO(term, currentTerm)).collect(Collectors.toList());
     }
 
     /**
@@ -63,8 +59,7 @@ public class SolarTermServiceImpl implements ISolarTermService {
     }
 
     /**
-     * 获取当前节气
-     * 根据当前日期自动匹配对应的节气
+     * 获取当前节气 根据当前日期自动匹配对应的节气
      *
      * @return 当前节气详情VO
      */
@@ -81,17 +76,13 @@ public class SolarTermServiceImpl implements ISolarTermService {
         return convertToDetailVO(term, term);
     }
 
-    /**
-     * 查找当前日期对应的节气
-     */
+    /** 查找当前日期对应的节气 */
     private SolarTerm findCurrentSolarTerm() {
         LocalDate now = LocalDate.now();
         return solarTermMapper.selectCurrentSolarTerm(now);
     }
 
-    /**
-     * 实体转列表VO
-     */
+    /** 实体转列表VO */
     private SolarTermListVO convertToListVO(SolarTerm term, SolarTerm currentTerm) {
         SolarTermListVO vo = new SolarTermListVO();
         vo.setId(term.getId());
@@ -106,9 +97,7 @@ public class SolarTermServiceImpl implements ISolarTermService {
         return vo;
     }
 
-    /**
-     * 实体转详情VO
-     */
+    /** 实体转详情VO */
     private SolarTermDetailVO convertToDetailVO(SolarTerm term, SolarTerm currentTerm) {
         SolarTermDetailVO vo = new SolarTermDetailVO();
         vo.setId(term.getId());
@@ -129,17 +118,13 @@ public class SolarTermServiceImpl implements ISolarTermService {
         return vo;
     }
 
-    /**
-     * 格式化日期范围
-     */
+    /** 格式化日期范围 */
     private String formatDateRange(SolarTerm term) {
-        return term.getStartMonth() + "月" + term.getStartDay() + "日 - "
-                + term.getEndMonth() + "月" + term.getEndDay() + "日";
+        return term.getStartMonth() + "月" + term.getStartDay() + "日 - " + term.getEndMonth() + "月" + term.getEndDay()
+                + "日";
     }
 
-    /**
-     * 获取季节名称
-     */
+    /** 获取季节名称 */
     private String getSeasonName(Integer season) {
         if (season == null || season < 1 || season > 4) {
             return "";

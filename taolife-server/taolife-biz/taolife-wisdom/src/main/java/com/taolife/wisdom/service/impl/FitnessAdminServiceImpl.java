@@ -1,21 +1,24 @@
 package com.taolife.wisdom.service.impl;
 
 import com.mybatisflex.core.paginate.Page;
-import com.taolife.wisdom.entity.FitnessType;
-import com.taolife.wisdom.mapper.FitnessTypeMapper;
-import com.taolife.wisdom.param.*;
-import com.taolife.wisdom.service.IFitnessAdminService;
-import com.taolife.wisdom.vo.FitnessTypeAdminVO;
 import com.taolife.common.exception.BusinessException;
 import com.taolife.common.exception.ExceptionCode;
 import com.taolife.common.utils.PageResult;
+import com.taolife.wisdom.entity.FitnessType;
+import com.taolife.wisdom.mapper.FitnessTypeMapper;
+import com.taolife.wisdom.param.FitnessTypeDetailAdminParam;
+import com.taolife.wisdom.param.FitnessTypePageAdminParam;
+import com.taolife.wisdom.param.FitnessTypeSaveAdminParam;
+import com.taolife.wisdom.param.ModifyFitnessTypeStatusAdminParam;
+import com.taolife.wisdom.param.RemoveFitnessTypeAdminParam;
+import com.taolife.wisdom.service.IFitnessAdminService;
+import com.taolife.wisdom.vo.FitnessTypeAdminVO;
+import java.time.LocalDateTime;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
-import java.util.List;
 
 /**
  * 管理员体质类型服务实现
@@ -41,9 +44,8 @@ public class FitnessAdminServiceImpl implements IFitnessAdminService {
         Page<FitnessType> page = constitutionTypeMapper.selectPageByParam(param);
 
         PageResult<FitnessType> pageResult = PageResult.of(page);
-        List<FitnessTypeAdminVO> list = pageResult.getList().stream()
-                .map(this::convertToVO)
-                .toList();
+        List<FitnessTypeAdminVO> list =
+                pageResult.getList().stream().map(this::convertToVO).toList();
 
         PageResult<FitnessTypeAdminVO> result = new PageResult<>();
         result.setList(list);

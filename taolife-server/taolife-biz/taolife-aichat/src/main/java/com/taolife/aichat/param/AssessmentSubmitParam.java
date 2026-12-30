@@ -2,9 +2,8 @@ package com.taolife.aichat.param;
 
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
-import lombok.Data;
-
 import java.util.List;
+import lombok.Data;
 
 /**
  * 体质测评提交参数
@@ -15,26 +14,18 @@ import java.util.List;
 @Data
 public class AssessmentSubmitParam {
 
-    /**
-     * 答案列表
-     */
+    /** 答案列表 */
     @NotEmpty(message = "答案不能为空")
     private List<AnswerItem> answers;
 
-    /**
-     * 答案项
-     */
+    /** 答案项 */
     @Data
     public static class AnswerItem {
-        /**
-         * 题目ID
-         */
+        /** 题目ID */
         @NotNull(message = "题目ID不能为空")
         private String questionId;
 
-        /**
-         * 选项分值
-         */
+        /** 选项分值 */
         @NotNull(message = "选项分值不能为空")
         private Integer optionValue;
     }

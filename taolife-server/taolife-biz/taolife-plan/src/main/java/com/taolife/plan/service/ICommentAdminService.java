@@ -14,8 +14,8 @@ public interface ICommentAdminService {
     /**
      * 分页查询方案评论列表
      *
-     * @param pageNo       页码
-     * @param pageSize     每页大小
+     * @param pageNo 页码
+     * @param pageSize 每页大小
      * @param planSquareId 方案广场ID（可选）
      * @return 分页结果
      */
@@ -31,7 +31,7 @@ public interface ICommentAdminService {
     /**
      * 修改方案评论状态
      *
-     * @param id     评论ID
+     * @param id 评论ID
      * @param status 状态
      */
     void modifyCommentStatus(String id, Integer status);

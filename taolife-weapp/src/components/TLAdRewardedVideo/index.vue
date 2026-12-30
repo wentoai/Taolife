@@ -18,9 +18,27 @@ const emit = defineEmits<{
 
 const { getConfig, shouldShowAd, reportAction } = useAd()
 
-let rewardedVideoAd: any = null
-let errorHandler: ((err: any) => void) | null = null
-let closeHandler: ((res: any) => void) | null = null
+interface RewardedVideoAdError {
+  errMsg?: string
+}
+
+interface RewardedVideoAdCloseResult {
+  isEnded?: boolean
+  detail?: { isEnded?: boolean }
+}
+
+interface RewardedVideoAdInstance {
+  show: () => Promise<void>
+  load: () => Promise<void>
+  onError: (callback: (err: RewardedVideoAdError) => void) => void
+  offError: (callback: (err: RewardedVideoAdError) => void) => void
+  onClose: (callback: (res: RewardedVideoAdCloseResult) => void) => void
+  offClose: (callback: (res: RewardedVideoAdCloseResult) => void) => void
+}
+
+let rewardedVideoAd: RewardedVideoAdInstance | null = null
+let errorHandler: ((err: RewardedVideoAdError) => void) | null = null
+let closeHandler: ((res: RewardedVideoAdCloseResult) => void) | null = null
 
 onMounted(() => {
   if (!shouldShowAd(props.configKey)) {
@@ -35,18 +53,18 @@ onMounted(() => {
   }
 
   try {
-    rewardedVideoAd = uni.createRewardedVideoAd({ adUnitId: config.adUnitId })
+    rewardedVideoAd = uni.createRewardedVideoAd({ adUnitId: config.adUnitId }) as unknown as RewardedVideoAdInstance
   } catch {
     emit('error', '创建广告实例失败')
     return
   }
 
-  errorHandler = (err: any) => {
+  errorHandler = (err: RewardedVideoAdError) => {
     console.warn('激励视频广告错误:', err)
     emit('error', err?.errMsg ?? '广告加载失败')
   }
 
-  closeHandler = (res: any) => {
+  closeHandler = (res: RewardedVideoAdCloseResult) => {
     const isEnded = res?.isEnded ?? res?.detail?.isEnded ?? false
     reportAction(props.configKey, 3)
     if (isEnded) {

@@ -9,34 +9,33 @@ import com.taolife.plan.entity.ExercisePlan;
 import com.taolife.plan.entity.FoodPlan;
 import com.taolife.plan.entity.LifestylePlan;
 import com.taolife.plan.entity.MeridianPlan;
-import com.taolife.plan.entity.UserPlan;
 import com.taolife.plan.entity.PlanAdjustRecord;
 import com.taolife.plan.entity.PlanTask;
+import com.taolife.plan.entity.UserPlan;
 import com.taolife.plan.mapper.AcupointPlanMapper;
 import com.taolife.plan.mapper.ExercisePlanMapper;
 import com.taolife.plan.mapper.FoodPlanMapper;
 import com.taolife.plan.mapper.LifestylePlanMapper;
 import com.taolife.plan.mapper.MeridianPlanMapper;
-import com.taolife.plan.mapper.UserPlanMapper;
 import com.taolife.plan.mapper.PlanAdjustRecordMapper;
-import com.taolife.plan.param.PlanQueryParam;
+import com.taolife.plan.mapper.UserPlanMapper;
 import com.taolife.plan.param.PlanFeedbackParam;
+import com.taolife.plan.param.PlanQueryParam;
 import com.taolife.plan.service.IPlanService;
 import com.taolife.plan.service.IPlanTaskService;
 import com.taolife.plan.vo.PlanDetailVO;
 import com.taolife.plan.vo.PlanHistoryVO;
 import com.taolife.plan.vo.PlanSummaryVO;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import tools.jackson.databind.ObjectMapper;
-import tools.jackson.core.type.TypeReference;
-
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * 健康方案服务实现
@@ -59,8 +58,7 @@ public class PlanServiceImpl implements IPlanService {
     private final LifestylePlanMapper lifestylePlanMapper;
 
     /**
-     * 获取当前用户的健康方案概览
-     * 查询最新方案并组装今日任务汇总及各分类方案标签
+     * 获取当前用户的健康方案概览 查询最新方案并组装今日任务汇总及各分类方案标签
      *
      * @param accountId 账号ID
      * @return 方案概览VO，无方案时返回null
@@ -85,7 +83,9 @@ public class PlanServiceImpl implements IPlanService {
         List<PlanTask> tasks = planTaskService.getTasksByDate(plan.getId(), LocalDate.now());
         PlanSummaryVO.TaskSummary taskSummary = new PlanSummaryVO.TaskSummary();
         taskSummary.setTodayTaskCount(tasks.size());
-        long completedCount = tasks.stream().filter(t -> t.getStatus() != null && t.getStatus() == 2).count();
+        long completedCount = tasks.stream()
+                .filter(t -> t.getStatus() != null && t.getStatus() == 2)
+                .count();
         taskSummary.setCompletedCount((int) completedCount);
         vo.setTaskSummary(taskSummary);
 
@@ -100,8 +100,7 @@ public class PlanServiceImpl implements IPlanService {
     }
 
     /**
-     * 获取健康方案详情
-     * 查询方案基础信息并聚合5个子方案的内容和今日任务汇总
+     * 获取健康方案详情 查询方案基础信息并聚合5个子方案的内容和今日任务汇总
      *
      * @param id 方案ID
      * @return 方案详情VO
@@ -119,7 +118,9 @@ public class PlanServiceImpl implements IPlanService {
         List<PlanTask> tasks = planTaskService.getTasksByDate(plan.getId(), LocalDate.now());
         PlanDetailVO.TaskSummary taskSummary = new PlanDetailVO.TaskSummary();
         taskSummary.setTodayTaskCount(tasks.size());
-        long completedCount = tasks.stream().filter(t -> t.getStatus() != null && t.getStatus() == 2).count();
+        long completedCount = tasks.stream()
+                .filter(t -> t.getStatus() != null && t.getStatus() == 2)
+                .count();
         taskSummary.setCompletedCount((int) completedCount);
         vo.setTaskSummary(taskSummary);
 
@@ -127,36 +128,36 @@ public class PlanServiceImpl implements IPlanService {
     }
 
     /**
-     * 分页查询用户的历史方案
-     * 按时间范围筛选并转换为历史VO列表
+     * 分页查询用户的历史方案 按时间范围筛选并转换为历史VO列表
      *
      * @param accountId 账号ID
-     * @param param     查询参数（含分页和时间范围）
+     * @param param 查询参数（含分页和时间范围）
      * @return 历史方案分页结果
      */
     @Override
     public PageResult<PlanHistoryVO> getPlanHistoryPage(String accountId, PlanQueryParam param) {
-        LocalDate startDate = (param.getStartDate() != null && !param.getStartDate().isEmpty())
-                ? LocalDate.parse(param.getStartDate()) : null;
+        LocalDate startDate =
+                (param.getStartDate() != null && !param.getStartDate().isEmpty())
+                        ? LocalDate.parse(param.getStartDate())
+                        : null;
         LocalDate endDate = (param.getEndDate() != null && !param.getEndDate().isEmpty())
-                ? LocalDate.parse(param.getEndDate()) : null;
+                ? LocalDate.parse(param.getEndDate())
+                : null;
 
         Page<UserPlan> page = userPlanMapper.selectHistoryPage(
                 new Page<>(param.getPageNo(), param.getPageSize()), accountId, startDate, endDate);
 
-        List<PlanHistoryVO> voList = page.getRecords().stream()
-                .map(this::convertToHistoryVO)
-                .collect(Collectors.toList());
+        List<PlanHistoryVO> voList =
+                page.getRecords().stream().map(this::convertToHistoryVO).collect(Collectors.toList());
 
         return new PageResult<>(voList, param.getPageNo(), param.getPageSize(), page.getTotalRow());
     }
 
     /**
-     * 提交方案反馈或调整效果反馈
-     * 根据反馈类型分别更新方案记录或调整记录的反馈内容
+     * 提交方案反馈或调整效果反馈 根据反馈类型分别更新方案记录或调整记录的反馈内容
      *
      * @param accountId 账号ID
-     * @param param     反馈参数（含类型、目标ID、内容、评分）
+     * @param param 反馈参数（含类型、目标ID、内容、评分）
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -194,8 +195,7 @@ public class PlanServiceImpl implements IPlanService {
     }
 
     /**
-     * 构建方案详情VO
-     * 将方案实体转换为包含5个子方案内容的详情VO
+     * 构建方案详情VO 将方案实体转换为包含5个子方案内容的详情VO
      *
      * @param plan 用户方案实体
      * @return 方案详情VO
@@ -281,17 +281,16 @@ public class PlanServiceImpl implements IPlanService {
         return vo;
     }
 
-    /**
-     * 从每日焦点数组中提取当天的焦点句子
-     */
+    /** 从每日焦点数组中提取当天的焦点句子 */
     private String extractTodayFocus(UserPlan plan) {
-        if (plan == null || plan.getDailyFocuses() == null || plan.getDailyFocuses().isEmpty()) {
+        if (plan == null
+                || plan.getDailyFocuses() == null
+                || plan.getDailyFocuses().isEmpty()) {
             return null;
         }
         try {
             ObjectMapper mapper = new ObjectMapper();
-            List<String> focuses = mapper.readValue(plan.getDailyFocuses(),
-            new TypeReference<List<String>>() {});
+            List<String> focuses = mapper.readValue(plan.getDailyFocuses(), new TypeReference<List<String>>() {});
             if (focuses == null || focuses.isEmpty()) {
                 return null;
             }

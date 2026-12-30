@@ -1,33 +1,31 @@
 package com.taolife.fee.service.impl;
 
-import com.taolife.identity.entity.Account;
-import com.taolife.identity.mapper.AccountMapper;
-import com.taolife.fee.enums.PointsTypeEnum;
-import com.taolife.fee.mapper.CheckinRecordMapper;
 import com.taolife.common.exception.BusinessException;
 import com.taolife.common.exception.ExceptionCode;
 import com.taolife.fee.entity.CheckinRecord;
-import com.taolife.fee.service.ICheckinService;
-import com.taolife.fee.service.IPointsService;
 import com.taolife.fee.entity.PointsRule;
-import com.taolife.fee.service.IPointsRuleService;
-import com.taolife.fee.service.IMemberGrowthService;
 import com.taolife.fee.enums.GrowthSourceEnum;
+import com.taolife.fee.enums.PointsTypeEnum;
+import com.taolife.fee.mapper.CheckinRecordMapper;
+import com.taolife.fee.service.ICheckinService;
+import com.taolife.fee.service.IMemberGrowthService;
+import com.taolife.fee.service.IPointsRuleService;
+import com.taolife.fee.service.IPointsService;
 import com.taolife.fee.vo.CheckinCalendarVO;
-import com.taolife.fee.vo.CheckinResultVO;
 import com.taolife.fee.vo.CheckinDailyStatusVO;
-
+import com.taolife.fee.vo.CheckinResultVO;
+import com.taolife.identity.entity.Account;
+import com.taolife.identity.mapper.AccountMapper;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * 每日签到服务实现类
@@ -50,8 +48,7 @@ public class CheckinServiceImpl implements ICheckinService {
     private static final String REDIS_KEY_PREFIX = "checkin:";
 
     /**
-     * 获取今日签到状态
-     * 通过 Redis + 数据库双重判断是否已签到，返回连续天数、总天数等信息
+     * 获取今日签到状态 通过 Redis + 数据库双重判断是否已签到，返回连续天数、总天数等信息
      *
      * @param accountId 用户账号ID
      * @return 今日签到状态
@@ -79,7 +76,8 @@ public class CheckinServiceImpl implements ICheckinService {
         if (!allRecords.isEmpty()) {
             CheckinRecord latestRecord = allRecords.get(0);
             totalCheckinDays = latestRecord.getTotalCheckinDays() != null ? latestRecord.getTotalCheckinDays() : 0;
-            consecutiveCheckinDays = latestRecord.getConsecutiveCheckinDays() != null ? latestRecord.getConsecutiveCheckinDays() : 0;
+            consecutiveCheckinDays =
+                    latestRecord.getConsecutiveCheckinDays() != null ? latestRecord.getConsecutiveCheckinDays() : 0;
             todayPoints = pointsService.getTodayPoints(accountId, today);
         }
 
@@ -92,16 +90,18 @@ public class CheckinServiceImpl implements ICheckinService {
         vo.setUserLevel(userLevel);
         vo.setTodayPoints(todayPoints);
 
-        log.info("今日签到状态 - accountId: {}, canCheckin: {}, consecutiveDays: {}, totalDays: {}",
-                 accountId, vo.getCanCheckin(), consecutiveCheckinDays, totalCheckinDays);
+        log.info(
+                "今日签到状态 - accountId: {}, canCheckin: {}, consecutiveDays: {}, totalDays: {}",
+                accountId,
+                vo.getCanCheckin(),
+                consecutiveCheckinDays,
+                totalCheckinDays);
 
         return vo;
     }
 
     /**
-     * 执行每日签到
-     * 发放基础积分、连续签到奖励、等级加成积分；写入签到记录和 Redis 防重复标记；
-     * 付费用户同时发放签到成长值及每日登录成长值
+     * 执行每日签到 发放基础积分、连续签到奖励、等级加成积分；写入签到记录和 Redis 防重复标记； 付费用户同时发放签到成长值及每日登录成长值
      *
      * @param accountId 用户账号ID
      * @return 签到结果（含积分、连续天数、奖励明细、是否升级）
@@ -135,7 +135,8 @@ public class CheckinServiceImpl implements ICheckinService {
         if (!latestRecords.isEmpty()) {
             CheckinRecord latestRecord = latestRecords.get(0);
             totalCheckinDays = latestRecord.getTotalCheckinDays() != null ? latestRecord.getTotalCheckinDays() : 0;
-            consecutiveCheckinDays = latestRecord.getConsecutiveCheckinDays() != null ? latestRecord.getConsecutiveCheckinDays() : 0;
+            consecutiveCheckinDays =
+                    latestRecord.getConsecutiveCheckinDays() != null ? latestRecord.getConsecutiveCheckinDays() : 0;
 
             LocalDate lastCheckinDate = latestRecord.getCheckinDate();
             if (!lastCheckinDate.equals(today.minusDays(1))) {
@@ -172,23 +173,23 @@ public class CheckinServiceImpl implements ICheckinService {
         record.setCreateTime(LocalDateTime.now());
         checkinRecordMapper.insert(record);
 
-        pointsService.addPoints(accountId, totalPoints, PointsTypeEnum.CHECKIN.getValue(), "daily_checkin",
-                             record.getId(), "每日签到");
+        pointsService.addPoints(
+                accountId, totalPoints, PointsTypeEnum.CHECKIN.getValue(), "daily_checkin", record.getId(), "每日签到");
 
         // 会员成长值：签到+1，同时补发每日登录成长
         if (account.getMemberLevel() != null && account.getMemberLevel() > 0) {
-            memberGrowthService.addGrowth(accountId, 1, GrowthSourceEnum.CHECKIN.getValue(),
-                    "daily_checkin", record.getId(), "签到成长值");
+            memberGrowthService.addGrowth(
+                    accountId, 1, GrowthSourceEnum.CHECKIN.getValue(), "daily_checkin", record.getId(), "签到成长值");
             memberGrowthService.grantDailyGrowth(accountId);
         }
 
         long secondsUntilNextDayEnd = java.time.Duration.between(
-            LocalDateTime.now(),
-            LocalDate.now().plusDays(1).atTime(23, 59, 59)
-        ).getSeconds();
+                        LocalDateTime.now(), LocalDate.now().plusDays(1).atTime(23, 59, 59))
+                .getSeconds();
 
-        Boolean success = redisTemplate.opsForValue().setIfAbsent(redisKey, "1",
-            secondsUntilNextDayEnd, java.util.concurrent.TimeUnit.SECONDS);
+        Boolean success = redisTemplate
+                .opsForValue()
+                .setIfAbsent(redisKey, "1", secondsUntilNextDayEnd, java.util.concurrent.TimeUnit.SECONDS);
         if (Boolean.FALSE.equals(success)) {
             throw new BusinessException(ExceptionCode.BUSINESS_ERROR, "今日已签到，请明天再来");
         }
@@ -220,19 +221,22 @@ public class CheckinServiceImpl implements ICheckinService {
         result.setRewards(rewards);
         result.setLevelUp(levelUp);
 
-        log.info("每日签到成功 - accountId: {}, points: {}, consecutiveDays: {}, totalDays: {}",
-                 accountId, totalPoints, newConsecutiveCheckinDays, newTotalCheckinDays);
+        log.info(
+                "每日签到成功 - accountId: {}, points: {}, consecutiveDays: {}, totalDays: {}",
+                accountId,
+                totalPoints,
+                newConsecutiveCheckinDays,
+                newTotalCheckinDays);
 
         return result;
     }
 
     /**
-     * 查询签到日历
-     * 返回指定月份中已签到的日期列表及该月获取总积分
+     * 查询签到日历 返回指定月份中已签到的日期列表及该月获取总积分
      *
      * @param accountId 用户账号ID
-     * @param year      年份
-     * @param month     月份
+     * @param year 年份
+     * @param month 月份
      * @return 签到日历信息
      */
     @Override
@@ -262,7 +266,8 @@ public class CheckinServiceImpl implements ICheckinService {
 
         if (!allRecords.isEmpty()) {
             CheckinRecord latestRecord = allRecords.get(0);
-            consecutiveCheckinDays = latestRecord.getConsecutiveCheckinDays() != null ? latestRecord.getConsecutiveCheckinDays() : 0;
+            consecutiveCheckinDays =
+                    latestRecord.getConsecutiveCheckinDays() != null ? latestRecord.getConsecutiveCheckinDays() : 0;
             totalCheckinDays = latestRecord.getTotalCheckinDays() != null ? latestRecord.getTotalCheckinDays() : 0;
         }
 
@@ -292,5 +297,4 @@ public class CheckinServiceImpl implements ICheckinService {
         CheckinRecord latestRecord = records.get(0);
         return latestRecord.getConsecutiveCheckinDays() != null ? latestRecord.getConsecutiveCheckinDays() : 0;
     }
-
 }

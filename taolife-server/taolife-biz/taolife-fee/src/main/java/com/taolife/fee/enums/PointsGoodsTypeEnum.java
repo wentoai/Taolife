@@ -12,7 +12,6 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum PointsGoodsTypeEnum {
-
     AI_QUOTA(1, "AI问答次数"),
     ASSESSMENT(2, "体质评估次数"),
     ARTICLE_UNLOCK(3, "文章解锁"),

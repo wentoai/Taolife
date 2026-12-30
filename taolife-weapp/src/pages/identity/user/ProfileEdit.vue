@@ -1,12 +1,10 @@
 <template>
   <view class="page-container">
-
     <!-- 自定义导航栏 -->
     <TLTopBar title="编辑资料" />
 
     <!-- 主内容区 -->
     <view class="content-area" :style="{ paddingTop: contentPaddingTop + 'px' }">
-
       <!-- 头像（不可编辑） -->
       <view class="avatar-section">
         <image class="avatar-preview" :src="form.avatarUrl || defaultAvatar" mode="aspectFill" />
@@ -39,7 +37,13 @@
         </view>
 
         <!-- 生日 -->
-        <picker mode="date" :value="form.birthday || '2000-01-01'" start="1900-01-01" :end="today" @change="onBirthdayChange">
+        <picker
+          mode="date"
+          :value="form.birthday || '2000-01-01'"
+          start="1900-01-01"
+          :end="today"
+          @change="onBirthdayChange"
+        >
           <view class="form-item">
             <text class="form-label">生日</text>
             <view class="form-picker">
@@ -56,7 +60,6 @@
       <view class="save-btn" :class="{ disabled: saving }" @click="handleSave">
         <text>{{ saving ? '保存中...' : '保存' }}</text>
       </view>
-
     </view>
 
     <!-- 性别选择器 -->
@@ -97,7 +100,7 @@ const form = ref({
   nickname: '',
   avatarUrl: '',
   gender: 0,
-  birthday: ''
+  birthday: '',
 })
 
 // 保存状态
@@ -108,23 +111,24 @@ const genderVisible = ref(false)
 const genderOptions = [
   { label: '未知', value: 0 },
   { label: '男', value: 1 },
-  { label: '女', value: 2 }
+  { label: '女', value: 2 },
 ]
 const genderValue = computed(() => [form.value.gender])
-const genderText = computed(() => genderOptions.find(o => o.value === form.value.gender)?.label || '')
+const genderText = computed(() => genderOptions.find((o) => o.value === form.value.gender)?.label || '')
 
 // 昵称输入
-const onNicknameInput = (e: any) => {
-  form.value.nickname = e.detail.value
+const onNicknameInput = (e: Event) => {
+  const detail = (e as unknown as { detail: { value: string } }).detail
+  form.value.nickname = detail.value
 }
 
 // 性别确认
-const onGenderConfirm = (e: any) => {
-  form.value.gender = e.value[0]
+const onGenderConfirm = (e: { value: number[] }) => {
+  form.value.gender = e.value[0] ?? 0
 }
 
 // 生日选择
-const onBirthdayChange = (e: any) => {
+const onBirthdayChange = (e: { detail: { value: string } }) => {
   form.value.birthday = e.detail.value
 }
 
@@ -143,7 +147,7 @@ const handleSave = async () => {
     await modifyUserInfo({
       nickname,
       gender: form.value.gender,
-      birthday: form.value.birthday || undefined
+      birthday: form.value.birthday || undefined,
     })
     uni.showToast({ title: '保存成功', icon: 'success' })
     uni.$emit('profileUpdated')
@@ -163,7 +167,7 @@ const loadUserInfo = async () => {
       nickname: userData.nickname || '',
       avatarUrl: userData.avatarUrl || '',
       gender: userData.gender || 0,
-      birthday: userData.birthday || ''
+      birthday: userData.birthday || '',
     }
   } catch {
     uni.showToast({ title: '加载失败', icon: 'none' })

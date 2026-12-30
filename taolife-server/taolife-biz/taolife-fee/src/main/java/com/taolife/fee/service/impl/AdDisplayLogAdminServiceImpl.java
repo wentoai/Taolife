@@ -7,12 +7,11 @@ import com.taolife.fee.mapper.AdDisplayLogMapper;
 import com.taolife.fee.param.AdLogPageParam;
 import com.taolife.fee.service.IAdDisplayLogAdminService;
 import com.taolife.fee.vo.AdLogAdminVO;
+import java.util.List;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * 广告展示日志管理端服务实现
@@ -37,12 +36,10 @@ public class AdDisplayLogAdminServiceImpl implements IAdDisplayLogAdminService {
     public PageResult<AdLogAdminVO> getAdLogPage(AdLogPageParam param) {
         // 调用Mapper的分页查询方法（QueryWrapper封装在Mapper中）
         Page<AdDisplayLog> page = adDisplayLogMapper.selectAdLogPage(
-                param.getPageNo(), param.getPageSize(),
-                param.getAccountId(), param.getAdType(), param.getAction());
+                param.getPageNo(), param.getPageSize(), param.getAccountId(), param.getAdType(), param.getAction());
         // 转换实体为VO
-        List<AdLogAdminVO> list = page.getRecords().stream()
-                .map(this::convertToAdminVO)
-                .collect(Collectors.toList());
+        List<AdLogAdminVO> list =
+                page.getRecords().stream().map(this::convertToAdminVO).collect(Collectors.toList());
         return new PageResult<>(list, param.getPageNo(), param.getPageSize(), page.getTotalRow());
     }
 

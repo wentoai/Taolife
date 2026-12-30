@@ -4,8 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
- * AI场景代码常量
- * 定义AI模块支持的场景类型
+ * AI场景代码常量 定义AI模块支持的场景类型
  *
  * @author 文二
  * @date 2026-04-14
@@ -14,24 +13,16 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum AiSceneCodeEnum {
 
-    /**
-     * AI智能问答场景
-     */
+    /** AI智能问答场景 */
     AI_CHAT("ai_chat", "AI智能问答"),
 
-    /**
-     * 禁止分类模板代码
-     */
+    /** 禁止分类模板代码 */
     FORBIDDEN_CATEGORIES("forbidden_categories", "禁止分类模板");
 
-    /**
-     * 场景代码
-     */
+    /** 场景代码 */
     private final String code;
 
-    /**
-     * 场景名称
-     */
+    /** 场景名称 */
     private final String name;
 
     /**

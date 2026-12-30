@@ -1,31 +1,22 @@
 package com.taolife.common.utils;
 
+import com.taolife.common.exception.ExceptionResult;
+import com.taolife.common.properties.CaptchaProperties;
+import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.time.Duration;
-
-import jakarta.servlet.http.HttpServletRequest;
-
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
-
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-import com.taolife.common.exception.ExceptionResult;
-import com.taolife.common.properties.CaptchaProperties;
-
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
-
-/**
- * 验证码工具类
- * 提供验证码的生成、校验等功能
- */
+/** 验证码工具类 提供验证码的生成、校验等功能 */
 @Slf4j
 @ConditionalOnClass(jakarta.servlet.http.HttpServletRequest.class)
 @Component
@@ -50,7 +41,8 @@ public class CaptchaUtil {
 
     /**
      * 生成图片验证码
-     * @param clientId   客户端ID
+     *
+     * @param clientId 客户端ID
      * @param captchaKey 验证码唯一标识
      * @return 验证码生成结果响应
      */
@@ -69,13 +61,16 @@ public class CaptchaUtil {
             }
 
             // 生成验证码，排除容易混淆的字符：0,O,1,I,l
-            String captchaCode = RandomStringUtils.secure().next(captchaProperties.getImage().getLength(), "23456789ABCDEFGHJKLMNPQRSTUVWXYZ");
+            String captchaCode = RandomStringUtils.secure()
+                    .next(captchaProperties.getImage().getLength(), "23456789ABCDEFGHJKLMNPQRSTUVWXYZ");
 
             // 存储验证码，使用clientId和captchaKey组合
-            redisTemplate.opsForValue().set(
-                    IMAGE_CAPTCHA_PREFIX + clientId + ":" + captchaKey,
-                    captchaCode,
-                    Duration.ofSeconds(captchaProperties.getImage().getExpireSeconds()));
+            redisTemplate
+                    .opsForValue()
+                    .set(
+                            IMAGE_CAPTCHA_PREFIX + clientId + ":" + captchaKey,
+                            captchaCode,
+                            Duration.ofSeconds(captchaProperties.getImage().getExpireSeconds()));
 
             // 增加计数，设置1分钟过期
             redisTemplate.opsForValue().increment(countKey);
@@ -91,6 +86,7 @@ public class CaptchaUtil {
 
     /**
      * 生成短信验证码
+     *
      * @param phone 手机号
      * @return 验证码生成结果响应
      */
@@ -106,13 +102,16 @@ public class CaptchaUtil {
             }
 
             // 生成验证码
-            String captchaCode = RandomStringUtils.secure().nextNumeric(captchaProperties.getSms().getLength());
+            String captchaCode = RandomStringUtils.secure()
+                    .nextNumeric(captchaProperties.getSms().getLength());
 
             // 存储验证码
-            redisTemplate.opsForValue().set(
-                    SMS_CAPTCHA_PREFIX + phone,
-                    captchaCode,
-                    Duration.ofSeconds(captchaProperties.getSms().getExpireSeconds()));
+            redisTemplate
+                    .opsForValue()
+                    .set(
+                            SMS_CAPTCHA_PREFIX + phone,
+                            captchaCode,
+                            Duration.ofSeconds(captchaProperties.getSms().getExpireSeconds()));
 
             // 增加计数，设置1分钟过期
             redisTemplate.opsForValue().increment(countKey);
@@ -128,7 +127,8 @@ public class CaptchaUtil {
 
     /**
      * 验证图片验证码
-     * @param clientId    客户端ID
+     *
+     * @param clientId 客户端ID
      * @param captchaKey 验证码key
      * @param captchaCode 验证码
      * @return 验证结果响应
@@ -161,7 +161,8 @@ public class CaptchaUtil {
 
     /**
      * 验证短信验证码
-     * @param phone       手机号
+     *
+     * @param phone 手机号
      * @param captchaCode 验证码
      * @return 验证结果响应
      */
@@ -188,6 +189,7 @@ public class CaptchaUtil {
 
     /**
      * 从HTTP请求中验证图片验证码
+     *
      * @param request HTTP请求
      * @return 验证结果响应
      */
@@ -201,15 +203,18 @@ public class CaptchaUtil {
             }
 
             // 读取请求体
-            String requestBody = request.getReader().lines()
-                    .reduce("", (accumulator, actual) -> accumulator + actual);
+            String requestBody = request.getReader().lines().reduce("", (accumulator, actual) -> accumulator + actual);
 
             // 解析请求体
             JsonNode jsonNode = objectMapper.readTree(requestBody);
 
             // 获取验证码参数
-            String clientId = jsonNode.has(CLIENT_ID_PARAM) ? jsonNode.get(CLIENT_ID_PARAM).asString() : null;
-            String captchaKey = jsonNode.has(CAPTCHA_KEY_PARAM) ? jsonNode.get(CAPTCHA_KEY_PARAM).asString() : null;
+            String clientId = jsonNode.has(CLIENT_ID_PARAM)
+                    ? jsonNode.get(CLIENT_ID_PARAM).asString()
+                    : null;
+            String captchaKey = jsonNode.has(CAPTCHA_KEY_PARAM)
+                    ? jsonNode.get(CAPTCHA_KEY_PARAM).asString()
+                    : null;
             String captchaCode = jsonNode.has(IMAGE_CAPTCHA_CODE_PARAM)
                     ? jsonNode.get(IMAGE_CAPTCHA_CODE_PARAM).asString()
                     : null;
@@ -238,6 +243,7 @@ public class CaptchaUtil {
 
     /**
      * 从HTTP请求中验证短信验证码
+     *
      * @param request HTTP请求
      * @return 验证结果响应
      */
@@ -251,15 +257,16 @@ public class CaptchaUtil {
             }
 
             // 读取请求体
-            String requestBody = request.getReader().lines()
-                    .reduce("", (accumulator, actual) -> accumulator + actual);
+            String requestBody = request.getReader().lines().reduce("", (accumulator, actual) -> accumulator + actual);
 
             // 解析请求体
             JsonNode jsonNode = objectMapper.readTree(requestBody);
 
             // 获取验证码参数
             String phone = jsonNode.has("phone") ? jsonNode.get("phone").asString() : null;
-            String captchaCode = jsonNode.has(SMS_CAPTCHA_CODE_PARAM) ? jsonNode.get(SMS_CAPTCHA_CODE_PARAM).asString() : null;
+            String captchaCode = jsonNode.has(SMS_CAPTCHA_CODE_PARAM)
+                    ? jsonNode.get(SMS_CAPTCHA_CODE_PARAM).asString()
+                    : null;
 
             // 参数验证
             if (phone == null) {
@@ -281,15 +288,14 @@ public class CaptchaUtil {
 
     // 静态工具方法
 
-    /**
-     * 生成验证码文本
-     */
+    /** 生成验证码文本 */
     public static String generateCaptchaText() {
         return RandomStringUtils.secure().next(5, "23456789ABCDEFGHJKLMNPQRSTUVWXYZ");
     }
 
     /**
      * 生成验证码图片
+     *
      * @param code 验证码文本
      * @return base64编码的图片
      */
@@ -299,6 +305,7 @@ public class CaptchaUtil {
 
     /**
      * 保存验证码token
+     *
      * @param clientId 客户端ID
      * @param captchaText 验证码文本
      * @return token字符串
@@ -310,6 +317,7 @@ public class CaptchaUtil {
 
     /**
      * 验证验证码token
+     *
      * @param clientId 客户端ID
      * @param captchaToken 验证码token
      * @return 验证结果
@@ -321,6 +329,7 @@ public class CaptchaUtil {
 
     /**
      * 验证短信验证码
+     *
      * @param phone 手机号
      * @param smsCode 短信验证码
      * @return 验证结果

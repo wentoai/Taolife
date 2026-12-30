@@ -14,8 +14,8 @@ public interface IPointsAdminService {
     /**
      * 分页查询积分记录
      *
-     * @param pageNo    页码
-     * @param pageSize  每页条数
+     * @param pageNo 页码
+     * @param pageSize 每页条数
      * @param accountId 账号ID（可选）
      * @return 积分记录分页结果
      */

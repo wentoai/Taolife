@@ -11,33 +11,21 @@ import lombok.Data;
 @Data
 public class AccountPageAdminParam {
 
-    /**
-     * 页码
-     */
+    /** 页码 */
     private Integer pageNo;
 
-    /**
-     * 每页大小
-     */
+    /** 每页大小 */
     private Integer pageSize;
 
-    /**
-     * 关键词（手机号/昵称模糊搜索）
-     */
+    /** 关键词（手机号/昵称模糊搜索） */
     private String keyword;
 
-    /**
-     * 会员等级
-     */
+    /** 会员等级 */
     private Integer memberLevel;
 
-    /**
-     * 注册开始时间
-     */
+    /** 注册开始时间 */
     private String startDate;
 
-    /**
-     * 注册结束时间
-     */
+    /** 注册结束时间 */
     private String endDate;
 }

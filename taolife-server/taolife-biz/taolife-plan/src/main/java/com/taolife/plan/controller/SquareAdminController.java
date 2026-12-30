@@ -1,12 +1,12 @@
 package com.taolife.plan.controller;
 
-import org.springframework.security.access.prepost.PreAuthorize;
 import com.taolife.common.exception.ExceptionResult;
 import com.taolife.common.utils.PageResult;
 import com.taolife.plan.entity.PlanSquare;
 import com.taolife.plan.service.ISquareAdminService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -31,9 +31,9 @@ public class SquareAdminController {
     /**
      * 分页查询方案广场
      *
-     * @param pageNo   页码
+     * @param pageNo 页码
      * @param pageSize 每页条数
-     * @param status   状态（可选）
+     * @param status 状态（可选）
      * @return 分页结果
      */
     @GetMapping("/getSquarePage")
@@ -46,16 +46,15 @@ public class SquareAdminController {
     }
 
     /**
-     * 修改方案广场状态
-     * 审核或管理方案在广场的展示状态
+     * 修改方案广场状态 审核或管理方案在广场的展示状态
      *
-     * @param id     方案ID
+     * @param id 方案ID
      * @param status 状态值
      * @return 操作结果
      */
     @PostMapping("/modifySquareStatus")
-    public ExceptionResult<Void> modifySquareStatus(@RequestParam("id") String id,
-                                                     @RequestParam("status") Integer status) {
+    public ExceptionResult<Void> modifySquareStatus(
+            @RequestParam("id") String id, @RequestParam("status") Integer status) {
         log.info("修改方案广场状态，id：{}，status：{}", id, status);
         adminSquareService.modifySquareStatus(id, status);
         return ExceptionResult.success();

@@ -1,5 +1,15 @@
 package com.taolife.aicore.client;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import com.taolife.aicore.config.ChatConfigVO;
 import com.taolife.aicore.config.EmbeddingConfigVO;
 import com.taolife.aicore.exception.LlmException;
@@ -10,6 +20,8 @@ import com.taolife.aicore.model.StreamChunk;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
+import java.util.List;
+import java.util.function.Supplier;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -26,23 +38,7 @@ import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.ai.openai.OpenAiEmbeddingModel;
 import reactor.core.publisher.Flux;
 
-import java.util.List;
-import java.util.function.Supplier;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
-/**
- * 基于 Spring AI 的 LLM 客户端单元测试
- * 覆盖非流式响应映射、流式思考/回答块拆分、错误转换与向量化调用
- */
+/** 基于 Spring AI 的 LLM 客户端单元测试 覆盖非流式响应映射、流式思考/回答块拆分、错误转换与向量化调用 */
 class AiClientImplTest {
 
     private SpringAiModelFactory modelFactory;
@@ -62,7 +58,8 @@ class AiClientImplTest {
         Timer timer = mock(Timer.class);
         when(meterRegistry.timer(anyString(), any(String[].class))).thenReturn(timer);
         when(meterRegistry.counter(anyString(), any(String[].class))).thenReturn(mock(Counter.class));
-        when(timer.record(any(Supplier.class))).thenAnswer(invocation -> ((Supplier<?>) invocation.getArgument(0)).get());
+        when(timer.record(any(Supplier.class)))
+                .thenAnswer(invocation -> ((Supplier<?>) invocation.getArgument(0)).get());
 
         when(modelFactory.createChatModel(any(ChatConfigVO.class))).thenReturn(chatModel);
         when(modelFactory.createEmbeddingModel(any(EmbeddingConfigVO.class))).thenReturn(embeddingModel);
@@ -86,8 +83,8 @@ class AiClientImplTest {
         }
         builder.content(content);
         AssistantMessage message = builder.build();
-        Generation generation = new Generation(message,
-                ChatGenerationMetadata.builder().finishReason("stop").build());
+        Generation generation = new Generation(
+                message, ChatGenerationMetadata.builder().finishReason("stop").build());
         ChatResponseMetadata metadata = ChatResponseMetadata.builder()
                 .id("resp-1")
                 .model("deepseek-v4")
@@ -123,8 +120,7 @@ class AiClientImplTest {
 
     @Test
     void shouldSplitReasoningAndAnswerChunks() {
-        when(chatModel.stream(any(Prompt.class))).thenReturn(
-                Flux.just(buildResponse("先思考", "正式回答")));
+        when(chatModel.stream(any(Prompt.class))).thenReturn(Flux.just(buildResponse("先思考", "正式回答")));
 
         ChatCompletionRequest request = ChatCompletionRequest.builder()
                 .model("deepseek-v4")
@@ -132,7 +128,9 @@ class AiClientImplTest {
                 .enableThinking(true)
                 .build();
 
-        List<StreamChunk> chunks = aiClient.chatCompletionsStream(request, chatConfig).collectList().block();
+        List<StreamChunk> chunks = aiClient.chatCompletionsStream(request, chatConfig)
+                .collectList()
+                .block();
 
         assertNotNull(chunks);
         assertEquals(2, chunks.size());
@@ -144,8 +142,7 @@ class AiClientImplTest {
 
     @Test
     void shouldFilterThinkingChunksWhenThinkingDisabled() {
-        when(chatModel.stream(any(Prompt.class))).thenReturn(
-                Flux.just(buildResponse("内部思考", "正式回答")));
+        when(chatModel.stream(any(Prompt.class))).thenReturn(Flux.just(buildResponse("内部思考", "正式回答")));
 
         ChatCompletionRequest request = ChatCompletionRequest.builder()
                 .model("deepseek-v4")
@@ -153,7 +150,9 @@ class AiClientImplTest {
                 .enableThinking(false)
                 .build();
 
-        List<StreamChunk> chunks = aiClient.chatCompletionsStream(request, chatConfig).collectList().block();
+        List<StreamChunk> chunks = aiClient.chatCompletionsStream(request, chatConfig)
+                .collectList()
+                .block();
 
         assertNotNull(chunks);
         assertEquals(1, chunks.size());
@@ -175,7 +174,7 @@ class AiClientImplTest {
 
     @Test
     void shouldDelegateEmbeddingToSpringAiModel() {
-        when(embeddingModel.embed("hello")).thenReturn(new float[]{1f, 2f, 3f});
+        when(embeddingModel.embed("hello")).thenReturn(new float[] {1f, 2f, 3f});
         EmbeddingConfigVO embeddingConfig = new EmbeddingConfigVO();
         embeddingConfig.setFullUrl("https://api.moark.com/v1/embeddings");
         embeddingConfig.setModel("Qwen3-Embedding-8B");
@@ -190,11 +189,15 @@ class AiClientImplTest {
 
     @Test
     void shouldResolveBaseUrlFromFullEndpointUrl() {
-        assertEquals("https://api.deepseek.com",
+        assertEquals(
+                "https://api.deepseek.com",
                 SpringAiModelFactory.resolveBaseUrl("https://api.deepseek.com/chat/completions", "/chat/completions"));
-        assertEquals("https://open.bigmodel.cn/api/paas/v4",
-                SpringAiModelFactory.resolveBaseUrl("https://open.bigmodel.cn/api/paas/v4/chat/completions", "/chat/completions"));
-        assertEquals("https://api.moark.com/v1",
+        assertEquals(
+                "https://open.bigmodel.cn/api/paas/v4",
+                SpringAiModelFactory.resolveBaseUrl(
+                        "https://open.bigmodel.cn/api/paas/v4/chat/completions", "/chat/completions"));
+        assertEquals(
+                "https://api.moark.com/v1",
                 SpringAiModelFactory.resolveBaseUrl("https://api.moark.com/v1/embeddings", "/embeddings"));
     }
 }

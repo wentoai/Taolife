@@ -11,18 +11,12 @@ import lombok.Data;
 @Data
 public class SysUserPageParam {
 
-    /**
-     * 页码
-     */
+    /** 页码 */
     private Integer pageNo;
 
-    /**
-     * 每页大小
-     */
+    /** 每页大小 */
     private Integer pageSize;
 
-    /**
-     * 真实姓名（模糊查询）
-     */
+    /** 真实姓名（模糊查询） */
     private String realName;
 }

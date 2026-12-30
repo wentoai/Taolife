@@ -1,6 +1,9 @@
 package com.taolife.identity.service.impl;
 
-
+import com.taolife.common.exception.BusinessException;
+import com.taolife.common.exception.ExceptionCode;
+import com.taolife.common.security.JwtManager;
+import com.taolife.common.utils.WxMiniAppUtil;
 import com.taolife.identity.entity.Account;
 import com.taolife.identity.entity.User;
 import com.taolife.identity.mapper.AccountMapper;
@@ -8,20 +11,14 @@ import com.taolife.identity.mapper.UserMapper;
 import com.taolife.identity.param.WxLoginParam;
 import com.taolife.identity.service.IWxLoginService;
 import com.taolife.identity.vo.WxLoginVO;
-import com.taolife.common.exception.BusinessException;
-import com.taolife.common.exception.ExceptionCode;
-import com.taolife.common.security.JwtManager;
-import com.taolife.common.utils.WxMiniAppUtil;
 import io.micrometer.core.instrument.MeterRegistry;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Map;
-
 
 /**
  * 微信小程序登录服务实现类
@@ -40,9 +37,7 @@ public class WxLoginServiceImpl implements IWxLoginService {
     private final JwtManager jwtManager;
     private final MeterRegistry meterRegistry;
 
-    /**
-     * 账号类型-微信
-     */
+    /** 账号类型-微信 */
     private static final Integer ACCOUNT_TYPE_WX = 1;
 
     @Override
@@ -105,13 +100,14 @@ public class WxLoginServiceImpl implements IWxLoginService {
         String refreshToken = jwtManager.generateRefreshToken(account.getId(), roles);
 
         // 8. 构建返回结果
-        meterRegistry.counter("biz.user.login", "source", "wx_miniprogram", "status", "success").increment();
+        meterRegistry
+                .counter("biz.user.login", "source", "wx_miniprogram", "status", "success")
+                .increment();
         return buildLoginResult(account, accessToken, refreshToken, isNewUser);
     }
 
     /**
-     * 刷新Token
-     * 验证refreshToken并签发新的双Token
+     * 刷新Token 验证refreshToken并签发新的双Token
      *
      * @param refreshToken 刷新令牌
      * @return 新的登录结果
@@ -154,15 +150,15 @@ public class WxLoginServiceImpl implements IWxLoginService {
     /**
      * 创建新账号
      *
-     * @param openid     微信openid
-     * @param unionid    微信unionid
+     * @param openid 微信openid
+     * @param unionid 微信unionid
      * @param phoneNumber 手机号
-     * @param param      登录参数
-     * @param wxResult   微信返回结果
+     * @param param 登录参数
+     * @param wxResult 微信返回结果
      * @return 账号对象
      */
-    private Account createNewAccount(String openid, String unionid, String phoneNumber,
-                                     WxLoginParam param, Map<String, String> wxResult) {
+    private Account createNewAccount(
+            String openid, String unionid, String phoneNumber, WxLoginParam param, Map<String, String> wxResult) {
         Account account = new Account();
         account.setAccountType(ACCOUNT_TYPE_WX);
         account.setOpenid(openid);
@@ -188,7 +184,7 @@ public class WxLoginServiceImpl implements IWxLoginService {
     /**
      * 更新账号手机号
      *
-     * @param account    账号对象
+     * @param account 账号对象
      * @param phoneNumber 手机号
      */
     // 暂时注释，后续完善
@@ -214,13 +210,12 @@ public class WxLoginServiceImpl implements IWxLoginService {
     /**
      * 从加密数据更新用户信息
      *
-     * @param account        账号对象
-     * @param sessionKey    会话密钥
+     * @param account 账号对象
+     * @param sessionKey 会话密钥
      * @param encryptedData 加密数据
-     * @param iv            初始向量
+     * @param iv 初始向量
      */
-    private void updateUserInfoFromEncryptedData(Account account, String sessionKey,
-                                                  String encryptedData, String iv) {
+    private void updateUserInfoFromEncryptedData(Account account, String sessionKey, String encryptedData, String iv) {
         try {
             String userData = wxMiniProgramApi.decryptUserData(sessionKey, encryptedData, iv);
             if (userData == null) {
@@ -239,8 +234,8 @@ public class WxLoginServiceImpl implements IWxLoginService {
     /**
      * 构建登录结果
      *
-     * @param account  账号对象
-     * @param token    JWT Token
+     * @param account 账号对象
+     * @param token JWT Token
      * @param isNewUser 是否新用户
      * @return 登录结果
      */

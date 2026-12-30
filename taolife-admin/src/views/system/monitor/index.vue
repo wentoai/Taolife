@@ -167,9 +167,9 @@ function pct(v: number): string {
         <n-card title="系统状态">
           <n-descriptions label-placement="left" :column="3" bordered>
             <n-descriptions-item label="堆内存使用">
-              {{ metrics?.jvm?.heapUsed?.toFixed(0) ?? '-' }} /
-              {{ metrics?.jvm?.heapMax?.toFixed(0) ?? '-' }} MB
-              ({{ pct(metrics?.jvm?.heapUsage ?? -1) }})
+              {{ metrics?.jvm?.heapUsed?.toFixed(0) ?? '-' }} / {{ metrics?.jvm?.heapMax?.toFixed(0) ?? '-' }} MB ({{
+                pct(metrics?.jvm?.heapUsage ?? -1)
+              }})
             </n-descriptions-item>
             <n-descriptions-item label="活跃线程">
               {{ metrics?.jvm?.activeThreads ?? '-' }}
@@ -179,8 +179,7 @@ function pct(v: number): string {
               {{ pct(metrics?.jvm?.systemCpuUsage ?? -1) }}
             </n-descriptions-item>
             <n-descriptions-item label="连接池">
-              {{ metrics?.dbPool?.activeConnections ?? 0 }} 活跃 /
-              {{ metrics?.dbPool?.idleConnections ?? 0 }} 空闲 /
+              {{ metrics?.dbPool?.activeConnections ?? 0 }} 活跃 / {{ metrics?.dbPool?.idleConnections ?? 0 }} 空闲 /
               {{ metrics?.dbPool?.maxConnections ?? 0 }} 最大
             </n-descriptions-item>
             <n-descriptions-item label="等待连接线程">

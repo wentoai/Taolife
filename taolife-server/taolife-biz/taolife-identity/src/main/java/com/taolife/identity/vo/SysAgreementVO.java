@@ -1,8 +1,7 @@
 package com.taolife.identity.vo;
 
-import lombok.Data;
-
 import java.io.Serializable;
+import lombok.Data;
 
 /**
  * 系统协议VO

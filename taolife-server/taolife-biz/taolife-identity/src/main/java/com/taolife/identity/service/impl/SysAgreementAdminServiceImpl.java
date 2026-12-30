@@ -1,5 +1,7 @@
 package com.taolife.identity.service.impl;
 
+import static com.taolife.identity.entity.table.SysAgreementTableDef.SYS_AGREEMENT;
+
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.taolife.common.exception.BusinessException;
@@ -9,15 +11,13 @@ import com.taolife.identity.entity.SysAgreement;
 import com.taolife.identity.mapper.SysAgreementMapper;
 import com.taolife.identity.param.SysAgreementSaveParam;
 import com.taolife.identity.service.ISysAgreementAdminService;
+import com.taolife.identity.util.AgreementHtmlSanitizer;
 import com.taolife.identity.vo.SysAgreementAdminVO;
+import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
-
-import static com.taolife.identity.entity.table.SysAgreementTableDef.SYS_AGREEMENT;
 
 /**
  * 系统协议管理服务实现
@@ -33,36 +33,36 @@ public class SysAgreementAdminServiceImpl implements ISysAgreementAdminService {
     private final SysAgreementMapper agreementMapper;
 
     /**
-     * 分页查询协议列表
-     * 根据关键词分页查询系统协议
+     * 分页查询协议列表 根据关键词分页查询系统协议
      *
-     * @param pageNo   页码
+     * @param pageNo 页码
      * @param pageSize 每页条数
-     * @param keyword  关键词（可选）
+     * @param keyword 关键词（可选）
      * @return 分页结果
      */
     @Override
     public PageResult<SysAgreementAdminVO> getAgreementPage(int pageNo, int pageSize, String keyword) {
         QueryWrapper query = QueryWrapper.create()
-                .select(SYS_AGREEMENT.ID, SYS_AGREEMENT.CODE, SYS_AGREEMENT.TITLE,
-                        SYS_AGREEMENT.VERSION, SYS_AGREEMENT.UPDATE_TIME)
+                .select(
+                        SYS_AGREEMENT.ID,
+                        SYS_AGREEMENT.CODE,
+                        SYS_AGREEMENT.TITLE,
+                        SYS_AGREEMENT.VERSION,
+                        SYS_AGREEMENT.UPDATE_TIME)
                 .orderBy(SYS_AGREEMENT.UPDATE_TIME, false);
 
         if (keyword != null && !keyword.isBlank()) {
             query.where(SYS_AGREEMENT.CODE.like(keyword).or(SYS_AGREEMENT.TITLE.like(keyword)));
         }
 
-        Page<SysAgreement> page = agreementMapper.paginate(
-                new Page<>(pageNo, pageSize), query);
+        Page<SysAgreement> page = agreementMapper.paginate(new Page<>(pageNo, pageSize), query);
 
         return new PageResult<>(
-                page.getRecords().stream().map(this::convertToVO).toList(),
-                pageNo, pageSize, page.getTotalRow());
+                page.getRecords().stream().map(this::convertToVO).toList(), pageNo, pageSize, page.getTotalRow());
     }
 
     /**
-     * 获取协议详情
-     * 根据ID查询系统协议详细内容
+     * 获取协议详情 根据ID查询系统协议详细内容
      *
      * @param id 协议ID
      * @return 协议实体
@@ -77,8 +77,7 @@ public class SysAgreementAdminServiceImpl implements ISysAgreementAdminService {
     }
 
     /**
-     * 创建协议
-     * 新增系统协议（检查编码唯一性）
+     * 创建协议 新增系统协议（检查编码唯一性）
      *
      * @param param 协议创建参数
      */
@@ -93,17 +92,16 @@ public class SysAgreementAdminServiceImpl implements ISysAgreementAdminService {
         SysAgreement agreement = new SysAgreement();
         agreement.setCode(param.getCode());
         agreement.setTitle(param.getTitle());
-        agreement.setContent(param.getContent());
+        agreement.setContent(AgreementHtmlSanitizer.clean(param.getContent()));
         agreement.setVersion(1);
         agreementMapper.insert(agreement);
         log.info("创建系统协议：code={}", param.getCode());
     }
 
     /**
-     * 修改协议信息
-     * 根据ID修改协议内容并自增版本号
+     * 修改协议信息 根据ID修改协议内容并自增版本号
      *
-     * @param id    协议ID
+     * @param id 协议ID
      * @param param 协议修改参数
      */
     @Override
@@ -124,7 +122,7 @@ public class SysAgreementAdminServiceImpl implements ISysAgreementAdminService {
 
         agreement.setCode(param.getCode());
         agreement.setTitle(param.getTitle());
-        agreement.setContent(param.getContent());
+        agreement.setContent(AgreementHtmlSanitizer.clean(param.getContent()));
         agreement.setVersion(agreement.getVersion() + 1);
         agreement.setUpdateTime(LocalDateTime.now());
         agreementMapper.update(agreement);
@@ -132,8 +130,7 @@ public class SysAgreementAdminServiceImpl implements ISysAgreementAdminService {
     }
 
     /**
-     * 删除协议
-     * 根据ID删除系统协议（物理删除）
+     * 删除协议 根据ID删除系统协议（物理删除）
      *
      * @param id 协议ID
      */

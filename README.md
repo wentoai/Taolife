@@ -392,12 +392,10 @@ AI 问答支持基于 PostgreSQL + pgvector 的 RAG 检索增强，通过管理�
 | 模式 | 说明 |
 |------|------|
 | 关闭（默认） | 不签名、不加密 |
-| 仅验签 | 验证请求签名，不加密请求/响应体（`sign-only: true`） |
-| 验签 + 加密 | 签名 + AES-GCM 加密请求和响应体 |
+| 仅验签 | 验证请求签名，不加密请求/响应体（`sign-only: true`，仅用于 Apifox 等手工调试） |
+| 验签 + 加密 | 签名 + AES-GCM 加密请求和响应体（前端使用此模式） |
 
 ### 开启方式
-
-前后端需同步配置相同的密钥：
 
 **后端** — `application.yml`：
 ```yaml
@@ -405,26 +403,25 @@ taolife:
   security:
     encrypt:
       enabled: true           # 开启加密
-      sign-only: false         # true=仅验签，false=验签+加密
+      sign-only: false         # true=仅验签（手工调试），false=验签+加密
+      # 仅 sign-only 调试模式需要；完整加密模式使用每次请求随机生成的 AES 密钥验签
       hmac-secret: "your-base64-hmac-secret"
 ```
 
 **管理后台** — `taolife-admin/.env`：
 ```
 VITE_API_ENCRYPT = true
-VITE_ENCRYPT_HMAC_SECRET = your-base64-hmac-secret
 ```
 
 **小程序** — `taolife-weapp/.env`：
 ```
 VITE_API_ENCRYPT = true
-VITE_ENCRYPT_HMAC_SECRET = your-base64-hmac-secret
 ```
 
 ### 注意事项
 
-- HMAC Secret 在三端必须一致（Base64 编码）
-- 小程序环境因加密 API 限制，使用 AES-CTR 模式替代 GCM 模式，使用 PKCS1v15 替代 OAEP
+- 完整加密模式下，前端每次请求随机生成 AES-256 密钥，用服务端 RSA 公钥加密后随请求头发送，并用该密钥（Base64）对请求做 HMAC-SHA256 签名；服务端 RSA 解密后使用相同密钥验签，因此客户端无需内置共享密钥
+- 小程序端使用 node-forge 实现 RSA-OAEP(SHA-256/MGF1-SHA256) + AES-256-GCM + HMAC-SHA256，与管理后台/后端保持一致
 - 加密过滤器仅处理带有 `@Encrypted` 注解的接口，未标注的接口不受影响
 - API Key 等敏感字段的数据库加密（AES-256-GCM）是独立机制，默认启用，不受此开关控制
 

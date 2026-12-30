@@ -2,24 +2,16 @@ package com.taolife.common.properties;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-/**
- * 安全配置属性
- */
+/** 安全配置属性 */
 @ConfigurationProperties(prefix = "taolife.security")
 public class SecurityProperties {
-    /**
-     * 是否启用安全配置（默认开启）
-     */
+    /** 是否启用安全配置（默认开启） */
     private boolean enabled = true;
 
-    /**
-     * 不需要严格校验token的接口白名单
-     */
+    /** 不需要严格校验token的接口白名单 */
     private String[] tokenValidationWhitelist = new String[0];
 
-    /**
-     * JWT配置
-     */
+    /** JWT配置 */
     private Jwt jwt = new Jwt();
 
     public boolean isEnabled() {
@@ -46,35 +38,34 @@ public class SecurityProperties {
         this.jwt = jwt;
     }
 
-    /**
-     * Token配置分组
-     */
+    /** Token配置分组 */
     private Token token = new Token();
 
-    /**
-     * 用户会话配置分组
-     */
+    /** 用户会话配置分组 */
     private UserSession userSession = new UserSession();
 
-    /**
-     * 微信相关配置分组
-     */
+    /** 微信相关配置分组 */
     private WxConfig wxConfig = new WxConfig();
 
-    /**
-     * 验证码配置分组
-     */
+    /** 验证码配置分组 */
     private CaptchaConfig captchaConfig = new CaptchaConfig();
 
-    /**
-     * 限流配置分组
-     */
+    /** 限流配置分组 */
     private RateLimitConfig rateLimitConfig = new RateLimitConfig();
 
-    /**
-     * 分布式锁配置分组
-     */
+    /** 分布式锁配置分组 */
     private LockConfig lockConfig = new LockConfig();
+
+    /** 管理后台刷新令牌 Cookie 配置 */
+    private CookieConfig cookie = new CookieConfig();
+
+    public CookieConfig getCookie() {
+        return cookie;
+    }
+
+    public void setCookie(CookieConfig cookie) {
+        this.cookie = cookie;
+    }
 
     public Token getToken() {
         return token;
@@ -124,39 +115,24 @@ public class SecurityProperties {
         this.lockConfig = lockConfig;
     }
 
-    /**
-     * JWT配置类
-     */
+    /** JWT配置类 */
     public static class Jwt {
-        /**
-         * JWT密钥（必须在配置文件中指定）
-         */
+        /** JWT密钥（必须在配置文件中指定） */
         private String secretKey;
 
-        /**
-         * JWT过期时间，单位：毫秒
-         * 默认值：24小时 (24 * 60 * 60 * 1000)
-         */
+        /** JWT过期时间，单位：毫秒 默认值：24小时 (24 * 60 * 60 * 1000) */
         private long expiration = 24 * 60 * 60 * 1000;
 
-        /**
-         * JWT黑名单前缀
-         */
+        /** JWT黑名单前缀 */
         private String jwtBlacklistPrefix = "jwt:blacklist:";
 
-        /**
-         * AccessToken前缀
-         */
+        /** AccessToken前缀 */
         private String accessTokenPrefix = "taolife:oauth:access_tokens:user:";
 
-        /**
-         * RefreshToken前缀
-         */
+        /** RefreshToken前缀 */
         private String refreshTokenPrefix = "taolife:oauth:refresh_tokens:user:";
 
-        /**
-         * Token过期时间（秒）- 7天
-         */
+        /** Token过期时间（秒）- 7天 */
         private long tokenExpireSeconds = 7 * 24 * 60 * 60;
 
         public String getSecretKey() {
@@ -208,18 +184,12 @@ public class SecurityProperties {
         }
     }
 
-    /**
-     * Token配置分组
-     */
+    /** Token配置分组 */
     public static class Token {
-        /**
-         * AccessToken过期时间（秒）- 1小时
-         */
+        /** AccessToken过期时间（秒）- 1小时 */
         private long accessExpireSeconds = 60 * 60;
 
-        /**
-         * RefreshToken过期时间（秒）- 30天
-         */
+        /** RefreshToken过期时间（秒）- 30天 */
         private long refreshExpireSeconds = 30 * 24 * 60 * 60;
 
         public long getAccessExpireSeconds() {
@@ -239,23 +209,15 @@ public class SecurityProperties {
         }
     }
 
-    /**
-     * 用户会话配置分组
-     */
+    /** 用户会话配置分组 */
     public static class UserSession {
-        /**
-         * 用户信息过期时间（秒）- 1小时
-         */
+        /** 用户信息过期时间（秒）- 1小时 */
         private long infoExpireSeconds = 60 * 60;
 
-        /**
-         * 用户会话过期时间（秒）- 7天
-         */
+        /** 用户会话过期时间（秒）- 7天 */
         private long sessionExpireSeconds = 7 * 24 * 60 * 60;
 
-        /**
-         * 用户积分过期时间（秒）- 1小时
-         */
+        /** 用户积分过期时间（秒）- 1小时 */
         private long pointsExpireSeconds = 60 * 60;
 
         public long getInfoExpireSeconds() {
@@ -283,18 +245,12 @@ public class SecurityProperties {
         }
     }
 
-    /**
-     * 微信相关配置分组
-     */
+    /** 微信相关配置分组 */
     public static class WxConfig {
-        /**
-         * 微信AccessToken过期时间（秒）- 2小时
-         */
+        /** 微信AccessToken过期时间（秒）- 2小时 */
         private long accessTokenExpireSeconds = 7200;
 
-        /**
-         * 微信SessionKey过期时间（秒）- 30分钟
-         */
+        /** 微信SessionKey过期时间（秒）- 30分钟 */
         private long sessionKeyExpireSeconds = 30 * 60;
 
         public long getAccessTokenExpireSeconds() {
@@ -314,23 +270,15 @@ public class SecurityProperties {
         }
     }
 
-    /**
-     * 验证码配置分组
-     */
+    /** 验证码配置分组 */
     public static class CaptchaConfig {
-        /**
-         * 短信验证码过期时间（秒）- 5分钟
-         */
+        /** 短信验证码过期时间（秒）- 5分钟 */
         private long smsExpireSeconds = 5 * 60;
 
-        /**
-         * 图形验证码过期时间（秒）- 5分钟
-         */
+        /** 图形验证码过期时间（秒）- 5分钟 */
         private long codeExpireSeconds = 5 * 60;
 
-        /**
-         * 验证码发送频率限制时间（秒）- 60秒
-         */
+        /** 验证码发送频率限制时间（秒）- 60秒 */
         private long sendLimitSeconds = 60;
 
         public long getSmsExpireSeconds() {
@@ -358,43 +306,25 @@ public class SecurityProperties {
         }
     }
 
-    /**
-     * 限流配置分组
-     */
+    /** 限流配置分组 */
     public static class RateLimitConfig {
-        /**
-         * 限流时间窗口（秒）
-         */
+        /** 限流时间窗口（秒） */
         private long seconds = 60;
 
-        /**
-         * IP维度默认限流次数（未登录请求）
-         */
+        /** IP维度默认限流次数（未登录请求） */
         private int ipLimit = 60;
 
-        /**
-         * 用户维度默认限流次数（已登录请求）
-         */
+        /** 用户维度默认限流次数（已登录请求） */
         private int userLimit = 120;
 
-        /**
-         * 认证接口限流次数
-         */
+        /** 认证接口限流次数 */
         private int authLimit = 10;
 
-        /**
-         * 认证接口路径匹配规则（Ant 风格），默认覆盖登录/刷新令牌/管理员登录
-         */
-        private String[] authPaths = new String[]{
-                "/**/wxLogin",
-                "/**/refreshToken",
-                "/**/adminLogin",
-                "/api/identity/admin/auth/**"
-        };
+        /** 认证接口路径匹配规则（Ant 风格），默认覆盖登录/刷新令牌/管理员登录 */
+        private String[] authPaths =
+                new String[] {"/**/wxLogin", "/**/refreshToken", "/**/adminLogin", "/api/identity/admin/auth/**"};
 
-        /**
-         * 可信反向代理 IP 或 CIDR 列表；为空时不信任 X-Forwarded-For 等转发头
-         */
+        /** 可信反向代理 IP 或 CIDR 列表；为空时不信任 X-Forwarded-For 等转发头 */
         private String[] trustedProxies = new String[0];
 
         public String[] getAuthPaths() {
@@ -446,13 +376,56 @@ public class SecurityProperties {
         }
     }
 
-    /**
-     * 分布式锁配置分组
-     */
+    /** 管理后台刷新令牌 Cookie 配置 刷新令牌通过 HttpOnly Cookie 下发，避免被前端脚本读取（降低 XSS 窃取风险） */
+    public static class CookieConfig {
+        /** Cookie 名称 */
+        private String name = "tf_refresh_token";
+
+        /** 是否仅 HTTPS 传输（生产环境必须为 true） */
+        private boolean secure = false;
+
+        /** SameSite 策略 */
+        private String sameSite = "Lax";
+
+        /** Cookie 路径 */
+        private String path = "/";
+
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+
+        public boolean isSecure() {
+            return secure;
+        }
+
+        public void setSecure(boolean secure) {
+            this.secure = secure;
+        }
+
+        public String getSameSite() {
+            return sameSite;
+        }
+
+        public void setSameSite(String sameSite) {
+            this.sameSite = sameSite;
+        }
+
+        public String getPath() {
+            return path;
+        }
+
+        public void setPath(String path) {
+            this.path = path;
+        }
+    }
+
+    /** 分布式锁配置分组 */
     public static class LockConfig {
-        /**
-         * 过期时间（秒）- 30秒
-         */
+        /** 过期时间（秒）- 30秒 */
         private long expireSeconds = 30;
 
         public long getExpireSeconds() {

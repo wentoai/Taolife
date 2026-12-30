@@ -3,7 +3,12 @@ import { getHealthPlan } from '@/api/plan/plan'
 import type { PlanSummary } from '@/types/biz/plan/plan'
 
 export function useActivePlan() {
-  const { data: plan, loading, fetch: fetchPlan, clearCache } = useCachedResource<PlanSummary>({
+  const {
+    data: plan,
+    loading,
+    fetch: fetchPlan,
+    clearCache,
+  } = useCachedResource<PlanSummary>({
     storageKey: 'tf_active_plan',
     cacheTtl: 15 * 60 * 1000,
     fetchFn: getHealthPlan,

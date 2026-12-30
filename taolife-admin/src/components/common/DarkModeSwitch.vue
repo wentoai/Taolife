@@ -3,13 +3,20 @@ import { useAppStore } from '@/store'
 import IconAuto from '~icons/icon-park-outline/laptop-computer'
 import IconMoon from '~icons/icon-park-outline/moon'
 import IconSun from '~icons/icon-park-outline/sun-one'
+import type { Component } from 'vue'
 import { NFlex } from 'naive-ui'
+
+type ColorModeOption = {
+  label: string
+  value: 'light' | 'dark' | 'auto'
+  icon: Component
+}
 
 const { t } = useI18n()
 
 const appStore = useAppStore()
 
-const options = computed(() => {
+const options = computed<ColorModeOption[]>(() => {
   return [
     {
       label: t('app.light'),
@@ -29,7 +36,7 @@ const options = computed(() => {
   ]
 })
 
-function renderLabel(option: any) {
+function renderLabel(option: ColorModeOption) {
   return h(
     NFlex,
     { align: 'center' },

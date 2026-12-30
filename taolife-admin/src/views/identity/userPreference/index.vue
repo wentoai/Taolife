@@ -22,7 +22,7 @@ const columns: DataTableColumns<Entity.UserPreference> = [
     title: '运动时间',
     key: 'preferredExerciseTime',
     width: 90,
-    render: row => exerciseTimeMap[row.preferredExerciseTime ?? 0] ?? '-',
+    render: (row) => exerciseTimeMap[row.preferredExerciseTime ?? 0] ?? '-',
   },
   { title: '互动次数', key: 'totalInteractions', width: 90, align: 'center' },
   { title: '最后学习', key: 'lastLearnTime', width: 180 },
@@ -59,9 +59,7 @@ onMounted(() => {
 
 <template>
   <n-card>
-    <template #header>
-      用户偏好
-    </template>
+    <template #header> 用户偏好 </template>
     <NSpace vertical>
       <n-data-table :columns="columns" :data="listData" :loading="loading" />
       <Pagination :count="count" @change="changePage" />

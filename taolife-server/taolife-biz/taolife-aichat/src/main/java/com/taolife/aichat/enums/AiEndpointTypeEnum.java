@@ -1,14 +1,12 @@
 package com.taolife.aichat.enums;
 
+import java.util.HashMap;
+import java.util.Map;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
-import java.util.HashMap;
-import java.util.Map;
-
 /**
- * AI端点类型常量
- * 定义AI厂商API端点的类型分类，包含中文名称映射
+ * AI端点类型常量 定义AI厂商API端点的类型分类，包含中文名称映射
  *
  * @author 文二
  * @date 2026-04-14
@@ -17,49 +15,31 @@ import java.util.Map;
 @AllArgsConstructor
 public enum AiEndpointTypeEnum {
 
-    /**
-     * 模型API端点
-     */
+    /** 模型API端点 */
     MODEL_API("model_api", "模型API"),
 
-    /**
-     * 工具API端点
-     */
+    /** 工具API端点 */
     TOOL_API("tool_api", "工具API"),
 
-    /**
-     * Agent API端点
-     */
+    /** Agent API端点 */
     AGENT_API("agent_api", "Agent API"),
 
-    /**
-     * 文件API端点
-     */
+    /** 文件API端点 */
     FILE_API("file_api", "文件API"),
 
-    /**
-     * 批处理API端点
-     */
+    /** 批处理API端点 */
     BATCH_API("batch_api", "批处理API"),
 
-    /**
-     * 知识库API端点
-     */
+    /** 知识库API端点 */
     KNOWLEDGE_API("knowledge_api", "知识库API"),
 
-    /**
-     * 实时API端点
-     */
+    /** 实时API端点 */
     REALTIME_API("realtime_api", "实时API");
 
-    /**
-     * 端点类型代码
-     */
+    /** 端点类型代码 */
     private final String code;
 
-    /**
-     * 端点类型中文名称
-     */
+    /** 端点类型中文名称 */
     private final String name;
 
     /** 代码到名称的映射表 */

@@ -1,13 +1,10 @@
 package com.taolife.common.monitor.vo;
 
-import lombok.Data;
-
 import java.util.List;
 import java.util.Map;
+import lombok.Data;
 
-/**
- * 客户端（Admin/小程序）性能指标聚合
- */
+/** 客户端（Admin/小程序）性能指标聚合 */
 @Data
 public class ClientMetricsAggVO {
     /** 来源：admin / miniapp */

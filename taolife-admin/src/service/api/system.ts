@@ -30,7 +30,9 @@ export function fetchAllRoutes() {
  * @param params - 查询参数 { pageNo, pageSize, realName }
  */
 export function getSysUserPage(params: Entity.UserPageParam) {
-  return request.Get<Service.ResponseResult<Api.PageResult<Entity.User>>>('/api/identity/admin/user/getSysUserPage', { params })
+  return request.Get<Service.ResponseResult<Api.PageResult<Entity.User>>>('/api/identity/admin/user/getSysUserPage', {
+    params,
+  })
 }
 
 /**
@@ -38,7 +40,9 @@ export function getSysUserPage(params: Entity.UserPageParam) {
  * @param id - 用户ID
  */
 export function getSysUserDetail(id: string) {
-  return request.Get<Service.ResponseResult<Entity.User>>('/api/identity/admin/user/getSysUserDetail', { params: { id } })
+  return request.Get<Service.ResponseResult<Entity.User>>('/api/identity/admin/user/getSysUserDetail', {
+    params: { id },
+  })
 }
 
 /**
@@ -55,7 +59,9 @@ export function createSysUser(data: Entity.UserSaveParam) {
  * @param data - 用户信息
  */
 export function modifySysUserInfo(id: string, data: Entity.UserSaveParam) {
-  return request.Post<Service.ResponseResult<void>>('/api/identity/admin/user/modifySysUserInfo', data, { params: { id } })
+  return request.Post<Service.ResponseResult<void>>('/api/identity/admin/user/modifySysUserInfo', data, {
+    params: { id },
+  })
 }
 
 /**
@@ -63,7 +69,9 @@ export function modifySysUserInfo(id: string, data: Entity.UserSaveParam) {
  * @param id - 用户ID
  */
 export function removeSysUser(id: string) {
-  return request.Post<Service.ResponseResult<void>>('/api/identity/admin/user/removeSysUser', undefined, { params: { id } })
+  return request.Post<Service.ResponseResult<void>>('/api/identity/admin/user/removeSysUser', undefined, {
+    params: { id },
+  })
 }
 
 /**
@@ -72,7 +80,9 @@ export function removeSysUser(id: string) {
  * @param isDisabled - 禁用标记（0：启用，1：禁用）
  */
 export function modifySysUserStatus(id: string, isDisabled: 0 | 1) {
-  return request.Post<Service.ResponseResult<void>>('/api/identity/admin/user/modifySysUserStatus', undefined, { params: { id, isDisabled } })
+  return request.Post<Service.ResponseResult<void>>('/api/identity/admin/user/modifySysUserStatus', undefined, {
+    params: { id, isDisabled },
+  })
 }
 
 // ==================== 角色管理 ====================
@@ -89,7 +99,9 @@ export function getSysRoleList() {
  * @param id - 角色ID
  */
 export function getSysRoleDetail(id: string) {
-  return request.Get<Service.ResponseResult<Entity.Role>>('/api/identity/admin/role/getSysRoleDetail', { params: { id } })
+  return request.Get<Service.ResponseResult<Entity.Role>>('/api/identity/admin/role/getSysRoleDetail', {
+    params: { id },
+  })
 }
 
 /**
@@ -106,7 +118,9 @@ export function createSysRole(data: Entity.RoleSaveParam) {
  * @param data - 角色信息
  */
 export function modifySysRoleInfo(id: string, data: Entity.RoleSaveParam) {
-  return request.Post<Service.ResponseResult<void>>('/api/identity/admin/role/modifySysRoleInfo', data, { params: { id } })
+  return request.Post<Service.ResponseResult<void>>('/api/identity/admin/role/modifySysRoleInfo', data, {
+    params: { id },
+  })
 }
 
 /**
@@ -114,7 +128,9 @@ export function modifySysRoleInfo(id: string, data: Entity.RoleSaveParam) {
  * @param id - 角色ID
  */
 export function removeSysRole(id: string) {
-  return request.Post<Service.ResponseResult<void>>('/api/identity/admin/role/removeSysRole', undefined, { params: { id } })
+  return request.Post<Service.ResponseResult<void>>('/api/identity/admin/role/removeSysRole', undefined, {
+    params: { id },
+  })
 }
 
 /**
@@ -123,7 +139,9 @@ export function removeSysRole(id: string) {
  * @param isDisabled - 禁用标记（0：启用，1：禁用）
  */
 export function modifySysRoleStatus(id: string, isDisabled: 0 | 1) {
-  return request.Post<Service.ResponseResult<void>>('/api/identity/admin/role/modifySysRoleStatus', undefined, { params: { id, isDisabled } })
+  return request.Post<Service.ResponseResult<void>>('/api/identity/admin/role/modifySysRoleStatus', undefined, {
+    params: { id, isDisabled },
+  })
 }
 
 /**
@@ -132,7 +150,11 @@ export function modifySysRoleStatus(id: string, isDisabled: 0 | 1) {
  * @param permissionIds - 权限ID列表
  */
 export function modifySysRolePermissions(id: string, permissionIds: string[]) {
-  return request.Post<Service.ResponseResult<void>>('/api/identity/admin/role/modifySysRolePermissions', { permissionIds }, { params: { id } })
+  return request.Post<Service.ResponseResult<void>>(
+    '/api/identity/admin/role/modifySysRolePermissions',
+    { permissionIds },
+    { params: { id } },
+  )
 }
 
 // ==================== 菜单/权限管理 ====================
@@ -142,7 +164,9 @@ export function modifySysRolePermissions(id: string, permissionIds: string[]) {
  * @param type - 权限类型（1=菜单, 2=按钮）
  */
 export function getPermissionTree(type?: 1 | 2) {
-  return request.Get<Service.ResponseResult<Entity.Menu[]>>('/api/identity/admin/permission/getPermissionTree', { params: { type } })
+  return request.Get<Service.ResponseResult<Entity.Menu[]>>('/api/identity/admin/permission/getPermissionTree', {
+    params: { type },
+  })
 }
 
 /**
@@ -150,7 +174,9 @@ export function getPermissionTree(type?: 1 | 2) {
  * @param id - 权限ID
  */
 export function getPermissionDetail(id: string) {
-  return request.Get<Service.ResponseResult<Entity.Menu>>('/api/identity/admin/permission/getPermissionDetail', { params: { id } })
+  return request.Get<Service.ResponseResult<Entity.Menu>>('/api/identity/admin/permission/getPermissionDetail', {
+    params: { id },
+  })
 }
 
 /**
@@ -167,7 +193,9 @@ export function createPermission(data: Entity.MenuSaveParam) {
  * @param data - 权限信息
  */
 export function modifyPermissionInfo(id: string, data: Entity.MenuSaveParam) {
-  return request.Post<Service.ResponseResult<void>>('/api/identity/admin/permission/modifyPermissionInfo', data, { params: { id } })
+  return request.Post<Service.ResponseResult<void>>('/api/identity/admin/permission/modifyPermissionInfo', data, {
+    params: { id },
+  })
 }
 
 /**
@@ -175,7 +203,9 @@ export function modifyPermissionInfo(id: string, data: Entity.MenuSaveParam) {
  * @param id - 权限ID
  */
 export function removePermission(id: string) {
-  return request.Post<Service.ResponseResult<void>>('/api/identity/admin/permission/removePermission', undefined, { params: { id } })
+  return request.Post<Service.ResponseResult<void>>('/api/identity/admin/permission/removePermission', undefined, {
+    params: { id },
+  })
 }
 
 /**

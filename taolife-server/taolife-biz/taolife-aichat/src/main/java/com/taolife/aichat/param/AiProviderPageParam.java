@@ -15,13 +15,9 @@ public class AiProviderPageParam {
 
     private Integer pageSize = 10;
 
-    /**
-     * 厂商类型：chat/embedding/image
-     */
+    /** 厂商类型：chat/embedding/image */
     private String providerType;
 
-    /**
-     * 关键词搜索
-     */
+    /** 关键词搜索 */
     private String keyword;
 }

@@ -1,6 +1,5 @@
 <template>
   <view class="page-container">
-
     <!-- 自定义 tabbar -->
     <TLTabBar :current="1" />
 
@@ -13,32 +12,20 @@
     </view>
 
     <!-- 内容区域 -->
-    <view class="content-area" :style="{ paddingTop: (contentPaddingTop + filterBarHeight) + 'px' }">
+    <view class="content-area" :style="{ paddingTop: contentPaddingTop + filterBarHeight + 'px' }">
       <TLReload v-if="loadFailed" @reload="handleReload" />
       <template v-else>
         <!-- 空状态 -->
-        <TLEmpty
-          v-if="!loading && foodList.length === 0"
-          title="暂无食材"
-          description="该分类下还没有食材~"
-        />
+        <TLEmpty v-if="!loading && foodList.length === 0" title="暂无食材" description="该分类下还没有食材~" />
 
         <view class="food-grid">
-          <view
-            v-for="item in foodList"
-            :key="item.id"
-            class="food-card"
-            @click="goToDetail(item.id)"
-          >
+          <view v-for="item in foodList" :key="item.id" class="food-card" @click="goToDetail(item.id)">
             <image class="food-image" :src="item.imageUrl || defaultImage" mode="aspectFill" />
             <view class="food-content">
               <text class="food-name">{{ item.name }}</text>
               <text class="food-desc">{{ item.flavor }}。{{ item.meridianEntry }}</text>
               <view class="food-footer">
-                <text
-                  class="food-effect"
-                  :class="'effect-' + getEffectColor(item.nature)"
-                >
+                <text class="food-effect" :class="'effect-' + getEffectColor(item.nature)">
                   {{ item.natureName }}
                 </text>
                 <view class="food-favorite" @click.stop="toggleFavorite(item.id)">
@@ -61,28 +48,28 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
-import { onPullDownRefresh, onReachBottom } from '@dcloudio/uni-app';
-import TLTabBar from '@/components/TLTabBar/index.vue';
-import TLTopBar from '@/components/TLTopBar/index.vue';
-import TLReload from '@/components/TLReload/index.vue';
-import TLEmpty from '@/components/TLEmpty/index.vue';
-import TLFilterBar from '@/components/TLFilterBar/index.vue';
-import { getFoodPage } from '@/api/wisdom/food';
-import { usePageLayout } from '@/composables/usePageLayout';
-import type { FoodListItem } from '@/types/biz/wisdom/food';
-import type { FilterDimension, FilterParams } from '@/types/components/filterBar';
+import { ref, onMounted } from 'vue'
+import { onPullDownRefresh, onReachBottom } from '@dcloudio/uni-app'
+import TLTabBar from '@/components/TLTabBar/index.vue'
+import TLTopBar from '@/components/TLTopBar/index.vue'
+import TLReload from '@/components/TLReload/index.vue'
+import TLEmpty from '@/components/TLEmpty/index.vue'
+import TLFilterBar from '@/components/TLFilterBar/index.vue'
+import { getFoodPage } from '@/api/wisdom/food'
+import { usePageLayout } from '@/composables/usePageLayout'
+import type { FoodListItem, FoodQueryParam } from '@/types/biz/wisdom/food'
+import type { FilterDimension, FilterParams } from '@/types/components/filterBar'
 
 // 默认图片
-const defaultImage = 'https://modao.cc/agent-py/media/generated_images/2026-03-19/d362c3036e7c4995ac1af6ed687c80e3.jpg';
+const defaultImage = 'https://modao.cc/agent-py/media/generated_images/2026-03-19/d362c3036e7c4995ac1af6ed687c80e3.jpg'
 
-const { contentPaddingTop } = usePageLayout();
+const { contentPaddingTop } = usePageLayout()
 
 // 搜索关键词
-const searchKeyword = ref('');
+const searchKeyword = ref('')
 
 // 筛选栏预估高度（bar + padding + margin，单位 px）
-const filterBarHeight = 52;
+const filterBarHeight = 52
 
 // 筛选维度配置
 const filterDimensions: FilterDimension[] = [
@@ -142,108 +129,108 @@ const filterDimensions: FilterDimension[] = [
     ],
     defaultValue: '',
   },
-];
+]
 
 // 当前筛选状态
-const activeCategory = ref(0);
-const activeFlavor = ref('');
-const activeNature = ref<number | null>(null);
-const activeMeridian = ref('');
+const activeCategory = ref(0)
+const activeFlavor = ref('')
+const activeNature = ref<number | null>(null)
+const activeMeridian = ref('')
 
 // 食材列表
-const foodList = ref<FoodListItem[]>([]);
+const foodList = ref<FoodListItem[]>([])
 
 /**
  * 搜索回调
  */
 const handleSearch = (keyword: string) => {
-  searchKeyword.value = keyword;
-  fetchFoodList(true);
-};
+  searchKeyword.value = keyword
+  fetchFoodList(true)
+}
 
 /**
  * 筛选变化回调
  */
 const handleFilterChange = (params: FilterParams) => {
-  activeCategory.value = (params.category ?? 0) as number;
-  activeFlavor.value = (params.flavor ?? '') as string;
-  activeNature.value = params.nature as number | null;
-  activeMeridian.value = (params.meridianEntry ?? '') as string;
-  fetchFoodList(true);
-};
+  activeCategory.value = (params.category ?? 0) as number
+  activeFlavor.value = (params.flavor ?? '') as string
+  activeNature.value = params.nature as number | null
+  activeMeridian.value = (params.meridianEntry ?? '') as string
+  fetchFoodList(true)
+}
 
 // 分页参数
-const page = ref(1);
-const pageSize = 10;
-const total = ref(0);
-const loading = ref(false);
-const noMore = ref(false);
-const loadFailed = ref(false);
+const page = ref(1)
+const pageSize = 10
+const total = ref(0)
+const loading = ref(false)
+const noMore = ref(false)
+const loadFailed = ref(false)
 
 /**
  * 获取食材列表
  */
 const fetchFoodList = async (reset = false) => {
-  if (loading.value) return;
+  if (loading.value) return
 
-  loading.value = true;
-  loadFailed.value = false;
+  loading.value = true
+  loadFailed.value = false
 
   try {
     if (reset) {
-      page.value = 1;
-      noMore.value = false;
-      foodList.value = [];
+      page.value = 1
+      noMore.value = false
+      foodList.value = []
     }
 
-const param: Record<string, any> = {
+    const param: FoodQueryParam & { pageNo?: number } = {
       category: activeCategory.value,
       pageNo: page.value,
       pageSize,
-    };
-    if (searchKeyword.value) param.keyword = searchKeyword.value;
-    if (activeFlavor.value) param.flavor = activeFlavor.value;
-    if (activeNature.value !== null) param.nature = activeNature.value;
-    if (activeMeridian.value) param.meridianEntry = activeMeridian.value;
+    }
+    if (searchKeyword.value) param.keyword = searchKeyword.value
+    if (activeFlavor.value) param.flavor = activeFlavor.value
+    if (activeNature.value !== null) param.nature = activeNature.value
+    if (activeMeridian.value) param.meridianEntry = activeMeridian.value
 
-    const result = await getFoodPage(param);
+    const result = await getFoodPage(param)
 
     if (reset) {
-      foodList.value = result.list || [];
+      foodList.value = result.list || []
     } else {
-      foodList.value = [...foodList.value, ...(result.list || [])];
+      foodList.value = [...foodList.value, ...(result.list || [])]
     }
 
-    total.value = result.total || 0;
+    total.value = result.total || 0
 
     // 判断是否还有更多
     if (foodList.value.length >= total.value) {
-      noMore.value = true;
+      noMore.value = true
     }
-  } catch (error: any) {
-    console.error('获取食材列表失败:', error);
-    loadFailed.value = true;
+  } catch (error) {
+    console.error('获取食材列表失败:', error)
+    loadFailed.value = true
   } finally {
-    loading.value = false;
+    loading.value = false
   }
-};
+}
 
 /**
  * 重新加载
  */
 const handleReload = () => {
-  fetchFoodList(true);
-};
+  fetchFoodList(true)
+}
 
 /**
  * 加载更多
  */
 const loadMore = () => {
   if (!noMore.value && !loading.value) {
-    page.value++;
-    fetchFoodList();
+    page.value++
+    fetchFoodList()
   }
-};
+}
 
 /**
  * 获取功效颜色
@@ -251,23 +238,23 @@ const loadMore = () => {
 const getEffectColor = (nature: number): string => {
   // nature: 1-寒，2-凉，3-平，4-温，5-热
   const colorMap: Record<number, string> = {
-    1: 'blue',    // 寒 - 蓝色
+    1: 'blue', // 寒 - 蓝色
     2: 'emerald', // 凉 - 绿色
-    3: 'amber',   // 平 - 黄色
-    4: 'rose',    // 温 - 红色
-    5: 'rose'     // 热 - 红色
-  };
-  return colorMap[nature] || 'amber';
-};
+    3: 'amber', // 平 - 黄色
+    4: 'rose', // 温 - 红色
+    5: 'rose', // 热 - 红色
+  }
+  return colorMap[nature] || 'amber'
+}
 
 /**
  * 跳转到详情页
  */
 const goToDetail = (id: string) => {
   uni.navigateTo({
-    url: `/pages/wisdom/food/FoodDetail?id=${id}`
-  });
-};
+    url: `/pages/wisdom/food/FoodDetail?id=${id}`,
+  })
+}
 
 /**
  * 收藏食材
@@ -275,26 +262,26 @@ const goToDetail = (id: string) => {
 const toggleFavorite = (id: string) => {
   uni.showToast({
     title: '已收藏',
-    icon: 'success'
-  });
-};
+    icon: 'success',
+  })
+}
 
 /**
  * 下拉刷新
  */
 onPullDownRefresh(async () => {
-  await fetchFoodList(true);
-  uni.stopPullDownRefresh();
-});
+  await fetchFoodList(true)
+  uni.stopPullDownRefresh()
+})
 
 onReachBottom(() => {
-  loadMore();
-});
+  loadMore()
+})
 
 // 页面加载
 onMounted(() => {
-  fetchFoodList(true);
-});
+  fetchFoodList(true)
+})
 </script>
 
 <style lang="scss">
@@ -374,18 +361,18 @@ onMounted(() => {
 }
 
 .effect-amber {
-  background: #FEF3C7;
-  color: #D97706;
+  background: #fef3c7;
+  color: #d97706;
 }
 
 .effect-rose {
-  background: #FFE4E6;
-  color: #E11D48;
+  background: #ffe4e6;
+  color: #e11d48;
 }
 
 .effect-blue {
-  background: #DBEAFE;
-  color: #2563EB;
+  background: #dbeafe;
+  color: #2563eb;
 }
 
 .food-favorite {

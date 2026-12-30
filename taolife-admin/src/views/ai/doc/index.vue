@@ -81,7 +81,7 @@ function changePage(page: number, size: number) {
             <NSelect
               v-model:value="category"
               :options="[
-                { label: '全部', value: null },
+                { label: '全部', value: null as any },
                 { label: '体质', value: 'constitution' },
                 { label: '食疗', value: 'food' },
                 { label: '穴位', value: 'acupoint' },

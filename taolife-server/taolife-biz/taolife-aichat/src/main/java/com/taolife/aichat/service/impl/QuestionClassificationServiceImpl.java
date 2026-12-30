@@ -1,17 +1,16 @@
 package com.taolife.aichat.service.impl;
 
-import tools.jackson.core.type.TypeReference;
-import tools.jackson.databind.ObjectMapper;
 import com.taolife.aichat.entity.ChatRule;
 import com.taolife.aichat.enums.QuestionTypeEnum;
 import com.taolife.aichat.mapper.ChatRuleMapper;
 import com.taolife.aichat.service.IAiConfigService;
 import com.taolife.aichat.service.IQuestionClassificationService;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * 问题分类服务实现
@@ -29,8 +28,7 @@ public class QuestionClassificationServiceImpl implements IQuestionClassificatio
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     /**
-     * 问题分类
-     * 根据启用的分类规则匹配输入问题，计算置信度，并检查是否在禁止分类范围内
+     * 问题分类 根据启用的分类规则匹配输入问题，计算置信度，并检查是否在禁止分类范围内
      *
      * @param question 用户提问文本
      * @return 分类结果（包含分类编码、名称、问题类型、置信度和安全性判定）
@@ -88,8 +86,7 @@ public class QuestionClassificationServiceImpl implements IQuestionClassificatio
     }
 
     /**
-     * 统计关键词匹配次数
-     * 解析JSON格式的关键词列表，统计在问题文本中匹配到的关键词数量
+     * 统计关键词匹配次数 解析JSON格式的关键词列表，统计在问题文本中匹配到的关键词数量
      *
      * @param question 用户提问文本
      * @param keywordsJson 关键词JSON数组字符串
@@ -115,8 +112,7 @@ public class QuestionClassificationServiceImpl implements IQuestionClassificatio
     }
 
     /**
-     * 检查是否为禁止的分类
-     * 从AI配置中读取禁止分类列表，判断给定分类编码是否被禁止
+     * 检查是否为禁止的分类 从AI配置中读取禁止分类列表，判断给定分类编码是否被禁止
      *
      * @param categoryCode 分类编码
      * @return 是否为禁止分类
@@ -127,8 +123,7 @@ public class QuestionClassificationServiceImpl implements IQuestionClassificatio
     }
 
     /**
-     * 将分类编码映射到问题类型
-     * 根据分类编码前缀（constitution/food/acupoint/health）映射为对应的问题类型枚举值
+     * 将分类编码映射到问题类型 根据分类编码前缀（constitution/food/acupoint/health）映射为对应的问题类型枚举值
      *
      * @param categoryCode 分类编码
      * @return 问题类型枚举值

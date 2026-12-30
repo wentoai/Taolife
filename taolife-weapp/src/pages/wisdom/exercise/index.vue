@@ -6,22 +6,13 @@
       <TLFilterBar mode="dropdown" :dimensions="filterDimensions" @change="handleFilterChange" />
     </view>
 
-    <view class="content-area" :style="{ paddingTop: (contentPaddingTop + filterBarHeight) + 'px' }">
+    <view class="content-area" :style="{ paddingTop: contentPaddingTop + filterBarHeight + 'px' }">
       <TLReload v-if="loadFailed" @reload="handleReload" />
       <template v-else>
-        <TLEmpty
-          v-if="!loading && list.length === 0"
-          title="暂无运动"
-          description="该分类下还没有运动项目~"
-        />
+        <TLEmpty v-if="!loading && list.length === 0" title="暂无运动" description="该分类下还没有运动项目~" />
 
         <view class="exercise-grid">
-          <view
-            v-for="item in list"
-            :key="item.id"
-            class="exercise-card"
-            @click="goToDetail(item.id)"
-          >
+          <view v-for="item in list" :key="item.id" class="exercise-card" @click="goToDetail(item.id)">
             <image class="exercise-image" :src="item.imageUrl || defaultImage" mode="aspectFill" />
             <view v-if="item.videoUrl" class="video-badge">
               <view class="i-solar:play-bold video-icon" />
@@ -64,7 +55,7 @@ import TLEmpty from '@/components/TLEmpty/index.vue'
 import TLFilterBar from '@/components/TLFilterBar/index.vue'
 import { getExercisePage } from '@/api/wisdom/exercise'
 import { usePageLayout } from '@/composables/usePageLayout'
-import type { ExerciseListItem } from '@/types/biz/wisdom/exercise'
+import type { ExerciseListItem, ExerciseQueryParam } from '@/types/biz/wisdom/exercise'
 import type { FilterDimension, FilterParams } from '@/types/components/filterBar'
 
 const defaultImage = 'https://modao.cc/agent-py/media/generated_images/2026-03-19/d362c3036e7c4995ac1af6ed687c80e3.jpg'
@@ -134,7 +125,7 @@ const fetchList = async (reset = false) => {
       list.value = []
     }
 
-    const param: Record<string, any> = { pageNo: page.value, pageSize }
+    const param: ExerciseQueryParam = { pageNo: page.value, pageSize }
     if (activeCategory.value) param.category = activeCategory.value
     if (activeIntensity.value) param.intensity = activeIntensity.value
     if (searchKeyword.value) param.keyword = searchKeyword.value
@@ -155,7 +146,9 @@ const fetchList = async (reset = false) => {
   }
 }
 
-const handleReload = () => { fetchList(true) }
+const handleReload = () => {
+  fetchList(true)
+}
 
 const loadMore = () => {
   if (!noMore.value && !loading.value) {
@@ -265,14 +258,26 @@ onMounted(() => fetchList(true))
 }
 
 .tag-intensity {
-  background: #F3F4F6;
+  background: #f3f4f6;
   color: $tf-gray-600;
 }
 
-.intensity-1 { background: #DBEAFE; color: #2563EB; }
-.intensity-2 { background: #D1FAE5; color: #059669; }
-.intensity-3 { background: #FEF3C7; color: #D97706; }
-.intensity-4 { background: #FFE4E6; color: #E11D48; }
+.intensity-1 {
+  background: #dbeafe;
+  color: #2563eb;
+}
+.intensity-2 {
+  background: #d1fae5;
+  color: #059669;
+}
+.intensity-3 {
+  background: #fef3c7;
+  color: #d97706;
+}
+.intensity-4 {
+  background: #ffe4e6;
+  color: #e11d48;
+}
 
 .exercise-meta {
   display: flex;

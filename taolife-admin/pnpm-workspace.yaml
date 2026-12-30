@@ -1,6 +1,7 @@
-ignoredBuiltDependencies:
-  - '@parcel/watcher'
-  - esbuild
-  - simple-git-hooks
-  - vue-demi
-  - unrs-resolver
+allowBuilds:
+  '@parcel/watcher': true
+  cos-js-sdk-v5: true
+  esbuild: true
+  simple-git-hooks: true
+  vue-demi: true
+  unrs-resolver: true

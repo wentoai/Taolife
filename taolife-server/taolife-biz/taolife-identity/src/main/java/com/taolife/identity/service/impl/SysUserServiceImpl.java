@@ -1,6 +1,9 @@
 package com.taolife.identity.service.impl;
 
 import com.mybatisflex.core.paginate.Page;
+import com.taolife.common.exception.BusinessException;
+import com.taolife.common.exception.ExceptionCode;
+import com.taolife.common.utils.PageResult;
 import com.taolife.identity.entity.SysRole;
 import com.taolife.identity.entity.SysUser;
 import com.taolife.identity.mapper.SysRoleMapper;
@@ -10,22 +13,17 @@ import com.taolife.identity.param.SysUserSaveParam;
 import com.taolife.identity.service.ISysUserService;
 import com.taolife.identity.vo.SysUserDetailVO;
 import com.taolife.identity.vo.SysUserVO;
-import com.taolife.common.exception.BusinessException;
-import com.taolife.common.exception.ExceptionCode;
-import com.taolife.common.utils.PageResult;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-
 /**
- * 系统用户服务实现类
- * 实现系统用户管理的具体业务逻辑
+ * 系统用户服务实现类 实现系统用户管理的具体业务逻辑
  *
  * @author 文二
  * @date 2026-04-11
@@ -40,8 +38,7 @@ public class SysUserServiceImpl implements ISysUserService {
     private final PasswordEncoder passwordEncoder;
 
     /**
-     * 分页获取用户列表
-     * 根据条件分页查询用户信息，并填充角色名称
+     * 分页获取用户列表 根据条件分页查询用户信息，并填充角色名称
      *
      * @param param 查询参数（页码、每页大小、真实姓名）
      * @return 分页后的用户列表
@@ -69,8 +66,7 @@ public class SysUserServiceImpl implements ISysUserService {
     }
 
     /**
-     * 获取用户详情
-     * 根据用户ID查询用户详细信息
+     * 获取用户详情 根据用户ID查询用户详细信息
      *
      * @param id 用户ID
      * @return 用户详细信息
@@ -98,8 +94,7 @@ public class SysUserServiceImpl implements ISysUserService {
     }
 
     /**
-     * 创建用户
-     * 新增一个用户记录
+     * 创建用户 新增一个用户记录
      *
      * @param param 用户创建参数
      */
@@ -134,10 +129,9 @@ public class SysUserServiceImpl implements ISysUserService {
     }
 
     /**
-     * 修改用户信息
-     * 根据用户ID修改用户信息
+     * 修改用户信息 根据用户ID修改用户信息
      *
-     * @param id   用户ID
+     * @param id 用户ID
      * @param param 用户修改参数
      */
     @Override
@@ -187,8 +181,7 @@ public class SysUserServiceImpl implements ISysUserService {
     }
 
     /**
-     * 删除用户
-     * 根据用户ID删除用户（逻辑删除）
+     * 删除用户 根据用户ID删除用户（逻辑删除）
      *
      * @param id 用户ID
      */
@@ -209,10 +202,9 @@ public class SysUserServiceImpl implements ISysUserService {
     }
 
     /**
-     * 修改用户状态
-     * 启用或禁用用户账号
+     * 修改用户状态 启用或禁用用户账号
      *
-     * @param id         用户ID
+     * @param id 用户ID
      * @param isDisabled 禁用标记（0：启用，1：禁用）
      */
     @Override

@@ -1,13 +1,7 @@
 <template>
   <view class="page-container">
-
     <!-- 加载失败组件 -->
-    <TLReload
-      v-if="loadFailed"
-      title="加载失败"
-      description="无法获取任务列表，请稍后重试"
-      @reload="loadData"
-    />
+    <TLReload v-if="loadFailed" title="加载失败" description="无法获取任务列表，请稍后重试" @reload="loadData" />
 
     <!-- 正在加载 -->
     <view v-if="isLoading && !loadFailed" class="loading-state">
@@ -16,7 +10,6 @@
 
     <!-- 主内容区 -->
     <view v-if="!isLoading && !loadFailed" class="content-area" :style="{ paddingTop: contentPaddingTop + 'px' }">
-
       <!-- 未读周期报告通知 -->
       <view v-if="unreadReport" class="report-notification" @click="viewCycleReport">
         <view class="i-solar:document-text-outline report-notification-icon" />
@@ -52,11 +45,7 @@
       </view>
 
       <!-- 空状态 -->
-      <TLEmpty
-        v-if="!loadingMore && taskList.length === 0"
-        title="暂无任务"
-        description="当前筛选条件下没有任务"
-      />
+      <TLEmpty v-if="!loadingMore && taskList.length === 0" title="暂无任务" description="当前筛选条件下没有任务" />
 
       <!-- 任务列表 -->
       <view v-if="taskList.length > 0" class="task-list">
@@ -72,7 +61,13 @@
             <view class="task-header">
               <text class="task-name">{{ item.taskName }}</text>
               <view class="task-header-right">
-                <view class="plan-type-badge" :style="{ background: getPlanTypeColor(item.planType).bg, color: getPlanTypeColor(item.planType).text }">
+                <view
+                  class="plan-type-badge"
+                  :style="{
+                    background: getPlanTypeColor(item.planType).bg,
+                    color: getPlanTypeColor(item.planType).text,
+                  }"
+                >
                   <text>{{ getPlanTypeLabel(item.planType) }}</text>
                 </view>
                 <view v-if="item.resourceType" class="task-arrow i-solar:alt-arrow-right-outline" />
@@ -116,7 +111,6 @@
         <text>没有更多了</text>
       </view>
     </view>
-
   </view>
 
   <!-- 顶部导航栏 -->
@@ -155,7 +149,6 @@ import { getTaskPage, completeTask, skipTask } from '@/api/plan/task'
 import { getUnreadCycleReport, markCycleReportRead } from '@/api/plan/plan'
 import type { PlanTaskItem, PlanTaskQueryParam } from '@/types/biz/plan/plan'
 
-
 // 页面布局
 const { contentPaddingTop } = usePageLayout()
 
@@ -185,7 +178,7 @@ const filterTabs = ref([
   { label: '全部', value: 0 },
   { label: '待完成', value: 1 },
   { label: '已完成', value: 2 },
-  { label: '已跳过', value: 3 }
+  { label: '已跳过', value: 3 },
 ])
 
 // 未读周期报告
@@ -237,7 +230,7 @@ const getPlanTypeLabel = (planType: number): string => {
     2: '运动',
     3: '穴位',
     4: '经络',
-    5: '生活'
+    5: '生活',
   }
   return labelMap[planType] || '其他'
 }
@@ -251,7 +244,7 @@ const getPlanTypeColor = (planType: number): { bg: string; text: string } => {
     2: { bg: '#DBEAFE', text: '#3B82F6' },
     3: { bg: '#EDE9FE', text: '#8B5CF6' },
     4: { bg: '#FEF3C7', text: '#F59E0B' },
-    5: { bg: '#FCE7F3', text: '#EC4899' }
+    5: { bg: '#FCE7F3', text: '#EC4899' },
   }
   return colorMap[planType] || { bg: '#F3F4F6', text: '#6B7280' }
 }
@@ -268,7 +261,7 @@ const handleTaskClick = (item: PlanTaskItem) => {
     exercise: '/pages/plan/details/ExercisePlanDetail',
     acupoint: '/pages/plan/details/AcupointPlanDetail',
     meridian: '/pages/plan/details/MeridianPlanDetail',
-    lifestyle: '/pages/plan/details/LifestylePlanDetail'
+    lifestyle: '/pages/plan/details/LifestylePlanDetail',
   }
 
   const route = routeMap[item.resourceType]
@@ -308,7 +301,7 @@ const fetchTaskList = async (reset = false) => {
     const params: PlanTaskQueryParam = {
       pageNo: pageNo.value,
       pageSize,
-      status: activeFilter.value === 0 ? undefined : activeFilter.value
+      status: activeFilter.value === 0 ? undefined : activeFilter.value,
     }
 
     const result = await getTaskPage(userPlanId.value, params)
@@ -352,13 +345,13 @@ const handleComplete = async (item: PlanTaskItem) => {
     completedCount.value++
     uni.showToast({
       title: '任务完成',
-      icon: 'success'
+      icon: 'success',
     })
   } catch (error) {
     console.error('完成任务失败:', error)
     uni.showToast({
       title: '操作失败',
-      icon: 'none'
+      icon: 'none',
     })
   }
 }
@@ -372,13 +365,13 @@ const handleSkip = async (item: PlanTaskItem) => {
     item.status = 3
     uni.showToast({
       title: '已跳过',
-      icon: 'none'
+      icon: 'none',
     })
   } catch (error) {
     console.error('跳过任务失败:', error)
     uni.showToast({
       title: '操作失败',
-      icon: 'none'
+      icon: 'none',
     })
   }
 }
@@ -516,7 +509,7 @@ onMounted(async () => {
 }
 
 .filter-tab.active {
-  background: #F0F5EF;
+  background: #f0f5ef;
 }
 
 .filter-tab.active text {
@@ -696,7 +689,7 @@ onMounted(async () => {
   align-items: center;
   margin: 24rpx 24rpx 24rpx 24rpx;
   padding: 20rpx 24rpx;
-  background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
   border-radius: 16rpx;
   gap: 12rpx;
 
@@ -707,19 +700,19 @@ onMounted(async () => {
 
 .report-notification-icon {
   font-size: 32rpx;
-  color: #D97706;
+  color: #d97706;
   flex-shrink: 0;
 }
 
 .report-notification-text {
   flex: 1;
   font-size: 24rpx;
-  color: #92400E;
+  color: #92400e;
 }
 
 .report-notification-arrow {
   font-size: 24rpx;
-  color: #D97706;
+  color: #d97706;
   flex-shrink: 0;
 }
 
@@ -775,22 +768,52 @@ onMounted(async () => {
     overflow-wrap: break-word;
     word-break: break-word;
 
-    h1, h2, h3, h4, h5, h6 {
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
       font-weight: bold;
       color: $tf-gray-900;
       margin-top: 0;
       margin-bottom: 16rpx;
     }
-    h1 { font-size: 32rpx; }
-    h2 { font-size: 28rpx; }
-    h3 { font-size: 26rpx; }
-    h4, h5, h6 { font-size: 24rpx; }
+    h1 {
+      font-size: 32rpx;
+    }
+    h2 {
+      font-size: 28rpx;
+    }
+    h3 {
+      font-size: 26rpx;
+    }
+    h4,
+    h5,
+    h6 {
+      font-size: 24rpx;
+    }
 
-    p { font-size: 26rpx; line-height: 1.8; color: $tf-gray-700; }
-    ul, ol { font-size: 26rpx; color: $tf-gray-700; padding-left: 32rpx; }
-    li { margin-bottom: 8rpx; }
-    strong { color: $tf-gray-900; }
-    em { color: $tf-gray-600; }
+    p {
+      font-size: 26rpx;
+      line-height: 1.8;
+      color: $tf-gray-700;
+    }
+    ul,
+    ol {
+      font-size: 26rpx;
+      color: $tf-gray-700;
+      padding-left: 32rpx;
+    }
+    li {
+      margin-bottom: 8rpx;
+    }
+    strong {
+      color: $tf-gray-900;
+    }
+    em {
+      color: $tf-gray-600;
+    }
   }
 }
 

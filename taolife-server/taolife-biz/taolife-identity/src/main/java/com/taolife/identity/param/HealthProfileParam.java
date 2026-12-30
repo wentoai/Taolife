@@ -1,12 +1,9 @@
 package com.taolife.identity.param;
 
+import java.math.BigDecimal;
 import lombok.Data;
 
-import java.math.BigDecimal;
-
-/**
- * 身体数据偏好参数
- */
+/** 身体数据偏好参数 */
 @Data
 public class HealthProfileParam {
 

@@ -1,12 +1,12 @@
 package com.taolife.fee.controller;
 
-import org.springframework.security.access.prepost.PreAuthorize;
 import com.taolife.common.exception.ExceptionResult;
 import com.taolife.common.utils.PageResult;
 import com.taolife.fee.service.IPointsAdminService;
 import com.taolife.fee.vo.PointsRecordAdminVO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -30,8 +30,8 @@ public class PointsAdminController {
     /**
      * 分页查询积分变动记录
      *
-     * @param pageNo    页码
-     * @param pageSize  每页条数
+     * @param pageNo 页码
+     * @param pageSize 每页条数
      * @param accountId 用户账号ID（可选过滤条件）
      * @return 积分记录分页结果
      */

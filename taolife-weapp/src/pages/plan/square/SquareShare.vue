@@ -5,7 +5,6 @@
 
     <!-- 主内容区 -->
     <view class="content-area" :style="{ paddingTop: contentPaddingTop + 'px' }">
-
       <!-- 方案摘要输入区（无外包围） -->
       <textarea
         v-model="planSummary"
@@ -27,12 +26,7 @@
         <view class="tags-section">
           <text class="tags-title">方案标签</text>
           <view class="tags-container">
-            <view
-              v-for="(tag, index) in selectedTags"
-              :key="index"
-              class="tag-item"
-              @click="removeTag(index)"
-            >
+            <view v-for="(tag, index) in selectedTags" :key="index" class="tag-item" @click="removeTag(index)">
               <text class="tag-text">{{ tag }}</text>
               <view class="i-solar:close-circle-outline tag-remove-icon" />
             </view>
@@ -45,7 +39,6 @@
           <text class="submit-btn-text">{{ isSubmitting ? '提交中...' : '确认分享' }}</text>
         </view>
       </view>
-
     </view>
   </view>
 </template>
@@ -54,6 +47,7 @@
 import { ref } from 'vue'
 import TLTopBar from '@/components/TLTopBar/index.vue'
 import { usePageLayout } from '@/composables/usePageLayout'
+import { getErrorMessage } from '@/utils/error'
 import { getPageOptions } from '@/utils/router'
 import { shareToSquare } from '@/api/plan/plan'
 
@@ -91,14 +85,14 @@ const handleSubmit = async () => {
     await shareToSquare({
       userPlanId: planId.value,
       planSummary: planSummary.value,
-      planTags: JSON.stringify(selectedTags.value)
+      planTags: JSON.stringify(selectedTags.value),
     })
     uni.showToast({ title: '分享成功', icon: 'success' })
     setTimeout(() => {
       uni.redirectTo({ url: '/pages/plan/index' })
     }, 1500)
-  } catch (error: any) {
-    uni.showToast({ title: error?.message || '分享失败', icon: 'none' })
+  } catch (error) {
+    uni.showToast({ title: getErrorMessage(error, '分享失败'), icon: 'none' })
   } finally {
     isSubmitting.value = false
   }

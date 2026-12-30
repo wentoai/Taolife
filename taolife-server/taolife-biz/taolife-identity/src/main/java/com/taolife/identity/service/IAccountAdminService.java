@@ -1,11 +1,11 @@
 package com.taolife.identity.service;
 
+import com.taolife.common.utils.PageResult;
 import com.taolife.identity.param.AccountPageAdminParam;
 import com.taolife.identity.param.ModifyAccountStatusAdminParam;
 import com.taolife.identity.param.ModifyMemberLevelAdminParam;
-import com.taolife.identity.vo.AccountDetailAdminVO;
 import com.taolife.identity.vo.AccountAdminVO;
-import com.taolife.common.utils.PageResult;
+import com.taolife.identity.vo.AccountDetailAdminVO;
 
 /**
  * 管理后台小程序账号服务接口
@@ -32,16 +32,14 @@ public interface IAccountAdminService {
     AccountDetailAdminVO getAccountDetail(String id);
 
     /**
-     * 修改账号状态
-     * 启用或禁用指定账号
+     * 修改账号状态 启用或禁用指定账号
      *
      * @param param 状态修改参数（含账号ID和禁用标记）
      */
     void modifyAccountStatus(ModifyAccountStatusAdminParam param);
 
     /**
-     * 修改会员等级
-     * 修改指定账号的会员等级和过期时间
+     * 修改会员等级 修改指定账号的会员等级和过期时间
      *
      * @param param 会员等级修改参数（含账号ID、等级、过期时间）
      */

@@ -124,10 +124,17 @@ taolife:
         - "/api/identity/admin/auth/**"
       # 可信反向代理 IP/CIDR 列表，为空时不信任转发头
       trusted-proxies: ${TRUSTED_PROXIES:}
+    # 管理后台刷新令牌 Cookie（HttpOnly，避免前端脚本读取）
+    cookie:
+      name: tf_refresh_token
+      secure: ${COOKIE_SECURE:false}
+      same-site: ${COOKIE_SAME_SITE:Lax}
+      path: /
     # API 加密加签配置
     encrypt:
       enabled: ${API_ENCRYPT_ENABLED:false}
       sign-only: ${API_ENCRYPT_SIGN_ONLY:false}
+      # 仅 sign-only 调试模式使用；完整加密模式使用每次请求随机生成的 AES 密钥验签
       hmac-secret: ${API_HMAC_SECRET:YOUR_HMAC_SECRET}
       nonce-expire-seconds: 300
       timestamp-tolerance: 300

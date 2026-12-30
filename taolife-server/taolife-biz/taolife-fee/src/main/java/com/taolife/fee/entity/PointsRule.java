@@ -3,14 +3,12 @@ package com.taolife.fee.entity;
 import com.mybatisflex.annotation.Id;
 import com.mybatisflex.annotation.KeyType;
 import com.mybatisflex.annotation.Table;
-import lombok.Data;
-
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import lombok.Data;
 
 /**
- * 积分规则实体
- * 对应数据库表 tf_points_rule
+ * 积分规则实体 对应数据库表 tf_points_rule
  *
  * @author 文二
  * @date 2026-04-18

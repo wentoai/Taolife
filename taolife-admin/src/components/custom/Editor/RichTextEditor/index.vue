@@ -13,7 +13,7 @@ interface Props {
 }
 const model = defineModel<string>()
 
-let editorInst = null
+let editorInst: InstanceType<typeof Quill> | null = null
 
 const editorModel = ref<string>()
 
@@ -23,6 +23,7 @@ onMounted(() => {
 
 const editorRef = useTemplateRef<HTMLElement>('editorRef')
 function initEditor() {
+  if (!editorRef.value) return
   const options = {
     modules: {
       toolbar: [
@@ -53,7 +54,7 @@ function initEditor() {
     placeholder: 'Insert text here ...',
     theme: 'snow',
   }
-  const quill = new Quill(editorRef.value!, options)
+  const quill = new Quill(editorRef.value, options)
 
   quill.on('text-change', (_delta, _oldDelta, _source) => {
     editorModel.value = quill.getSemanticHTML()
@@ -67,7 +68,8 @@ function initEditor() {
 }
 
 function setContents(html: string) {
-  editorInst!.setContents(editorInst!.clipboard.convert({ html }))
+  if (!editorInst) return
+  editorInst.setContents(editorInst.clipboard.convert({ html }))
 }
 
 watch(
@@ -83,17 +85,19 @@ watch(
 
 watch(editorModel, (newValue, oldValue) => {
   if (newValue && newValue !== oldValue) model.value = newValue
-  else if (!newValue) editorInst!.setContents([])
+  else if (!newValue) editorInst?.setContents([])
 })
 
 watch(
   () => disabled,
   (newValue, _oldValue) => {
-    editorInst!.enable(!newValue)
+    editorInst?.enable(!newValue)
   },
 )
 
-onBeforeUnmount(() => (editorInst = null))
+onBeforeUnmount(() => {
+  editorInst = null
+})
 </script>
 
 <template>

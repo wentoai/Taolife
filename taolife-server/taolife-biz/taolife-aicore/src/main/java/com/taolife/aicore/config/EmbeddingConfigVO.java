@@ -2,54 +2,34 @@ package com.taolife.aicore.config;
 
 import lombok.Data;
 
-/**
- * Embedding配置VO（厂商无关）
- */
+/** Embedding配置VO（厂商无关） */
 @Data
 public class EmbeddingConfigVO {
 
-    /**
-     * 完整API地址
-     */
+    /** 完整API地址 */
     private String fullUrl;
 
-    /**
-     * 模型名称
-     */
+    /** 模型名称 */
     private String model;
 
-    /**
-     * 模型显示名称
-     */
+    /** 模型显示名称 */
     private String modelName;
 
-    /**
-     * 向量维度
-     */
+    /** 向量维度 */
     private Integer dimensions;
 
-    /**
-     * 加密后的API密钥
-     */
+    /** 加密后的API密钥 */
     private String encryptedApiKey;
 
-    /**
-     * 供应商ID
-     */
+    /** 供应商ID */
     private String providerId;
 
-    /**
-     * 厂商编码
-     */
+    /** 厂商编码 */
     private String vendorCode;
 
-    /**
-     * 请求超时时间（毫秒）
-     */
+    /** 请求超时时间（毫秒） */
     private Integer timeoutMs;
 
-    /**
-     * 最大重试次数
-     */
+    /** 最大重试次数 */
     private Integer maxRetries;
 }

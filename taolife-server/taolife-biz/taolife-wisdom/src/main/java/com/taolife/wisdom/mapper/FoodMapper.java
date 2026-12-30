@@ -23,13 +23,14 @@ public interface FoodMapper extends BaseMapper<Food> {
      * @return 食材对象
      */
     default Food selectById(String id) {
-        return selectOneByQuery(
-            QueryWrapper.create()
-                .where(Food::getId).eq(id)
-                .and(Food::getIsDeleted).eq(0)
-                .and(Food::getIsDisabled).eq(0)
-                .limit(1)
-        );
+        return selectOneByQuery(QueryWrapper.create()
+                .where(Food::getId)
+                .eq(id)
+                .and(Food::getIsDeleted)
+                .eq(0)
+                .and(Food::getIsDisabled)
+                .eq(0)
+                .limit(1));
     }
 
     /**
@@ -39,12 +40,12 @@ public interface FoodMapper extends BaseMapper<Food> {
      * @return 食材对象
      */
     default Food selectByIdForAdmin(String id) {
-        return selectOneByQuery(
-            QueryWrapper.create()
-                .where(Food::getId).eq(id)
-                .and(Food::getIsDeleted).eq(0)
-                .limit(1)
-        );
+        return selectOneByQuery(QueryWrapper.create()
+                .where(Food::getId)
+                .eq(id)
+                .and(Food::getIsDeleted)
+                .eq(0)
+                .limit(1));
     }
 
     /**
@@ -115,12 +116,13 @@ public interface FoodMapper extends BaseMapper<Food> {
      * @return 食材对象
      */
     default Food selectByName(String name) {
-        return selectOneByQuery(
-            QueryWrapper.create()
-                .where(Food::getName).eq(name)
-                .and(Food::getIsDeleted).eq(0)
-                .and(Food::getIsDisabled).eq(0)
-                .limit(1)
-        );
+        return selectOneByQuery(QueryWrapper.create()
+                .where(Food::getName)
+                .eq(name)
+                .and(Food::getIsDeleted)
+                .eq(0)
+                .and(Food::getIsDisabled)
+                .eq(0)
+                .limit(1));
     }
 }

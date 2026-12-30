@@ -3,7 +3,6 @@
  * 使用 Web Crypto API 实现 RSA-OAEP + AES-256-GCM + HMAC-SHA256
  */
 
-const HMAC_SECRET = import.meta.env.VITE_ENCRYPT_HMAC_SECRET || '' // HMAC 签名密钥（与后端一致）
 const ENCRYPT_ENABLED = import.meta.env.VITE_API_ENCRYPT === 'true' // 是否启用加密
 
 let cachedPublicKey: CryptoKey | null = null // 缓存的服务端 RSA 公钥
@@ -21,7 +20,8 @@ async function getServerPublicKey(): Promise<CryptoKey> {
     return cachedPublicKey
   }
 
-  const baseURL = (window as unknown as Record<string, { url: { path: string } }>).__URL_MAP__?.url?.path || ''
+  const urlMap = (window as unknown as { ['__URL_MAP__']?: { url?: { path?: string } } })['__URL_MAP__']
+  const baseURL = urlMap?.url?.path || ''
   const response = await fetch(`${baseURL}/api/common/security/publicKey`)
   const { publicKey } = await response.json()
 
@@ -33,13 +33,9 @@ async function getServerPublicKey(): Promise<CryptoKey> {
   }
 
   // 导入为 RSA-OAEP 公钥
-  cachedPublicKey = await crypto.subtle.importKey(
-    'spki',
-    bytes.buffer,
-    { name: 'RSA-OAEP', hash: 'SHA-256' },
-    false,
-    ['encrypt'],
-  )
+  cachedPublicKey = await crypto.subtle.importKey('spki', bytes.buffer, { name: 'RSA-OAEP', hash: 'SHA-256' }, false, [
+    'encrypt',
+  ])
   publicKeyExpiry = Date.now() + PUBLIC_KEY_REFRESH_INTERVAL
   return cachedPublicKey
 }
@@ -86,7 +82,9 @@ async function rsaEncrypt(data: Uint8Array, publicKey: CryptoKey): Promise<strin
  */
 async function aesGcmEncrypt(plaintext: string, key: Uint8Array, iv: Uint8Array): Promise<string> {
   const encoded = new TextEncoder().encode(plaintext)
-  const cryptoKey = await crypto.subtle.importKey('raw', key.buffer as ArrayBuffer, { name: 'AES-GCM' }, false, ['encrypt'])
+  const cryptoKey = await crypto.subtle.importKey('raw', key.buffer as ArrayBuffer, { name: 'AES-GCM' }, false, [
+    'encrypt',
+  ])
   const encrypted = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv.buffer as ArrayBuffer }, cryptoKey, encoded)
 
   // 拼接 IV + ciphertext
@@ -105,27 +103,46 @@ async function aesGcmEncrypt(plaintext: string, key: Uint8Array, iv: Uint8Array)
  * @returns 解密后的明文字符串
  */
 async function aesGcmDecrypt(combinedBase64: string, key: Uint8Array): Promise<string> {
-  const combined = Uint8Array.from(atob(combinedBase64), c => c.charCodeAt(0))
+  const combined = Uint8Array.from(atob(combinedBase64), (c) => c.charCodeAt(0))
   const iv = combined.slice(0, 12)
   const ciphertext = combined.slice(12)
 
-  const cryptoKey = await crypto.subtle.importKey('raw', key.buffer as ArrayBuffer, { name: 'AES-GCM' }, false, ['decrypt'])
-  const decrypted = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv.buffer as ArrayBuffer }, cryptoKey, ciphertext)
+  const cryptoKey = await crypto.subtle.importKey('raw', key.buffer as ArrayBuffer, { name: 'AES-GCM' }, false, [
+    'decrypt',
+  ])
+  const decrypted = await crypto.subtle.decrypt(
+    { name: 'AES-GCM', iv: iv.buffer as ArrayBuffer },
+    cryptoKey,
+    ciphertext,
+  )
   return new TextDecoder().decode(decrypted)
 }
 
 /**
  * HMAC-SHA256 签名
- * 使用预共享的 HMAC 密钥对内容进行签名
+ * 使用本次请求随机生成、并经服务端 RSA 公钥加密保护的 AES 密钥作为 HMAC 密钥，
+ * 避免在客户端代码中内置共享密钥。
  *
  * @param content 待签名内容
+ * @param secret  签名密钥（本次请求的 AES 密钥 Base64）
  * @returns Base64 编码的签名字符串
  */
-async function hmacSign(content: string): Promise<string> {
-  const keyData = new TextEncoder().encode(HMAC_SECRET)
+async function hmacSign(content: string, secret: string): Promise<string> {
+  const keyData = new TextEncoder().encode(secret)
   const key = await crypto.subtle.importKey('raw', keyData, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
   const signature = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(content))
   return btoa(String.fromCharCode(...new Uint8Array(signature)))
+}
+
+/**
+ * 字节数组转 Base64
+ */
+function bytesToBase64(bytes: Uint8Array): string {
+  let binary = ''
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i])
+  }
+  return btoa(binary)
 }
 
 /**
@@ -172,10 +189,11 @@ export async function encryptRequest(
 
   // RSA 加密 AES 密钥
   const encryptedKey = await rsaEncrypt(aesKey, publicKey)
+  const aesKeyBase64 = bytesToBase64(aesKey)
 
-  // 构建签名
+  // 构建签名（使用本次请求的 AES 密钥作为 HMAC 密钥，服务端解密后可得到相同密钥）
   const signContent = buildSignContent(timestamp, nonce, method, path, encryptedBody)
-  const sign = await hmacSign(signContent)
+  const sign = await hmacSign(signContent, aesKeyBase64)
 
   return {
     headers: {
@@ -205,11 +223,11 @@ interface EncryptedResponse {
 }
 
 export async function decryptResponse(responseData: EncryptedResponse, aesKey: Uint8Array): Promise<unknown> {
-  if (!ENCRYPT_ENABLED || !responseData?.encrypted || aesKey.length === 0) {
+  if (!ENCRYPT_ENABLED || !responseData?.encrypted || !responseData.data || aesKey.length === 0) {
     return responseData
   }
 
-  const decryptedJson = await aesGcmDecrypt(responseData.data!, aesKey)
+  const decryptedJson = await aesGcmDecrypt(responseData.data, aesKey)
   return JSON.parse(decryptedJson)
 }
 

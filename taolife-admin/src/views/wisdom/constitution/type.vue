@@ -2,7 +2,7 @@
 import type { DataTableColumns } from 'naive-ui'
 import { useBoolean } from '@/hooks'
 import { getConstitutionTypePage, modifyConstitutionTypeStatus, removeConstitutionType } from '@/service/api/wisdom'
-import { NButton, NPopconfirm, NSpace, NSwitch, NTag } from 'naive-ui'
+import { NButton, NPopconfirm, NSpace, NSwitch } from 'naive-ui'
 import TypeModal from './components/TypeModal.vue'
 
 const modalRef = ref()

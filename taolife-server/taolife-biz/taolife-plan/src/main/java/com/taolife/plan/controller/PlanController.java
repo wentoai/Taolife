@@ -2,26 +2,29 @@ package com.taolife.plan.controller;
 
 import com.taolife.common.exception.ExceptionResult;
 import com.taolife.common.security.UserContext;
+import com.taolife.common.utils.PageResult;
 import com.taolife.plan.param.GeneratePlanParam;
-import com.taolife.plan.param.PlanQueryParam;
 import com.taolife.plan.param.PlanFeedbackParam;
-import com.taolife.plan.service.IPlanService;
+import com.taolife.plan.param.PlanQueryParam;
 import com.taolife.plan.service.IPlanGenerationService;
+import com.taolife.plan.service.IPlanService;
 import com.taolife.plan.vo.GeneratePlanVO;
 import com.taolife.plan.vo.GenerationStatusVO;
 import com.taolife.plan.vo.PlanDetailVO;
 import com.taolife.plan.vo.PlanHistoryVO;
 import com.taolife.plan.vo.PlanSummaryVO;
-import com.taolife.common.utils.PageResult;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.*;
-
-import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 健康方案控制器
- * 处理用户健康方案相关的HTTP请求
+ * 健康方案控制器 处理用户健康方案相关的HTTP请求
  *
  * @author 文二
  * @date 2026-04-06
@@ -36,8 +39,7 @@ public class PlanController {
     private final IPlanGenerationService planGenerationService;
 
     /**
-     * 获取养生方案
-     * 根据当前登录用户查询最新的养生方案
+     * 获取养生方案 根据当前登录用户查询最新的养生方案
      *
      * @return 养生方案摘要
      */
@@ -49,8 +51,7 @@ public class PlanController {
     }
 
     /**
-     * 获取方案详情
-     * 根据方案ID获取方案详细信息
+     * 获取方案详情 根据方案ID获取方案详细信息
      *
      * @param id 方案ID
      * @return 方案详情
@@ -62,8 +63,7 @@ public class PlanController {
     }
 
     /**
-     * 分页查询方案历史
-     * 分页查询当前登录用户的方案历史记录
+     * 分页查询方案历史 分页查询当前登录用户的方案历史记录
      *
      * @param param 查询参数
      * @return 分页结果
@@ -76,8 +76,7 @@ public class PlanController {
     }
 
     /**
-     * 提交方案生成请求（异步）
-     * 根据用户体质、季节、偏好等信息生成个性化养生方案
+     * 提交方案生成请求（异步） 根据用户体质、季节、偏好等信息生成个性化养生方案
      *
      * @return 生成结果信息
      */
@@ -90,8 +89,7 @@ public class PlanController {
     }
 
     /**
-     * 查询生成任务状态
-     * 根据任务ID查询方案生成的进度和状态
+     * 查询生成任务状态 根据任务ID查询方案生成的进度和状态
      *
      * @param taskId 任务ID
      * @return 生成状态
@@ -105,8 +103,7 @@ public class PlanController {
     }
 
     /**
-     * 提交反馈
-     * 统一处理方案反馈和调整效果反馈
+     * 提交反馈 统一处理方案反馈和调整效果反馈
      *
      * @param param 反馈参数（通过feedbackType区分反馈类型：1-方案反馈，2-调整效果反馈）
      * @return 操作结果

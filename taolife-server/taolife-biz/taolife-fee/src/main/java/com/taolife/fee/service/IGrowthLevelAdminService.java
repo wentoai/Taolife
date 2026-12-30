@@ -39,7 +39,7 @@ public interface IGrowthLevelAdminService {
     /**
      * 修改成长等级信息
      *
-     * @param id    等级ID
+     * @param id 等级ID
      * @param param 保存参数
      */
     void modifyGrowthLevelInfo(String id, GrowthLevelSaveParam param);
@@ -47,7 +47,7 @@ public interface IGrowthLevelAdminService {
     /**
      * 修改成长等级状态
      *
-     * @param id        等级ID
+     * @param id 等级ID
      * @param isEnabled 是否启用：0-否，1-是
      */
     void modifyGrowthLevelStatus(String id, Integer isEnabled);

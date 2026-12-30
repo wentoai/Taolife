@@ -3,14 +3,11 @@ package com.taolife.aichat.entity;
 import com.mybatisflex.annotation.Id;
 import com.mybatisflex.annotation.KeyType;
 import com.mybatisflex.annotation.Table;
-import lombok.Data;
-
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import lombok.Data;
 
-/**
- * 场景-模型关联实体（负载均衡）
- */
+/** 场景-模型关联实体（负载均衡） */
 @Data
 @Table("tl_ai_scene_model")
 public class AiSceneModel implements Serializable {

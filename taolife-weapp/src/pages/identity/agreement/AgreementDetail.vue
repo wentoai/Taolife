@@ -27,9 +27,12 @@ const { contentPaddingTop } = usePageLayout()
 const pageTitle = ref('详情')
 let docCode = ''
 
-const { data: doc, isLoading: loading, loadFailed, load: loadDocument } = useDetailLoader<{ title: string; content: string; version: number }>(
-  () => getAgreementByCode(docCode)
-)
+const {
+  data: doc,
+  isLoading: loading,
+  loadFailed,
+  load: loadDocument,
+} = useDetailLoader<{ title: string; content: string; version: number }>(() => getAgreementByCode(docCode))
 
 onLoad((options) => {
   docCode = options?.code || ''

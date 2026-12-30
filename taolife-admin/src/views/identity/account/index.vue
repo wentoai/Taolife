@@ -9,7 +9,7 @@ import MemberLevelModal from './components/MemberLevelModal.vue'
 const { bool: loading, setTrue: startLoading, setFalse: endLoading } = useBoolean(false)
 
 const genderMap: Record<number, string> = { 0: '未知', 1: '男', 2: '女' }
-const memberLevelMap: Record<number, { label: string, type: string }> = {
+const memberLevelMap: Record<number, { label: string, type: NaiveUI.ThemeColor }> = {
   0: { label: '普通用户', type: 'default' },
   1: { label: '月卡会员', type: 'warning' },
   2: { label: '年卡会员', type: 'warning' },
@@ -30,7 +30,7 @@ const memberLevelOptions = [
   { label: '终身会员', value: 3 },
 ]
 
-async function handleModifyStatus(id: string, isDisabled: number) {
+async function handleModifyStatus(id: string, isDisabled: 0 | 1) {
   await modifyAccountStatus({ id, isDisabled })
   window.$message.success(isDisabled === 0 ? '启用成功' : '禁用成功')
   getList()
@@ -42,7 +42,7 @@ const columns: DataTableColumns<Entity.AccountVO> = [
     key: 'avatarUrl',
     width: 60,
     render: row => row.avatarUrl
-      ? <NImage width={40} height={40} src={row.avatarUrl} round />
+      ? <NImage width={40} height={40} src={row.avatarUrl} style="border-radius: 50%" />
       : <div class="w40px h40px rounded-full bg-gray-200" />,
   },
   { title: '昵称', key: 'nickname', width: 100, ellipsis: { tooltip: true } },
@@ -60,7 +60,7 @@ const columns: DataTableColumns<Entity.AccountVO> = [
     width: 100,
     render: (row) => {
       const item = memberLevelMap[row.memberLevel ?? 0]
-      return item ? <NTag type={item.type as any} size="small">{item.label}</NTag> : '-'
+      return item ? <NTag type={item.type} size="small">{item.label}</NTag> : '-'
     },
   },
   { title: '会员到期', key: 'memberExpireTime', width: 170, ellipsis: { tooltip: true } },
@@ -80,15 +80,15 @@ const columns: DataTableColumns<Entity.AccountVO> = [
     render: (row) => {
       return (
         <NSpace justify="center" size="small">
-          <NButton size="small" onClick={() => detailDrawerRef.value?.open(row.id!)}>
+          <NButton size="small" onClick={() => detailDrawerRef.value?.open(row.id ?? '')}>
             详情
           </NButton>
-          <NButton size="small" onClick={() => memberLevelModalRef.value?.openModal(row.id!)}>
+          <NButton size="small" onClick={() => memberLevelModalRef.value?.openModal(row.id ?? '')}>
             会员等级
           </NButton>
           {row.isDisabled === 0
-            ? <NButton size="small" type="warning" onClick={() => handleModifyStatus(row.id!, 1)}>禁用</NButton>
-            : <NButton size="small" type="info" onClick={() => handleModifyStatus(row.id!, 0)}>启用</NButton>
+            ? <NButton size="small" type="warning" onClick={() => handleModifyStatus(row.id ?? '', 1)}>禁用</NButton>
+            : <NButton size="small" type="info" onClick={() => handleModifyStatus(row.id ?? '', 0)}>启用</NButton>
           }
         </NSpace>
       )
@@ -156,15 +156,18 @@ onMounted(() => {
             />
           </n-form-item>
           <n-form-item label="注册时间" path="dateRange">
-            <n-date-picker
-              v-model:value="searchModel.dateRange"
-              type="daterange"
-              clearable
-              style="width: 240px"
-            />
+            <n-date-picker v-model:value="searchModel.dateRange" type="daterange" clearable style="width: 240px" />
           </n-form-item>
           <n-flex class="ml-auto">
-            <NButton type="primary" @click="() => { currentPage = 1; getList() }">
+            <NButton
+              type="primary"
+              @click="
+                () => {
+                  currentPage = 1
+                  getList()
+                }
+              "
+            >
               <template #icon>
                 <icon-park-outline-search />
               </template>
@@ -182,11 +185,14 @@ onMounted(() => {
     </n-card>
 
     <n-card>
-      <template #header>
-        小程序用户
-      </template>
+      <template #header> 小程序用户 </template>
       <NSpace vertical>
-        <n-data-table :columns="columns" :data="listData" :loading="loading" :row-key="(row: Entity.AccountVO) => row.id" />
+        <n-data-table
+          :columns="columns"
+          :data="listData"
+          :loading="loading"
+          :row-key="(row: Entity.AccountVO) => row.id"
+        />
         <Pagination :count="count" @change="changePage" />
       </NSpace>
     </n-card>

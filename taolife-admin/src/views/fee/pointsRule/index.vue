@@ -92,7 +92,7 @@ const columns: DataTableColumns<Entity.PointsRule> = [
           checked-value={1}
           unchecked-value={0}
           onUpdateValue={(value: 0 | 1) =>
-            handleUpdateStatus(value, row.id!)}
+            handleUpdateStatus(value, row.id ?? '')}
         >
           {{ checked: () => '启用', unchecked: () => '禁用' }}
         </NSwitch>

@@ -24,13 +24,7 @@
           </view>
 
           <view class="action-area">
-            <button
-              class="btn-cancel"
-              :disabled="!status.canCancel"
-              @click="handleCancel"
-            >
-              申请注销
-            </button>
+            <button class="btn-cancel" :disabled="!status.canCancel" @click="handleCancel">申请注销</button>
           </view>
         </template>
 
@@ -40,8 +34,7 @@
             <view class="pending-icon i-solar:clock-circle-outline" />
             <text class="pending-title">注销申请已提交</text>
             <text class="pending-desc">
-              你的账号将于 {{ formatDate(status.cancellationSchedule) }} 被注销。
-              在此之前你可以随时撤回申请。
+              你的账号将于 {{ formatDate(status.cancellationSchedule) }} 被注销。 在此之前你可以随时撤回申请。
             </text>
           </view>
           <view class="action-area">
@@ -71,12 +64,16 @@ import { getCancelStatus, requestCancel, revokeCancel } from '@/api/identity/acc
 import type { CancelCheckVO } from '@/api/identity/account'
 import { usePageLayout } from '@/composables/usePageLayout'
 import { useDetailLoader } from '@/composables/useDetailLoader'
+import { getErrorMessage } from '@/utils/error'
 
 const { contentPaddingTop } = usePageLayout()
 
-const { data: status, isLoading: loading, loadFailed, load: loadStatus } = useDetailLoader<CancelCheckVO>(
-  () => getCancelStatus()
-)
+const {
+  data: status,
+  isLoading: loading,
+  loadFailed,
+  load: loadStatus,
+} = useDetailLoader<CancelCheckVO>(() => getCancelStatus())
 
 const formatDate = (dateStr: string | null): string => {
   if (!dateStr) return '-'
@@ -97,9 +94,9 @@ const handleCancel = () => {
           uni.hideLoading()
           uni.showToast({ title: '申请已提交', icon: 'success' })
           loadStatus()
-        } catch (e: any) {
+        } catch (e) {
           uni.hideLoading()
-          uni.showToast({ title: e.message || '提交失败', icon: 'none' })
+          uni.showToast({ title: getErrorMessage(e, '提交失败'), icon: 'none' })
         }
       }
     },
@@ -118,9 +115,9 @@ const handleRevoke = () => {
           uni.hideLoading()
           uni.showToast({ title: '已撤回', icon: 'success' })
           loadStatus()
-        } catch (e: any) {
+        } catch (e) {
           uni.hideLoading()
-          uni.showToast({ title: e.message || '撤回失败', icon: 'none' })
+          uni.showToast({ title: getErrorMessage(e, '撤回失败'), icon: 'none' })
         }
       }
     },
@@ -166,13 +163,13 @@ onMounted(() => loadStatus())
 .block-card {
   margin: 0 $tf-space-4 $tf-space-4;
   padding: $tf-space-4;
-  background: #FEF3C7;
+  background: #fef3c7;
   border-radius: $tf-radius-lg;
 }
 
 .block-text {
   font-size: $tf-text-md;
-  color: #D97706;
+  color: #d97706;
 }
 
 .action-area {
@@ -184,7 +181,7 @@ onMounted(() => loadStatus())
   width: 100%;
   height: 88rpx;
   line-height: 88rpx;
-  background: #EF4444;
+  background: #ef4444;
   color: #fff;
   font-size: $tf-text-md;
   font-weight: 600;
@@ -221,7 +218,7 @@ onMounted(() => loadStatus())
 
 .pending-icon {
   font-size: 80rpx;
-  color: #F59E0B;
+  color: #f59e0b;
   margin-bottom: $tf-space-4;
 }
 

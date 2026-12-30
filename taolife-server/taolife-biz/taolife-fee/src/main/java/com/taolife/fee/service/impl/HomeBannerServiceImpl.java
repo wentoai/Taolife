@@ -8,17 +8,16 @@ import com.taolife.common.utils.CosStsUtil;
 import com.taolife.common.utils.PageResult;
 import com.taolife.fee.entity.HomeBanner;
 import com.taolife.fee.mapper.HomeBannerMapper;
-import com.taolife.fee.service.IHomeBannerService;
 import com.taolife.fee.param.BannerPageAdminParam;
 import com.taolife.fee.param.BannerSaveAdminParam;
+import com.taolife.fee.service.IHomeBannerService;
 import com.taolife.fee.vo.BannerAdminVO;
 import com.taolife.fee.vo.HomeBannerVO;
+import java.util.List;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * 首页轮播Service实现类
@@ -42,9 +41,7 @@ public class HomeBannerServiceImpl implements IHomeBannerService {
     @Override
     public List<HomeBannerVO> getEnabledBanners() {
         List<HomeBanner> banners = homeBannerMapper.selectEnabledBanners();
-        return banners.stream()
-                .map(this::convertToVO)
-                .collect(Collectors.toList());
+        return banners.stream().map(this::convertToVO).collect(Collectors.toList());
     }
 
     /**
@@ -56,9 +53,8 @@ public class HomeBannerServiceImpl implements IHomeBannerService {
     @Override
     public PageResult<BannerAdminVO> getBannerPage(BannerPageAdminParam param) {
         Page<HomeBanner> page = homeBannerMapper.selectPageByParam(param);
-        List<BannerAdminVO> voList = page.getRecords().stream()
-                .map(this::convertToAdminVO)
-                .collect(Collectors.toList());
+        List<BannerAdminVO> voList =
+                page.getRecords().stream().map(this::convertToAdminVO).collect(Collectors.toList());
         return new PageResult<>(voList, param.getPageNo(), param.getPageSize(), page.getTotalRow());
     }
 
@@ -124,7 +120,7 @@ public class HomeBannerServiceImpl implements IHomeBannerService {
     /**
      * 修改轮播状态（启用/禁用）
      *
-     * @param id     轮播ID
+     * @param id 轮播ID
      * @param status 状态（0：禁用，1：启用）
      */
     @Override
@@ -138,9 +134,7 @@ public class HomeBannerServiceImpl implements IHomeBannerService {
         homeBannerMapper.update(banner);
     }
 
-    /**
-     * 参数复制到实体
-     */
+    /** 参数复制到实体 */
     private void copyParamToEntity(BannerSaveAdminParam param, HomeBanner banner) {
         if (param.getId() != null) {
             banner.setId(param.getId());
@@ -154,9 +148,7 @@ public class HomeBannerServiceImpl implements IHomeBannerService {
         banner.setStatus(param.getStatus());
     }
 
-    /**
-     * 实体转用户端VO
-     */
+    /** 实体转用户端VO */
     private HomeBannerVO convertToVO(HomeBanner banner) {
         HomeBannerVO vo = new HomeBannerVO();
         vo.setId(banner.getId());
@@ -168,9 +160,7 @@ public class HomeBannerServiceImpl implements IHomeBannerService {
         return vo;
     }
 
-    /**
-     * 实体转管理端VO
-     */
+    /** 实体转管理端VO */
     private BannerAdminVO convertToAdminVO(HomeBanner banner) {
         BannerAdminVO vo = new BannerAdminVO();
         vo.setId(banner.getId());

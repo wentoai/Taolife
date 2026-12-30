@@ -1,25 +1,24 @@
 package com.taolife.fee.service.impl;
 
-import tools.jackson.databind.ObjectMapper;
 import com.taolife.common.exception.BusinessException;
 import com.taolife.common.exception.ExceptionCode;
 import com.taolife.fee.entity.MemberPlan;
 import com.taolife.fee.mapper.MemberPlanMapper;
-import com.taolife.fee.service.IMemberService;
 import com.taolife.fee.service.IMemberGrowthService;
+import com.taolife.fee.service.IMemberService;
 import com.taolife.fee.vo.MemberGrowthStatusVO;
 import com.taolife.fee.vo.MemberStatusVO;
 import com.taolife.identity.entity.Account;
 import com.taolife.identity.mapper.AccountMapper;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.stereotype.Service;
-
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.stereotype.Service;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * 会员服务实现
@@ -42,8 +41,7 @@ public class MemberServiceImpl implements IMemberService {
     private static final Duration MEMBER_STATUS_CACHE_TTL = Duration.ofMinutes(5);
 
     /**
-     * 获取用户会员状态
-     * 支持 Redis 缓存读取/写入；计算剩余天数、AI配额、成长等级权益叠加
+     * 获取用户会员状态 支持 Redis 缓存读取/写入；计算剩余天数、AI配额、成长等级权益叠加
      *
      * @param accountId 用户账号ID
      * @return 会员状态信息

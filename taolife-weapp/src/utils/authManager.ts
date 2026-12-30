@@ -11,14 +11,16 @@ import type { ExceptionResult } from '@/types'
 
 // ──── 内部 API 请求（uni.request 直调，避免依赖 request.ts） ────
 
-const apiRequest = <T>(url: string, method: 'GET' | 'POST', data?: any): Promise<T> => {
+const apiRequest = <T>(url: string, method: 'GET' | 'POST', data?: unknown): Promise<T> => {
   const header: Record<string, string> = { 'Content-Type': 'application/json' }
   const token = getToken()
   if (token) header['Authorization'] = `Bearer ${token}`
   return new Promise((resolve, reject) => {
     uni.request({
       url: url.startsWith('http') ? url : BASE_URL + url,
-      method, data, header,
+      method,
+      data: data as UniApp.RequestOptions['data'],
+      header,
       timeout: 15000,
       success: (res) => {
         if (res.statusCode === 200) {

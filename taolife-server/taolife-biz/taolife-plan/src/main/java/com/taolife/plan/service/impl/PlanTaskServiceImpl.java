@@ -4,32 +4,30 @@ import com.mybatisflex.core.paginate.Page;
 import com.taolife.common.exception.BusinessException;
 import com.taolife.common.exception.ExceptionCode;
 import com.taolife.common.utils.PageResult;
-import com.taolife.plan.entity.UserPlan;
+import com.taolife.fee.service.IPointsRuleService;
+import com.taolife.fee.service.IPointsService;
 import com.taolife.plan.entity.PlanTask;
-import com.taolife.plan.mapper.UserPlanMapper;
+import com.taolife.plan.entity.UserPlan;
 import com.taolife.plan.mapper.PlanTaskMapper;
+import com.taolife.plan.mapper.UserPlanMapper;
 import com.taolife.plan.param.PlanTaskQueryParam;
 import com.taolife.plan.param.TaskCompleteParam;
 import com.taolife.plan.service.IPlanTaskService;
-import com.taolife.fee.service.IPointsService;
-import com.taolife.fee.service.IPointsRuleService;
 import com.taolife.plan.vo.PlanTaskDetailVO;
 import com.taolife.plan.vo.PlanTaskListVO;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 方案任务服务实现类
- * 实现方案任务管理的具体业务逻辑
+ * 方案任务服务实现类 实现方案任务管理的具体业务逻辑
  *
  * @author 文二
  * @date 2026-04-06
@@ -47,8 +45,7 @@ public class PlanTaskServiceImpl implements IPlanTaskService {
     private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     /**
-     * 分页查询任务列表
-     * 根据用户方案ID分页查询任务信息列表
+     * 分页查询任务列表 根据用户方案ID分页查询任务信息列表
      *
      * @param userPlanId 用户方案ID
      * @param param 查询参数
@@ -62,9 +59,7 @@ public class PlanTaskServiceImpl implements IPlanTaskService {
         // 转换为VO列表
         List<PlanTaskListVO> voList;
         if (page.getRecords() != null) {
-            voList = page.getRecords().stream()
-                .map(this::convertToListVO)
-                .collect(Collectors.toList());
+            voList = page.getRecords().stream().map(this::convertToListVO).collect(Collectors.toList());
         } else {
             voList = Collections.emptyList();
         }
@@ -73,8 +68,7 @@ public class PlanTaskServiceImpl implements IPlanTaskService {
     }
 
     /**
-     * 获取任务详情
-     * 根据任务ID查询任务详情，如果任务不存在则抛出业务异常
+     * 获取任务详情 根据任务ID查询任务详情，如果任务不存在则抛出业务异常
      *
      * @param id 任务ID
      * @return 任务详情
@@ -93,8 +87,7 @@ public class PlanTaskServiceImpl implements IPlanTaskService {
     }
 
     /**
-     * 完成任务
-     * 标记任务为已完成状态，并奖励积分
+     * 完成任务 标记任务为已完成状态，并奖励积分
      *
      * @param accountId 账号ID
      * @param param 完成任务参数
@@ -134,8 +127,7 @@ public class PlanTaskServiceImpl implements IPlanTaskService {
     }
 
     /**
-     * 跳过任务
-     * 标记任务为已跳过状态
+     * 跳过任务 标记任务为已跳过状态
      *
      * @param accountId 账号ID
      * @param id 任务ID
@@ -170,7 +162,7 @@ public class PlanTaskServiceImpl implements IPlanTaskService {
      * 查询指定方案某天的任务列表（用于任务汇总统计）
      *
      * @param userPlanId 用户方案ID
-     * @param date       查询日期
+     * @param date 查询日期
      * @return 该日期下的任务列表
      */
     @Override

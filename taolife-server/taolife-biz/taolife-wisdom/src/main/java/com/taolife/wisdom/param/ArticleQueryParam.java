@@ -5,8 +5,7 @@ import jakarta.validation.constraints.Min;
 import lombok.Data;
 
 /**
- * 文章查询参数
- * 用于分页查询文章列表
+ * 文章查询参数 用于分页查询文章列表
  *
  * @author 文二
  * @date 2026-03-21

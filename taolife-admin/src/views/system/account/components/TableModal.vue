@@ -24,7 +24,7 @@ const formDefault: Entity.UserSaveParam = {
   phone: '',
   email: '',
   avatarUrl: '',
-  roleId: undefined,
+  roleId: '',
 }
 const formModel = ref<Entity.UserSaveParam>({ ...formDefault })
 
@@ -40,7 +40,7 @@ const modalTitle = computed(() => {
   return `${titleMap[modalType.value]}${modalName}`
 })
 
-const roleOptions = ref<{ label: string, value: string }[]>([])
+const roleOptions = ref<{ label: string; value: string }[]>([])
 async function loadRoleList() {
   const { data } = await getSysRoleList()
   roleOptions.value = (data || []).map((item: Entity.Role) => ({ label: item.roleName ?? '', value: item.id ?? '' }))
@@ -64,7 +64,7 @@ async function openModal(type: ModalType = 'add', data?: Entity.User) {
         phone: data.phone ?? '',
         email: data.email ?? '',
         avatarUrl: data.avatarUrl ?? '',
-        roleId: data.roleId,
+        roleId: data.roleId ?? '',
       }
       editingId.value = data.id ?? ''
     },
@@ -76,7 +76,7 @@ async function openModal(type: ModalType = 'add', data?: Entity.User) {
         phone: data.phone ?? '',
         email: data.email ?? '',
         avatarUrl: data.avatarUrl ?? '',
-        roleId: data.roleId,
+        roleId: data.roleId ?? '',
       }
       editingId.value = data.id ?? ''
     },
@@ -160,7 +160,12 @@ const rules = {
           <n-input v-model:value="formModel.username" placeholder="请输入用户名" />
         </n-form-item-grid-item>
         <n-form-item-grid-item v-if="modalType === 'add'" :span="1" label="密码" path="password">
-          <n-input v-model:value="formModel.password" type="password" show-password-on="click" placeholder="请输入密码" />
+          <n-input
+            v-model:value="formModel.password"
+            type="password"
+            show-password-on="click"
+            placeholder="请输入密码"
+          />
         </n-form-item-grid-item>
         <n-form-item-grid-item :span="1" label="真实姓名" path="realName">
           <n-input v-model:value="formModel.realName" placeholder="请输入真实姓名" />

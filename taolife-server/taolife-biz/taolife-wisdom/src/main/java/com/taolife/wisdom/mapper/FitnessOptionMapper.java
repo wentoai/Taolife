@@ -3,9 +3,8 @@ package com.taolife.wisdom.mapper;
 import com.mybatisflex.core.BaseMapper;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.taolife.wisdom.entity.FitnessOption;
-import org.apache.ibatis.annotations.Mapper;
-
 import java.util.List;
+import org.apache.ibatis.annotations.Mapper;
 
 /**
  * 体质问卷选项Mapper接口
@@ -23,11 +22,10 @@ public interface FitnessOptionMapper extends BaseMapper<FitnessOption> {
      * @return 选项列表
      */
     default List<FitnessOption> selectByQuestionId(String questionId) {
-        return selectListByQuery(
-            QueryWrapper.create()
-                .where(FitnessOption::getQuestionId).eq(questionId)
-                .orderBy(FitnessOption::getOptionNo, true)
-        );
+        return selectListByQuery(QueryWrapper.create()
+                .where(FitnessOption::getQuestionId)
+                .eq(questionId)
+                .orderBy(FitnessOption::getOptionNo, true));
     }
 
     /**
@@ -37,11 +35,10 @@ public interface FitnessOptionMapper extends BaseMapper<FitnessOption> {
      * @return 选项列表
      */
     default List<FitnessOption> selectByQuestionIds(List<String> questionIds) {
-        return selectListByQuery(
-            QueryWrapper.create()
-                .where(FitnessOption::getQuestionId).in(questionIds)
+        return selectListByQuery(QueryWrapper.create()
+                .where(FitnessOption::getQuestionId)
+                .in(questionIds)
                 .orderBy(FitnessOption::getQuestionId, true)
-                .orderBy(FitnessOption::getOptionNo, true)
-        );
+                .orderBy(FitnessOption::getOptionNo, true));
     }
 }

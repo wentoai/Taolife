@@ -1,15 +1,12 @@
 package com.taolife.common.config;
 
+import com.taolife.common.properties.CosProperties;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.taolife.common.properties.CosProperties;
-
-/**
- * COS自动配置类
- */
+/** COS自动配置类 */
 @Configuration
 @EnableConfigurationProperties(CosProperties.class)
 public class CosAutoConfig {

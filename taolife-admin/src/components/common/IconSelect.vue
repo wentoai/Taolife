@@ -24,9 +24,9 @@ async function fetchIconList(name: string): Promise<IconList> {
 }
 
 // 获取所有图标库数据
-async function fetchIconAllList(nameList: string[]) {
+async function fetchIconAllList(prefixes: string[]) {
   // 并行请求所有图标列表
-  const targets = await Promise.all(nameList.map(fetchIconList))
+  const targets = await Promise.all(prefixes.map(fetchIconList))
 
   // 处理每个返回的图标数据
   const iconList = targets.map((item) => {

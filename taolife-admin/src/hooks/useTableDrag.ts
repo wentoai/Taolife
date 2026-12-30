@@ -14,10 +14,10 @@ export function useTableDrag<T = unknown>(params: {
     animation: 150,
     handle: '.drag-handle',
     onEnd: (event) => {
-      const { oldIndex, newIndex } = event
-      const start = Math.min(oldIndex!, newIndex!)
-      const end = Math.max(oldIndex!, newIndex!) - start + 1
-      const changedRows = [...params.data.value].splice(start, end)
+      const { oldIndex = 0, newIndex = 0 } = event
+      const from = Math.min(oldIndex, newIndex)
+      const end = Math.max(oldIndex, newIndex) - from + 1
+      const changedRows = [...params.data.value].splice(from, end)
       params.onRowDrag(unref([...changedRows]))
     },
   })
@@ -32,7 +32,7 @@ export function useTableDrag<T = unknown>(params: {
   watchOnce(
     () => tableBodyRef.value,
     (el) => {
-      el && start()
+      if (el) start()
     },
   )
 }

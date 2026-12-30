@@ -1,24 +1,20 @@
 package com.taolife.common.utils;
 
-import lombok.extern.slf4j.Slf4j;
-
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
+import java.security.SecureRandom;
+import java.util.Base64;
 import javax.crypto.Cipher;
 import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
-import java.nio.ByteBuffer;
-import java.nio.charset.StandardCharsets;
-import java.security.SecureRandom;
-import java.util.Base64;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * AES-256-GCM 加密解密工具
- * <p>
- * AES-256-GCM 是现代认证加密标准：
- * - 256位密钥，安全性高
- * - GCM模式提供密文完整性验证
- * - 每次加密使用随机IV，防止密文分析
+ *
+ * <p>AES-256-GCM 是现代认证加密标准： - 256位密钥，安全性高 - GCM模式提供密文完整性验证 - 每次加密使用随机IV，防止密文分析
  *
  * @author 文二
  * @date 2026-04-14
@@ -35,8 +31,7 @@ public class AesEncryptionUtil {
     private static volatile byte[] ENCRYPTION_KEY;
 
     /**
-     * 初始化加密密钥
-     * 从环境变量 TAOLIFE_ENCRYPTION_KEY 获取，32字节Base64解码后为256位
+     * 初始化加密密钥 从环境变量 TAOLIFE_ENCRYPTION_KEY 获取，32字节Base64解码后为256位
      *
      * @param encodedKey Base64编码的32字节密钥
      */
@@ -50,9 +45,7 @@ public class AesEncryptionUtil {
         }
     }
 
-    /**
-     * 获取加密密钥字节数组
-     */
+    /** 获取加密密钥字节数组 */
     private static byte[] getKey() {
         if (ENCRYPTION_KEY == null) {
             // 尝试从环境变量加载
@@ -68,9 +61,8 @@ public class AesEncryptionUtil {
 
     /**
      * 加密明文
-     * <p>
-     * 返回格式：Base64(IV || 密文 || 认证标签)
-     * 每次调用使用随机IV，相同明文产生不同密文
+     *
+     * <p>返回格式：Base64(IV || 密文 || 认证标签) 每次调用使用随机IV，相同明文产生不同密文
      *
      * @param plaintext 待加密的明文
      * @return Base64编码的密文（包含IV）
@@ -138,16 +130,12 @@ public class AesEncryptionUtil {
         }
     }
 
-    /**
-     * 检查是否已配置加密密钥
-     */
+    /** 检查是否已配置加密密钥 */
     public static boolean isKeyConfigured() {
         return ENCRYPTION_KEY != null;
     }
 
-    /**
-     * 生成随机IV
-     */
+    /** 生成随机IV */
     private static byte[] generateIv() {
         byte[] iv = new byte[GCM_IV_LENGTH];
         new SecureRandom().nextBytes(iv);
@@ -156,10 +144,9 @@ public class AesEncryptionUtil {
 
     /**
      * 生成一个新的加密密钥（用于初始化配置）
-     * <p>
-     * 使用示例：
-     * String newKey = Base64.getEncoder().encodeToString(AesEncryptionUtil.generateKey());
-     * // 将输出的密钥设置为环境变量 TAOLIFE_ENCRYPTION_KEY
+     *
+     * <p>使用示例： String newKey = Base64.getEncoder().encodeToString(AesEncryptionUtil.generateKey()); // 将输出的密钥设置为环境变量
+     * TAOLIFE_ENCRYPTION_KEY
      *
      * @return 32字节的随机密钥
      */
@@ -174,9 +161,7 @@ public class AesEncryptionUtil {
         }
     }
 
-    /**
-     * 生成带Base64编码的新密钥（字符串形式，方便复制）
-     */
+    /** 生成带Base64编码的新密钥（字符串形式，方便复制） */
     public static String generateKeyAsBase64() {
         return Base64.getEncoder().encodeToString(generateKey());
     }

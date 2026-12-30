@@ -1,8 +1,8 @@
 <script setup lang="tsx">
 import type { DataTableColumns } from 'naive-ui'
 import { useBoolean } from '@/hooks'
-import { getGrowthLevelPage, modifyGrowthLevelStatus, removeGrowthLevel } from '@/service'
-import { NButton, NPopconfirm, NSpace, NSwitch, NTag } from 'naive-ui'
+import { getGrowthLevelPage, removeGrowthLevel } from '@/service'
+import { NButton, NPopconfirm, NSpace, NTag } from 'naive-ui'
 import GrowthLevelModal from './components/GrowthLevelModal.vue'
 
 const { bool: loading, setTrue: startLoading, setFalse: endLoading } = useBoolean(false)
@@ -17,14 +17,6 @@ async function handleDelete(id: string) {
   await removeGrowthLevel(id)
   window.$message.success('删除成功')
   getList()
-}
-
-async function handleUpdateStatus(value: 0 | 1, id: string) {
-  await modifyGrowthLevelStatus(id, value)
-  const index = listData.value.findIndex(item => item.id === id)
-  if (index > -1)
-    listData.value[index].isEnabled = value
-  window.$message.success(value === 1 ? '已启用' : '已禁用')
 }
 
 function changePage(page: number, size: number) {

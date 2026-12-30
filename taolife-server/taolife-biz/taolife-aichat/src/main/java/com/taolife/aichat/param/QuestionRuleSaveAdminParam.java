@@ -11,33 +11,21 @@ import lombok.Data;
 @Data
 public class QuestionRuleSaveAdminParam {
 
-    /**
-     * ID（修改时传入）
-     */
+    /** ID（修改时传入） */
     private String id;
 
-    /**
-     * 分类编码
-     */
+    /** 分类编码 */
     private String categoryCode;
 
-    /**
-     * 分类名称
-     */
+    /** 分类名称 */
     private String categoryName;
 
-    /**
-     * 关键词列表（逗号分隔）
-     */
+    /** 关键词列表（逗号分隔） */
     private String keywords;
 
-    /**
-     * 优先级
-     */
+    /** 优先级 */
     private Integer priority;
 
-    /**
-     * 是否启用：0-否，1-是
-     */
+    /** 是否启用：0-否，1-是 */
     private Integer isEnabled;
 }

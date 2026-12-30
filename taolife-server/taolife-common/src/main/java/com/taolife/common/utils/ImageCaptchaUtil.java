@@ -7,14 +7,10 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.util.Base64;
 import java.util.Random;
-
 import javax.imageio.ImageIO;
-
 import lombok.extern.slf4j.Slf4j;
 
-/**
- * 图形验证码生成器
- */
+/** 图形验证码生成器 */
 @Slf4j
 public class ImageCaptchaUtil {
     private static final int WIDTH = 120;
@@ -28,7 +24,7 @@ public class ImageCaptchaUtil {
 
     /**
      * 生成验证码图片
-     * 
+     *
      * @param code 验证码文本
      * @return base64编码的图片
      */
@@ -77,10 +73,8 @@ public class ImageCaptchaUtil {
     }
 
     private static Color getRandomColor(int fc, int bc) {
-        if (fc > 255)
-            fc = 255;
-        if (bc > 255)
-            bc = 255;
+        if (fc > 255) fc = 255;
+        if (bc > 255) bc = 255;
         int r = fc + random.nextInt(bc - fc);
         int g = fc + random.nextInt(bc - fc);
         int b = fc + random.nextInt(bc - fc);

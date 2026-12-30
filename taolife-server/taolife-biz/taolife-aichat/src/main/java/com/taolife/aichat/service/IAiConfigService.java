@@ -3,24 +3,16 @@ package com.taolife.aichat.service;
 import com.taolife.aicore.balance.ModelCandidate;
 import com.taolife.aicore.config.ChatConfigVO;
 import com.taolife.aicore.config.EmbeddingConfigVO;
-
 import java.util.List;
 import java.util.Map;
 
-/**
- * AI统一配置服务接口
- * 场景驱动的配置解析，支持多模型负载均衡
- */
+/** AI统一配置服务接口 场景驱动的配置解析，支持多模型负载均衡 */
 public interface IAiConfigService {
 
     // ========== 场景配置（核心）==========
 
     /**
-     * 根据场景编码获取Chat配置（含负载均衡选择）
-     * 1. 查找场景绑定的模型列表
-     * 2. 多模型时通过 ModelSelector 选择
-     * 3. 单模型时直接返回
-     * 4. 无场景配置时降级为默认provider+默认model
+     * 根据场景编码获取Chat配置（含负载均衡选择） 1. 查找场景绑定的模型列表 2. 多模型时通过 ModelSelector 选择 3. 单模型时直接返回 4. 无场景配置时降级为默认provider+默认model
      *
      * @param sceneCode 场景编码
      * @return Chat配置（包含 fullUrl、vendorCode、model 等）
@@ -87,11 +79,10 @@ public interface IAiConfigService {
     String getCycleReportPrompt();
 
     /**
-     * 渲染提示词模板
-     * 将模板中的 ${key} 替换为对应的变量值
+     * 渲染提示词模板 将模板中的 ${key} 替换为对应的变量值
      *
      * @param templateCode 模板编码
-     * @param variables    模板变量
+     * @param variables 模板变量
      * @return 渲染后的文本
      */
     String renderPrompt(String templateCode, Map<String, Object> variables);
@@ -176,9 +167,7 @@ public interface IAiConfigService {
      */
     void evictChatConfig(String sceneCode);
 
-    /**
-     * 清除Embedding配置缓存
-     */
+    /** 清除Embedding配置缓存 */
     void evictEmbeddingConfig();
 
     /**
@@ -195,8 +184,6 @@ public interface IAiConfigService {
      */
     void evictSceneConfig(String sceneCode);
 
-    /**
-     * 清除所有AI配置缓存
-     */
+    /** 清除所有AI配置缓存 */
     void evictAllConfigCache();
 }

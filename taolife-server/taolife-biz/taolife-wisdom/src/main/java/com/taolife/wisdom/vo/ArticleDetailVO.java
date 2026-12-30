@@ -1,13 +1,11 @@
 package com.taolife.wisdom.vo;
 
-import lombok.Data;
-
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import lombok.Data;
 
 /**
- * 文章详情VO
- * 用于返回文章详细信息
+ * 文章详情VO 用于返回文章详细信息
  *
  * @author 文二
  * @date 2026-03-21

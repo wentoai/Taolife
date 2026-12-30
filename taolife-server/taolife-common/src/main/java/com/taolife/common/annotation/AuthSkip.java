@@ -1,11 +1,13 @@
 package com.taolife.common.annotation;
 
-import java.lang.annotation.*;
+import java.lang.annotation.Documented;
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
 
 /**
- * 跳过鉴权注解
- * 标记在Controller方法上，表示该接口不需要进行身份验证
- * 通常用于登录、注册、验证码等无需登录即可访问的接口
+ * 跳过鉴权注解 标记在Controller方法上，表示该接口不需要进行身份验证 通常用于登录、注册、验证码等无需登录即可访问的接口
  *
  * @author 文二
  * @date 2026-03-16
@@ -16,8 +18,7 @@ import java.lang.annotation.*;
 public @interface AuthSkip {
 
     /**
-     * 是否跳过认证
-     * 默认为true，设置为false时可忽略某些特殊验证
+     * 是否跳过认证 默认为true，设置为false时可忽略某些特殊验证
      *
      * @return 是否跳过认证
      */
@@ -31,8 +32,7 @@ public @interface AuthSkip {
     String reason() default "该接口无需登录即可访问";
 
     /**
-     * 标记该接口是否为登录接口
-     * 登录接口会在有有效token时拒绝重复登录
+     * 标记该接口是否为登录接口 登录接口会在有有效token时拒绝重复登录
      *
      * @return 是否为登录接口
      */

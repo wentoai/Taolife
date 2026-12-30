@@ -4,9 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * 智谱AI错误码枚举
- * 包含智谱AI官方全部HTTP状态码和业务错误码，使用官方错误描述
- * 每个错误码映射到系统内部的 {@link ExceptionCode}
+ * 智谱AI错误码枚举 包含智谱AI官方全部HTTP状态码和业务错误码，使用官方错误描述 每个错误码映射到系统内部的 {@link ExceptionCode}
  *
  * @author 文二
  * @date 2026-04-09
@@ -103,9 +101,7 @@ public enum ZhipuErrorCode {
         }
     }
 
-    /**
-     * HTTP 状态码构造函数
-     */
+    /** HTTP 状态码构造函数 */
     ZhipuErrorCode(int httpStatus, String message, ExceptionCode mappedCode) {
         this.httpStatus = httpStatus;
         this.code = null;
@@ -113,9 +109,7 @@ public enum ZhipuErrorCode {
         this.mappedCode = mappedCode;
     }
 
-    /**
-     * 业务错误码构造函数
-     */
+    /** 业务错误码构造函数 */
     ZhipuErrorCode(String code, String message, ExceptionCode mappedCode) {
         this.httpStatus = null;
         this.code = code;

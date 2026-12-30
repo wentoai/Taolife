@@ -1,14 +1,11 @@
 package com.taolife.identity.vo;
 
-import lombok.Data;
-
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import lombok.Data;
 
-/**
- * 用户偏好/健康档案聚合VO
- */
+/** 用户偏好/健康档案聚合VO */
 @Data
 public class UserPreferenceProfileVO {
 

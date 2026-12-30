@@ -3,8 +3,7 @@ package com.taolife.wisdom.param;
 import lombok.Data;
 
 /**
- * 运动项目保存参数
- * 用于创建和修改运动项目信息
+ * 运动项目保存参数 用于创建和修改运动项目信息
  *
  * @author 文二
  * @date 2026-04-12

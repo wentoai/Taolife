@@ -1,12 +1,8 @@
 package com.taolife.aicore.balance;
 
-
 import java.util.List;
 
-/**
- * 模型选择器接口
- * 从多个候选模型中选择一个可用的模型（负载均衡）
- */
+/** 模型选择器接口 从多个候选模型中选择一个可用的模型（负载均衡） */
 public interface ModelSelector {
 
     /**

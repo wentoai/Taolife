@@ -6,7 +6,6 @@ import com.taolife.aichat.param.AiRemoveParam;
 import com.taolife.aichat.param.AiStatusParam;
 import com.taolife.aichat.vo.AiProviderEndpointVO;
 import com.taolife.common.utils.PageResult;
-
 import java.util.List;
 
 /**
@@ -72,7 +71,7 @@ public interface IAiProviderEndpointService {
     /**
      * 根据厂商ID和端点类型获取端点
      *
-     * @param providerId   厂商ID
+     * @param providerId 厂商ID
      * @param endpointType 端点类型
      * @return 端点
      */

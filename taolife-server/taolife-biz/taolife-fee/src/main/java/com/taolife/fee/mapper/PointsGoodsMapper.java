@@ -4,9 +4,8 @@ import com.mybatisflex.core.BaseMapper;
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.taolife.fee.entity.PointsGoods;
-import org.apache.ibatis.annotations.Mapper;
-
 import java.util.List;
+import org.apache.ibatis.annotations.Mapper;
 
 /**
  * 积分商品Mapper接口
@@ -23,9 +22,8 @@ public interface PointsGoodsMapper extends BaseMapper<PointsGoods> {
      * @return 积分商品列表
      */
     default List<PointsGoods> selectEnabled() {
-        QueryWrapper wrapper = QueryWrapper.create()
-                .where(PointsGoods::getIsEnabled).eq(1)
-                .orderBy(PointsGoods::getSortOrder, true);
+        QueryWrapper wrapper =
+                QueryWrapper.create().where(PointsGoods::getIsEnabled).eq(1).orderBy(PointsGoods::getSortOrder, true);
         return selectListByQuery(wrapper);
     }
 

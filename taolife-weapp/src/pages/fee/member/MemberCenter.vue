@@ -5,7 +5,6 @@
     <TLLoading v-if="isLoading" :style="{ paddingTop: contentPaddingTop + 'px' }" />
 
     <view v-else class="content" :style="{ paddingTop: contentPaddingTop + 'px' }">
-
       <!-- Section 1: Hero Card -->
       <view class="hero-card">
         <view class="hero-bg-icon i-solar:crown-star-outline" />
@@ -26,12 +25,17 @@
         <!-- Growth progress (members only) -->
         <view v-if="isActiveMember && growthDetail" class="hero-growth-section">
           <view class="hero-growth-display">
-            <text class="hero-growth-num" :style="{ color: currentGrowthColor }">{{ growthDetail.growthValue ?? 0 }}</text>
+            <text class="hero-growth-num" :style="{ color: currentGrowthColor }">{{
+              growthDetail.growthValue ?? 0
+            }}</text>
             <text class="hero-growth-unit">成长值</text>
           </view>
           <view class="hero-progress" v-if="!isMaxLevel">
             <view class="hero-progress-bar">
-              <view class="hero-progress-fill" :style="{ width: progressWidth + '%', background: currentGrowthColor }" />
+              <view
+                class="hero-progress-fill"
+                :style="{ width: progressWidth + '%', background: currentGrowthColor }"
+              />
             </view>
             <text class="hero-progress-label">
               距离 <text :style="{ color: currentGrowthColor }">{{ nextGrowthLevel?.levelName }}</text> 还需
@@ -52,7 +56,9 @@
         <view v-if="memberStatus" class="hero-metrics">
           <view class="hero-metric-pill">
             <text class="i-solar:chat-round-dots-outline hero-metric-icon" />
-            <text class="hero-metric-text">AI {{ memberStatus.aiQuotaUsed ?? 0 }}/{{ memberStatus.aiQuotaTotal ?? 0 }}</text>
+            <text class="hero-metric-text"
+              >AI {{ memberStatus.aiQuotaUsed ?? 0 }}/{{ memberStatus.aiQuotaTotal ?? 0 }}</text
+            >
           </view>
           <view class="hero-metric-pill">
             <text class="i-solar:stars-outline hero-metric-icon" />
@@ -100,11 +106,15 @@
               <view class="plan-benefits">
                 <view class="benefit-item">
                   <view class="i-solar:chat-round-dots-outline benefit-icon" />
-                  <text class="benefit-text">AI每日{{ plan.aiDailyQuota === -1 ? '无限' : plan.aiDailyQuota + '次' }}</text>
+                  <text class="benefit-text"
+                    >AI每日{{ plan.aiDailyQuota === -1 ? '无限' : plan.aiDailyQuota + '次' }}</text
+                  >
                 </view>
                 <view class="benefit-item">
                   <view class="i-solar:document-text-outline benefit-icon" />
-                  <text class="benefit-text">同时{{ plan.maxActivePlans === -1 ? '无限' : plan.maxActivePlans + '个' }}方案</text>
+                  <text class="benefit-text"
+                    >同时{{ plan.maxActivePlans === -1 ? '无限' : plan.maxActivePlans + '个' }}方案</text
+                  >
                 </view>
                 <view v-if="plan.pointsMultiplier > 1" class="benefit-item">
                   <view class="i-solar:star-bold benefit-icon" />
@@ -124,7 +134,11 @@
       <!-- Fixed pay footer -->
       <view class="pay-footer" v-if="plans.length > 0">
         <button class="pay-btn" :disabled="!selectedPlan || paying" @tap="handlePay">
-          {{ paying ? '跳转支付...' : `¥${selectedPlan ? (selectedPlan.currentPrice / 100).toFixed(2) : '0.00'}  ${isActiveMember ? '立即续费' : '立即开通'}` }}
+          {{
+            paying
+              ? '跳转支付...'
+              : `¥${selectedPlan ? (selectedPlan.currentPrice / 100).toFixed(2) : '0.00'}  ${isActiveMember ? '立即续费' : '立即开通'}`
+          }}
         </button>
         <text class="pay-hint">开通前请阅读<text class="pay-link">《会员服务协议》</text></text>
       </view>
@@ -132,12 +146,18 @@
       <!-- Section 3: Growth Levels (members only) -->
       <view class="section" v-if="isActiveMember && growthDetail?.levels?.length">
         <view class="section-header">
-          <view class="section-line" :style="{ background: `linear-gradient(to right, transparent, ${selectedLevelColor}, transparent)` }" />
+          <view
+            class="section-line"
+            :style="{ background: `linear-gradient(to right, transparent, ${selectedLevelColor}, transparent)` }"
+          />
           <view class="section-tag" :style="{ color: selectedLevelColor, backgroundColor: `${selectedLevelColor}15` }">
             <text class="i-solar:star-bold section-tag-icon" :style="{ color: selectedLevelColor }" />
             <text>成长等级</text>
           </view>
-          <view class="section-line" :style="{ background: `linear-gradient(to right, transparent, ${selectedLevelColor}, transparent)` }" />
+          <view
+            class="section-line"
+            :style="{ background: `linear-gradient(to right, transparent, ${selectedLevelColor}, transparent)` }"
+          />
         </view>
         <scroll-view scroll-x :show-scrollbar="false" class="card-scroll">
           <view class="card-track">
@@ -147,13 +167,16 @@
               class="level-card"
               :class="{ active: idx === selectedLevelIndex }"
               :style="{
-                borderColor: idx === selectedLevelIndex ? (levelColors[item.level - 1] || levelColors[0]) : undefined,
-                backgroundColor: idx === selectedLevelIndex ? `${levelColors[item.level - 1] || levelColors[0]}08` : '#fff',
+                borderColor: idx === selectedLevelIndex ? levelColors[item.level - 1] || levelColors[0] : undefined,
+                backgroundColor:
+                  idx === selectedLevelIndex ? `${levelColors[item.level - 1] || levelColors[0]}08` : '#fff',
               }"
               @tap="onCardTap(idx)"
             >
               <view class="card-header">
-                <text class="card-level" :style="{ color: levelColors[item.level - 1] || levelColors[0] }">V{{ item.level }}</text>
+                <text class="card-level" :style="{ color: levelColors[item.level - 1] || levelColors[0] }"
+                  >V{{ item.level }}</text
+                >
               </view>
               <text class="card-name">{{ item.levelName }}</text>
               <view class="card-divider" :style="{ background: levelColors[item.level - 1] || levelColors[0] }" />
@@ -181,12 +204,18 @@
       <!-- Section 4: Selected Level Benefits (members only) -->
       <view class="section" v-if="isActiveMember && selectedLevel">
         <view class="section-header">
-          <view class="section-line" :style="{ background: `linear-gradient(to right, transparent, ${selectedLevelColor}, transparent)` }" />
+          <view
+            class="section-line"
+            :style="{ background: `linear-gradient(to right, transparent, ${selectedLevelColor}, transparent)` }"
+          />
           <view class="section-tag" :style="{ color: selectedLevelColor, backgroundColor: `${selectedLevelColor}15` }">
             <text class="i-solar:crown-line-outline section-tag-icon" :style="{ color: selectedLevelColor }" />
             <text>V{{ selectedLevel.level }} 专属权益</text>
           </view>
-          <view class="section-line" :style="{ background: `linear-gradient(to right, transparent, ${selectedLevelColor}, transparent)` }" />
+          <view
+            class="section-line"
+            :style="{ background: `linear-gradient(to right, transparent, ${selectedLevelColor}, transparent)` }"
+          />
         </view>
         <view class="benefits-grid">
           <view v-for="item in benefitItems" :key="item.label" class="benefit-card">
@@ -224,6 +253,7 @@ import { getMemberStatus, getGrowthDetail, getEnabledPlans } from '@/api/fee/mem
 import { createOrder, getOrderStatus } from '@/api/fee/order'
 import type { MemberStatusVO, GrowthDetailVO, GrowthLevelVO, MemberPlanVO } from '@/types/biz/fee/member'
 import { usePageLayout } from '@/composables/usePageLayout'
+import { getErrorMessage } from '@/utils/error'
 
 const { contentPaddingTop } = usePageLayout()
 
@@ -237,10 +267,7 @@ const selectedLevelIndex = ref(0)
 const paying = ref(false)
 
 // --- Colors ---
-const levelColors = [
-  '#B8865A', '#8E99A4', '#C9A84C', '#A0A8B0',
-  '#6BA8B8', '#B07DB8', '#C8807A', '#8B70B0', '#C07858',
-]
+const levelColors = ['#B8865A', '#8E99A4', '#C9A84C', '#A0A8B0', '#6BA8B8', '#B07DB8', '#C8807A', '#8B70B0', '#C07858']
 
 // --- Computed: Member ---
 const isActiveMember = computed(() => memberStatus.value?.isActiveMember ?? false)
@@ -259,7 +286,7 @@ const memberExpireText = computed(() => {
 
 const currentGrowthLevel = computed(() => {
   if (!growthDetail.value?.levels) return null
-  return growthDetail.value.levels.find(l => l.currentLevel) ?? null
+  return growthDetail.value.levels.find((l) => l.currentLevel) ?? null
 })
 
 const currentGrowthColor = computed(() => {
@@ -269,13 +296,13 @@ const currentGrowthColor = computed(() => {
 
 const nextGrowthLevel = computed<GrowthLevelVO | null>(() => {
   if (!growthDetail.value?.levels || !currentGrowthLevel.value) return null
-  const idx = growthDetail.value.levels.findIndex(l => l.currentLevel)
+  const idx = growthDetail.value.levels.findIndex((l) => l.currentLevel)
   return growthDetail.value.levels[idx + 1] ?? null
 })
 
 const isMaxLevel = computed(() => {
   if (!growthDetail.value?.levels || !currentGrowthLevel.value) return true
-  const idx = growthDetail.value.levels.findIndex(l => l.currentLevel)
+  const idx = growthDetail.value.levels.findIndex((l) => l.currentLevel)
   return idx >= growthDetail.value.levels.length - 1
 })
 
@@ -305,9 +332,24 @@ const selectedLevelColor = computed(() => {
 const benefitItems = computed(() => {
   if (!selectedLevel.value) return []
   return [
-    { label: 'AI额外配额', value: `+${selectedLevel.value.bonusAiQuota}次/天`, icon: 'i-solar:expressionless-square-outline', color: '#409EFF' },
-    { label: '积分倍率', value: `${selectedLevel.value.bonusPointsMultiplier}倍`, icon: 'i-solar:stars-outline', color: '#FFB800' },
-    { label: '商城折扣', value: `${(selectedLevel.value.bonusStoreDiscount * 10).toFixed(1)}折`, icon: 'i-solar:bag-4-outline', color: '#F56C6C' },
+    {
+      label: 'AI额外配额',
+      value: `+${selectedLevel.value.bonusAiQuota}次/天`,
+      icon: 'i-solar:expressionless-square-outline',
+      color: '#409EFF',
+    },
+    {
+      label: '积分倍率',
+      value: `${selectedLevel.value.bonusPointsMultiplier}倍`,
+      icon: 'i-solar:stars-outline',
+      color: '#FFB800',
+    },
+    {
+      label: '商城折扣',
+      value: `${(selectedLevel.value.bonusStoreDiscount * 10).toFixed(1)}折`,
+      icon: 'i-solar:bag-4-outline',
+      color: '#F56C6C',
+    },
     { label: '专属等级', value: selectedLevel.value.levelName, icon: 'i-solar:crown-outline', color: '#10B981' },
   ]
 })
@@ -326,7 +368,7 @@ const loadAllData = async () => {
     plans.value = planData ?? []
     if (plans.value.length > 0) selectedPlan.value = plans.value[0]
     if (growth?.levels?.length) {
-      const idx = growth.levels.findIndex(l => l.currentLevel)
+      const idx = growth.levels.findIndex((l) => l.currentLevel)
       selectedLevelIndex.value = idx >= 0 ? idx : 0
     }
   } finally {
@@ -361,7 +403,9 @@ const handlePay = async () => {
         package: orderData.packageStr,
         signType: orderData.signType as 'RSA',
         paySign: orderData.paySign,
-        success: () => { pollOrderStatus(orderData.orderNo) },
+        success: () => {
+          pollOrderStatus(orderData.orderNo)
+        },
         fail: (err) => {
           paying.value = false
           uni.showToast({
@@ -375,9 +419,9 @@ const handlePay = async () => {
       uni.showToast({ title: '订单创建成功（支付服务待配置）', icon: 'success' })
       setTimeout(() => loadAllData(), 1500)
     }
-  } catch (err: any) {
+  } catch (err) {
     paying.value = false
-    uni.showToast({ title: err?.data?.msg ?? '创建订单失败', icon: 'none' })
+    uni.showToast({ title: getErrorMessage(err, '创建订单失败'), icon: 'none' })
   }
 }
 
@@ -393,7 +437,9 @@ const pollOrderStatus = (orderNo: string) => {
         setTimeout(() => loadAllData(), 1500)
         return
       }
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
     retries++
     if (retries < maxRetries) {
       setTimeout(poll, 2000)
@@ -669,12 +715,25 @@ onMounted(() => {
     background: $tf-brand-bg-light;
     box-shadow: $tf-shadow-card;
 
-    .plan-name { color: $tf-brand; }
-    .price-symbol, .price-value { color: $tf-brand; }
-    .price-original { color: $tf-brand-light; }
-    .benefit-icon { color: $tf-brand; }
-    .benefit-text { color: $tf-brand-dark; }
-    .plan-divider { background: $tf-brand-light; }
+    .plan-name {
+      color: $tf-brand;
+    }
+    .price-symbol,
+    .price-value {
+      color: $tf-brand;
+    }
+    .price-original {
+      color: $tf-brand-light;
+    }
+    .benefit-icon {
+      color: $tf-brand;
+    }
+    .benefit-text {
+      color: $tf-brand-dark;
+    }
+    .plan-divider {
+      background: $tf-brand-light;
+    }
   }
 }
 

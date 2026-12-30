@@ -12,7 +12,7 @@ const detail = ref<Entity.UserPlanDetail>({})
 
 type PlanTabKey = 'food' | 'exercise' | 'acupoint' | 'meridian' | 'lifestyle'
 
-const planTabs: Array<{ key: PlanTabKey, label: string }> = [
+const planTabs: Array<{ key: PlanTabKey; label: string }> = [
   { key: 'food', label: '饮食方案' },
   { key: 'exercise', label: '运动方案' },
   { key: 'acupoint', label: '穴位方案' },
@@ -38,12 +38,15 @@ function parseTags(tags?: string): string[] {
   } catch {
     // 非JSON格式，按逗号分隔
   }
-  return tags.split(/[,，]/).map((t: string) => t.trim()).filter(Boolean)
+  return tags
+    .split(/[,，]/)
+    .map((t: string) => t.trim())
+    .filter(Boolean)
 }
 
 const tagList = computed(() => parseTags(contentMap.value[activeTab.value]?.tags))
 
-const statusMap: Record<number, { label: string, type: 'success' | 'info' | 'warning' | 'error' }> = {
+const statusMap: Record<number, { label: string; type: 'success' | 'info' | 'warning' | 'error' }> = {
   1: { label: '进行中', type: 'success' },
   2: { label: '已完成', type: 'info' },
   3: { label: '已过期', type: 'warning' },
@@ -79,9 +82,12 @@ defineExpose({ open })
               {{ statusMap[detail.status ?? 0].label }}
             </n-tag>
           </n-descriptions-item>
-          <n-descriptions-item label="完成率">{{ ((detail.completionRate ?? 0) * 100).toFixed(0) }}%</n-descriptions-item>
-          <n-descriptions-item label="任务">{{ detail.completedTasks ?? 0 }}/{{ detail.totalTasks ?? 0
-            }}</n-descriptions-item>
+          <n-descriptions-item label="完成率"
+            >{{ ((detail.completionRate ?? 0) * 100).toFixed(0) }}%</n-descriptions-item
+          >
+          <n-descriptions-item label="任务"
+            >{{ detail.completedTasks ?? 0 }}/{{ detail.totalTasks ?? 0 }}</n-descriptions-item
+          >
           <n-descriptions-item label="评分">{{ detail.userRating ?? '-' }}</n-descriptions-item>
           <n-descriptions-item label="调整次数">{{ detail.adjustmentCount ?? 0 }}</n-descriptions-item>
           <n-descriptions-item label="AI调整">{{ detail.aiAdjustmentCount ?? 0 }}</n-descriptions-item>
@@ -120,7 +126,7 @@ defineExpose({ open })
   padding: 16px;
   border-radius: 4px;
   background-color: var(--n-border-color);
-  border: 1px solid var(--n-border-color)
+  border: 1px solid var(--n-border-color);
 }
 
 :deep(.md-editor-preview-wrapper) {

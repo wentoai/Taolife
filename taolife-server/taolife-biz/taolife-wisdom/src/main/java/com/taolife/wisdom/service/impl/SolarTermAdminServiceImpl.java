@@ -1,21 +1,23 @@
 package com.taolife.wisdom.service.impl;
 
 import com.mybatisflex.core.paginate.Page;
-import com.taolife.wisdom.entity.SolarTerm;
-import com.taolife.wisdom.mapper.SolarTermMapper;
-import com.taolife.wisdom.param.*;
-import com.taolife.wisdom.service.ISolarTermAdminService;
-import com.taolife.wisdom.vo.SolarTermAdminVO;
 import com.taolife.common.exception.BusinessException;
 import com.taolife.common.exception.ExceptionCode;
 import com.taolife.common.utils.PageResult;
+import com.taolife.wisdom.entity.SolarTerm;
+import com.taolife.wisdom.mapper.SolarTermMapper;
+import com.taolife.wisdom.param.RemoveSolarTermAdminParam;
+import com.taolife.wisdom.param.SolarTermDetailAdminParam;
+import com.taolife.wisdom.param.SolarTermPageAdminParam;
+import com.taolife.wisdom.param.SolarTermSaveAdminParam;
+import com.taolife.wisdom.service.ISolarTermAdminService;
+import com.taolife.wisdom.vo.SolarTermAdminVO;
+import java.time.LocalDateTime;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
-import java.util.List;
 
 /**
  * 管理员节气服务实现
@@ -41,9 +43,8 @@ public class SolarTermAdminServiceImpl implements ISolarTermAdminService {
         Page<SolarTerm> page = solarTermMapper.selectPageByParam(param);
 
         PageResult<SolarTerm> pageResult = PageResult.of(page);
-        List<SolarTermAdminVO> list = pageResult.getList().stream()
-                .map(this::convertToVO)
-                .toList();
+        List<SolarTermAdminVO> list =
+                pageResult.getList().stream().map(this::convertToVO).toList();
 
         PageResult<SolarTermAdminVO> result = new PageResult<>();
         result.setList(list);
@@ -122,9 +123,7 @@ public class SolarTermAdminServiceImpl implements ISolarTermAdminService {
         solarTermMapper.update(term);
     }
 
-    /**
-     * 参数复制到实体
-     */
+    /** 参数复制到实体 */
     private void copyParamToEntity(SolarTermSaveAdminParam param, SolarTerm term) {
         if (param.getId() != null) {
             term.setId(param.getId());
@@ -147,9 +146,7 @@ public class SolarTermAdminServiceImpl implements ISolarTermAdminService {
         term.setDietSummary(param.getDietSummary());
     }
 
-    /**
-     * 实体转VO
-     */
+    /** 实体转VO */
     private SolarTermAdminVO convertToVO(SolarTerm term) {
         SolarTermAdminVO vo = new SolarTermAdminVO();
         vo.setId(term.getId());

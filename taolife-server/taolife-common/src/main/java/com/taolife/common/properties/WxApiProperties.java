@@ -2,46 +2,29 @@ package com.taolife.common.properties;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-/**
- * 微信小程序API配置属性
- * 用于配置微信小程序API接口的相关参数
- */
+/** 微信小程序API配置属性 用于配置微信小程序API接口的相关参数 */
 @ConfigurationProperties(prefix = "taolife.wx-api")
 public class WxApiProperties {
 
-    /**
-     * 微信接口基地址
-     */
+    /** 微信接口基地址 */
     private String apiUrl = "https://api.weixin.qq.com";
 
-    /**
-     * code2Session接口地址
-     */
+    /** code2Session接口地址 */
     private String code2SessionUrl;
 
-    /**
-     * 获取AccessToken接口地址
-     */
+    /** 获取AccessToken接口地址 */
     private String getAccessTokenUrl;
 
-    /**
-     * 获取用户手机号接口地址
-     */
+    /** 获取用户手机号接口地址 */
     private String getPhoneNumberUrl;
 
-    /**
-     * 获取小程序码接口地址
-     */
+    /** 获取小程序码接口地址 */
     private String getWxaCodeUrl;
 
-    /**
-     * 获取小程序二维码接口地址
-     */
+    /** 获取小程序二维码接口地址 */
     private String qrCodeUrl;
 
-    /**
-     * 发送模板消息接口地址
-     */
+    /** 发送模板消息接口地址 */
     private String sendTemplateMessageUrl;
 
     public String getApiUrl() {

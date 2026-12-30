@@ -8,11 +8,11 @@
  */
 export interface Session {
   /** 会话ID */
-  sessionId: string;
+  sessionId: string
   /** 会话标题 */
-  sessionTitle: string;
+  sessionTitle: string
   /** 创建时间 */
-  createTime: string;
+  createTime: string
 }
 
 /**
@@ -20,19 +20,37 @@ export interface Session {
  */
 export interface Message {
   /** 消息ID */
-  messageId: string;
+  messageId: string
   /** 会话ID */
-  sessionId: string;
+  sessionId: string
   /** 角色：user、assistant、system、tool（与智谱API保持一致） */
-  role: string;
+  role: string
   /** 消息内容 */
-  content: string;
+  content: string
   /** 思考过程内容（仅assistant消息） */
-  reasoningContent?: string;
+  reasoningContent?: string
   /** 消息状态：1-完成，2-LLM失败，3-安全拒绝，4-用户中断 */
-  status?: number;
+  status?: number
   /** 创建时间 */
-  createTime: string;
+  createTime: string
+}
+
+/** 聊天消息内容片段 */
+export interface ChatContentItem {
+  type: string
+  data: string
+}
+
+/** 聊天消息列表项（前端展示模型） */
+export interface ChatMessageItem {
+  chatId: string
+  role: string
+  content: ChatContentItem[]
+  reasoningContent?: string
+  isThinkingStreaming?: boolean
+  isThinkingExpanded?: boolean
+  isThinkingComplete?: boolean
+  status?: 'streaming' | 'complete' | 'error'
 }
 
 /**
@@ -40,7 +58,7 @@ export interface Message {
  */
 export interface CreateSessionParam {
   /** 会话标题 */
-  title: string;
+  title: string
 }
 
 /**
@@ -48,13 +66,13 @@ export interface CreateSessionParam {
  */
 export interface SendMessageParam {
   /** 会话ID */
-  sessionId: string;
+  sessionId: string
   /** 消息内容 */
-  content: string;
+  content: string
   /** 是否开启流式输出 */
-  stream?: boolean;
+  stream?: boolean
   /** 是否启用思考模式 */
-  enableThinking?: boolean;
+  enableThinking?: boolean
 }
 
 /**
@@ -62,11 +80,11 @@ export interface SendMessageParam {
  */
 export interface RegenerateMessageParam {
   /** 会话ID */
-  sessionId: string;
+  sessionId: string
   /** 要重新生成的AI消息ID */
-  messageId: string;
+  messageId: string
   /** 是否启用思考模式 */
-  enableThinking?: boolean;
+  enableThinking?: boolean
 }
 
 /**
@@ -74,11 +92,11 @@ export interface RegenerateMessageParam {
  */
 export interface SessionPageParam {
   /** 会话ID */
-  sessionId?: string;
+  sessionId?: string
   /** 页码 */
-  pageNo?: number;
+  pageNo?: number
   /** 每页数量 */
-  pageSize?: number;
+  pageSize?: number
 }
 
 /**
@@ -86,13 +104,13 @@ export interface SessionPageParam {
  */
 export interface PageResult<T> {
   /** 数据列表 */
-  list: T[];
+  list: T[]
   /** 总记录数 */
-  totalRow: number;
+  totalRow: number
   /** 当前页码 */
-  pageNo: number;
+  pageNo: number
   /** 每页数量 */
-  pageSize: number;
+  pageSize: number
   /** 总页数 */
-  totalPage: number;
+  totalPage: number
 }

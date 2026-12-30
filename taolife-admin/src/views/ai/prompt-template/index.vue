@@ -161,7 +161,7 @@ function changePage(page: number, size: number) {
             <n-select
               v-model:value="model.templateType"
               :options="[
-                { label: '全部', value: null },
+                { label: '全部', value: null as any },
                 { label: '系统提示词', value: 'system_prompt' },
                 { label: '用户提示词', value: 'user_prompt' },
                 { label: '助手提示词', value: 'assistant_prompt' },

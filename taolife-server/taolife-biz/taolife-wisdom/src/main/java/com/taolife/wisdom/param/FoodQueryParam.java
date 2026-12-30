@@ -5,8 +5,7 @@ import jakarta.validation.constraints.Min;
 import lombok.Data;
 
 /**
- * 食材查询参数
- * 用于分页查询食材列表
+ * 食材查询参数 用于分页查询食材列表
  *
  * @author 文二
  * @date 2026-03-20

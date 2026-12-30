@@ -10,14 +10,13 @@ import com.taolife.fee.param.AdConfigPageParam;
 import com.taolife.fee.param.AdConfigSaveParam;
 import com.taolife.fee.service.IAdConfigAdminService;
 import com.taolife.fee.vo.AdConfigAdminVO;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * 广告配置管理端服务实现
@@ -45,9 +44,8 @@ public class AdConfigAdminServiceImpl implements IAdConfigAdminService {
                 param.getPageNo(), param.getPageSize(),
                 param.getConfigKey(), param.getAdType());
         // 转换实体为VO
-        List<AdConfigAdminVO> list = page.getRecords().stream()
-                .map(this::convertToAdminVO)
-                .collect(Collectors.toList());
+        List<AdConfigAdminVO> list =
+                page.getRecords().stream().map(this::convertToAdminVO).collect(Collectors.toList());
         return new PageResult<>(list, param.getPageNo(), param.getPageSize(), page.getTotalRow());
     }
 
@@ -82,7 +80,8 @@ public class AdConfigAdminServiceImpl implements IAdConfigAdminService {
         entity.setPlacement(param.getPlacement());
         entity.setIsEnabled(param.getIsEnabled() != null ? param.getIsEnabled() : 1);
         entity.setFreeUserOnly(param.getFreeUserOnly() != null ? param.getFreeUserOnly() : 1);
-        entity.setDisplayIntervalSeconds(param.getDisplayIntervalSeconds() != null ? param.getDisplayIntervalSeconds() : 0);
+        entity.setDisplayIntervalSeconds(
+                param.getDisplayIntervalSeconds() != null ? param.getDisplayIntervalSeconds() : 0);
         entity.setExtraConfig(param.getExtraConfig());
         entity.setPriority(param.getPriority() != null ? param.getPriority() : 0);
         entity.setCreateTime(LocalDateTime.now());
@@ -95,7 +94,7 @@ public class AdConfigAdminServiceImpl implements IAdConfigAdminService {
     /**
      * 修改广告配置
      *
-     * @param id    广告配置ID
+     * @param id 广告配置ID
      * @param param 广告配置保存参数
      */
     @Override
@@ -133,7 +132,7 @@ public class AdConfigAdminServiceImpl implements IAdConfigAdminService {
     /**
      * 修改广告配置启用状态
      *
-     * @param id        广告配置ID
+     * @param id 广告配置ID
      * @param isEnabled 是否启用：0-否，1-是
      */
     @Override

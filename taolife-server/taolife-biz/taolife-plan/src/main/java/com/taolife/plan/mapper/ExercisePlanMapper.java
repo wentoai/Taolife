@@ -21,13 +21,14 @@ public interface ExercisePlanMapper extends BaseMapper<ExercisePlan> {
      * @return 运动方案对象
      */
     default ExercisePlan selectById(String id) {
-        return selectOneByQuery(
-            QueryWrapper.create()
-                .where(ExercisePlan::getId).eq(id)
-                .and(ExercisePlan::getIsDeleted).eq(0)
-                .and(ExercisePlan::getIsDisabled).eq(0)
-                .limit(1)
-        );
+        return selectOneByQuery(QueryWrapper.create()
+                .where(ExercisePlan::getId)
+                .eq(id)
+                .and(ExercisePlan::getIsDeleted)
+                .eq(0)
+                .and(ExercisePlan::getIsDisabled)
+                .eq(0)
+                .limit(1));
     }
 
     /**
@@ -39,22 +40,24 @@ public interface ExercisePlanMapper extends BaseMapper<ExercisePlan> {
     default String selectTagsById(String id) {
         QueryWrapper queryWrapper = QueryWrapper.create();
         queryWrapper.select("tags");
-        queryWrapper.where(ExercisePlan::getId).eq(id)
-         .and(ExercisePlan::getIsDeleted).eq(0)
-         .and(ExercisePlan::getIsDisabled).eq(0);
+        queryWrapper
+                .where(ExercisePlan::getId)
+                .eq(id)
+                .and(ExercisePlan::getIsDeleted)
+                .eq(0)
+                .and(ExercisePlan::getIsDisabled)
+                .eq(0);
         ExercisePlan plan = selectOneByQuery(queryWrapper);
         return plan != null ? plan.getTags() : null;
     }
 
-    /**
-     * 管理后台：根据ID查询（仅过滤已删除）
-     */
+    /** 管理后台：根据ID查询（仅过滤已删除） */
     default ExercisePlan selectByIdForAdmin(String id) {
-        return selectOneByQuery(
-            QueryWrapper.create()
-                .where(ExercisePlan::getId).eq(id)
-                .and(ExercisePlan::getIsDeleted).eq(0)
-                .limit(1)
-        );
+        return selectOneByQuery(QueryWrapper.create()
+                .where(ExercisePlan::getId)
+                .eq(id)
+                .and(ExercisePlan::getIsDeleted)
+                .eq(0)
+                .limit(1));
     }
 }

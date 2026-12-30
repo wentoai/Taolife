@@ -9,7 +9,7 @@ const { bool: loading, setTrue: startLoading, setFalse: endLoading } = useBoolea
 
 const commentDrawerRef = ref()
 
-const statusMap: Record<number, { label: string, type: string }> = {
+const statusMap: Record<number, { label: string, type: NaiveUI.ThemeColor }> = {
   1: { label: '正常', type: 'success' },
   2: { label: '隐藏', type: 'warning' },
   3: { label: '删除', type: 'error' },
@@ -40,7 +40,7 @@ const columns: DataTableColumns<Entity.PlanSquare> = [
     width: 80,
     render: (row) => {
       const item = statusMap[row.status ?? 0] ?? { label: '-', type: 'default' }
-      return <NTag type={item.type as any} size="small">{item.label}</NTag>
+      return <NTag type={item.type} size="small">{item.label}</NTag>
     },
   },
   {
@@ -51,16 +51,16 @@ const columns: DataTableColumns<Entity.PlanSquare> = [
     render: (row) => {
       return (
         <NSpace justify="center">
-          <NButton size="small" onClick={() => commentDrawerRef.value?.open(row.id!)}>
+          <NButton size="small" onClick={() => commentDrawerRef.value?.open(row.id ?? '')}>
             评论
           </NButton>
           {row.status === 1 && (
-            <NButton size="small" type="warning" onClick={() => handleModifyStatus(row.id!, 2)}>
+            <NButton size="small" type="warning" onClick={() => handleModifyStatus(row.id ?? '', 2)}>
               隐藏
             </NButton>
           )}
           {row.status === 2 && (
-            <NButton size="small" type="info" onClick={() => handleModifyStatus(row.id!, 1)}>
+            <NButton size="small" type="info" onClick={() => handleModifyStatus(row.id ?? '', 1)}>
               恢复
             </NButton>
           )}
@@ -101,9 +101,7 @@ onMounted(() => {
 <template>
   <NSpace vertical>
     <n-card>
-      <template #header>
-        方案广场
-      </template>
+      <template #header> 方案广场 </template>
       <NSpace vertical>
         <n-data-table :columns="columns" :data="listData" :loading="loading" />
         <Pagination :count="count" @change="changePage" />

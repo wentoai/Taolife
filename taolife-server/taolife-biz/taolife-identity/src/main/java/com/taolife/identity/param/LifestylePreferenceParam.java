@@ -2,9 +2,7 @@ package com.taolife.identity.param;
 
 import lombok.Data;
 
-/**
- * 生活习惯偏好参数
- */
+/** 生活习惯偏好参数 */
 @Data
 public class LifestylePreferenceParam {
 

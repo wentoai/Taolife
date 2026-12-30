@@ -15,6 +15,7 @@ import {
   UserCenter,
 } from './components'
 import Content from './Content.vue'
+import type { MenuOption } from 'naive-ui'
 import { ProLayout, useLayoutMenu } from 'pro-naive-ui'
 
 const route = useRoute()
@@ -26,7 +27,7 @@ const { layoutMode } = storeToRefs(useAppStore())
 const { layout, activeKey } = useLayoutMenu({
   mode: layoutMode,
   accordion: true,
-  menus: routeStore.menus,
+  menus: routeStore.menus as unknown as MenuOption[],
 })
 
 watch(

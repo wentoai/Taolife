@@ -11,28 +11,18 @@ import lombok.Data;
 @Data
 public class FitnessTypeVO {
 
-    /**
-     * 体质编码
-     */
+    /** 体质编码 */
     private String code;
 
-    /**
-     * 体质名称
-     */
+    /** 体质名称 */
     private String name;
 
-    /**
-     * 英文名
-     */
+    /** 英文名 */
     private String nameEn;
 
-    /**
-     * 体质描述
-     */
+    /** 体质描述 */
     private String description;
 
-    /**
-     * 体质特征
-     */
+    /** 体质特征 */
     private String characteristics;
 }

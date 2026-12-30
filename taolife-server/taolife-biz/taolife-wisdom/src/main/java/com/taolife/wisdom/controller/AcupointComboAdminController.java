@@ -1,6 +1,5 @@
 package com.taolife.wisdom.controller;
 
-import org.springframework.security.access.prepost.PreAuthorize;
 import com.taolife.common.exception.ExceptionResult;
 import com.taolife.common.utils.PageResult;
 import com.taolife.wisdom.entity.AcupointCombo;
@@ -9,6 +8,7 @@ import com.taolife.wisdom.service.IAcupointComboService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -34,10 +34,10 @@ public class AcupointComboAdminController {
     /**
      * 分页查询穴位配伍列表
      *
-     * @param pageNo   页码
+     * @param pageNo 页码
      * @param pageSize 每页条数
      * @param category 分类（可选）
-     * @param keyword  关键词（可选）
+     * @param keyword 关键词（可选）
      * @return 分页结果
      */
     @GetMapping("/getAcupointCombinePage")
@@ -47,7 +47,8 @@ public class AcupointComboAdminController {
             @RequestParam(value = "category", required = false) Integer category,
             @RequestParam(value = "keyword", required = false) String keyword) {
         log.info("分页获取穴位配伍列表，pageNo：{}，pageSize：{}，category：{}，keyword：{}", pageNo, pageSize, category, keyword);
-        return ExceptionResult.success(acupointCombineService.getAcupointCombinePage(pageNo, pageSize, category, keyword));
+        return ExceptionResult.success(
+                acupointCombineService.getAcupointCombinePage(pageNo, pageSize, category, keyword));
     }
 
     /**
@@ -78,13 +79,13 @@ public class AcupointComboAdminController {
     /**
      * 修改穴位配伍信息
      *
-     * @param id    穴位配伍ID
+     * @param id 穴位配伍ID
      * @param param 修改参数
      * @return 操作结果
      */
     @PostMapping("/modifyAcupointCombineInfo")
-    public ExceptionResult<Void> modifyAcupointCombineInfo(@RequestParam("id") String id,
-                                                            @Valid @RequestBody AcupointComboSaveParam param) {
+    public ExceptionResult<Void> modifyAcupointCombineInfo(
+            @RequestParam("id") String id, @Valid @RequestBody AcupointComboSaveParam param) {
         log.info("修改穴位配伍信息，id：{}，参数：{}", id, param);
         acupointCombineService.modifyAcupointCombineInfo(id, param);
         return ExceptionResult.success();
@@ -106,13 +107,13 @@ public class AcupointComboAdminController {
     /**
      * 修改穴位配伍状态
      *
-     * @param id         穴位配伍ID
+     * @param id 穴位配伍ID
      * @param isDisabled 禁用标记（0：启用，1：禁用）
      * @return 操作结果
      */
     @PostMapping("/modifyAcupointCombineStatus")
-    public ExceptionResult<Void> modifyAcupointCombineStatus(@RequestParam("id") String id,
-                                                              @RequestParam("isDisabled") Integer isDisabled) {
+    public ExceptionResult<Void> modifyAcupointCombineStatus(
+            @RequestParam("id") String id, @RequestParam("isDisabled") Integer isDisabled) {
         log.info("修改穴位配伍状态，id：{}，isDisabled：{}", id, isDisabled);
         acupointCombineService.modifyAcupointCombineStatus(id, isDisabled);
         return ExceptionResult.success();

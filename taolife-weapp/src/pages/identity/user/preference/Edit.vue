@@ -2,7 +2,6 @@
   <view class="page-container">
     <TLTopBar :title="pageTitle" />
     <view class="content-area" :style="{ paddingTop: contentPaddingTop + 'px' }">
-
       <!-- 身体数据 -->
       <template v-if="showSection('health')">
         <view class="form-card">
@@ -16,7 +15,11 @@
           </view>
           <view class="form-item">
             <text class="form-label">血型</text>
-            <picker :range="bloodTypeOptions" :value="health.bloodType ? health.bloodType - 1 : -1" @change="(e: any) => health.bloodType = e.detail.value >= 0 ? e.detail.value + 1 : undefined">
+            <picker
+              :range="bloodTypeOptions"
+              :value="health.bloodType ? health.bloodType - 1 : -1"
+              @change="(e: any) => (health.bloodType = e.detail.value >= 0 ? e.detail.value + 1 : undefined)"
+            >
               <view class="form-picker">
                 <text :class="['form-picker-text', health.bloodType ? '' : 'placeholder']">
                   {{ health.bloodType ? bloodTypeOptions[health.bloodType - 1] : '请选择血型' }}
@@ -27,11 +30,21 @@
           </view>
           <view class="form-item">
             <text class="form-label">过敏史</text>
-            <textarea class="form-textarea" v-model="health.allergyHistory" placeholder="请描述过敏史（如无则留空）" :maxlength="500" />
+            <textarea
+              class="form-textarea"
+              v-model="health.allergyHistory"
+              placeholder="请描述过敏史（如无则留空）"
+              :maxlength="500"
+            />
           </view>
           <view class="form-item">
             <text class="form-label">病史</text>
-            <textarea class="form-textarea" v-model="health.medicalHistory" placeholder="请描述病史（如无则留空）" :maxlength="500" />
+            <textarea
+              class="form-textarea"
+              v-model="health.medicalHistory"
+              placeholder="请描述病史（如无则留空）"
+              :maxlength="500"
+            />
           </view>
         </view>
       </template>
@@ -41,10 +54,18 @@
         <view class="form-card">
           <view class="form-item">
             <text class="form-label">口味偏好</text>
-            <picker :range="textureOptions" :value="dietary.preferredFoodTexture ? dietary.preferredFoodTexture - 1 : -1" @change="(e: any) => dietary.preferredFoodTexture = e.detail.value >= 0 ? e.detail.value + 1 : undefined">
+            <picker
+              :range="textureOptions"
+              :value="dietary.preferredFoodTexture ? dietary.preferredFoodTexture - 1 : -1"
+              @change="
+                (e: any) => (dietary.preferredFoodTexture = e.detail.value >= 0 ? e.detail.value + 1 : undefined)
+              "
+            >
               <view class="form-picker">
                 <text :class="['form-picker-text', dietary.preferredFoodTexture ? '' : 'placeholder']">
-                  {{ dietary.preferredFoodTexture ? textureOptions[dietary.preferredFoodTexture - 1] : '请选择口味偏好' }}
+                  {{
+                    dietary.preferredFoodTexture ? textureOptions[dietary.preferredFoodTexture - 1] : '请选择口味偏好'
+                  }}
                 </text>
                 <view class="i-solar:alt-arrow-right-linear picker-arrow" />
               </view>
@@ -52,7 +73,11 @@
           </view>
           <view class="form-item">
             <text class="form-label">食性偏好</text>
-            <picker :range="natureOptions" :value="dietary.natureIndex" @change="(e: any) => dietary.natureIndex = e.detail.value">
+            <picker
+              :range="natureOptions"
+              :value="dietary.natureIndex"
+              @change="(e: any) => (dietary.natureIndex = e.detail.value)"
+            >
               <view class="form-picker">
                 <text :class="['form-picker-text', dietary.natureIndex >= 0 ? '' : 'placeholder']">
                   {{ dietary.natureIndex >= 0 ? natureOptions[dietary.natureIndex] : '请选择食性偏好' }}
@@ -71,7 +96,11 @@
           </view>
           <view class="form-item">
             <text class="form-label">饮食限制标签（逗号分隔）</text>
-            <textarea class="form-textarea" v-model="dietary.dietaryRestrictions" placeholder="如 vegetarian, low_sugar" />
+            <textarea
+              class="form-textarea"
+              v-model="dietary.dietaryRestrictions"
+              placeholder="如 vegetarian, low_sugar"
+            />
           </view>
           <view class="form-item">
             <text class="form-label">菜系偏好（逗号分隔）</text>
@@ -83,7 +112,12 @@
           </view>
           <view class="form-item">
             <text class="form-label">饮食目标</text>
-            <textarea class="form-textarea" v-model="dietary.dietaryGoal" placeholder="描述你的饮食目标" :maxlength="200" />
+            <textarea
+              class="form-textarea"
+              v-model="dietary.dietaryGoal"
+              placeholder="描述你的饮食目标"
+              :maxlength="200"
+            />
           </view>
         </view>
       </template>
@@ -93,10 +127,16 @@
         <view class="form-card">
           <view class="form-item">
             <text class="form-label">偏好运动类型</text>
-            <picker :range="exerciseTypeOptions" :value="exercise.preferredExerciseType ? exercise.preferredExerciseType - 1 : -1" @change="(e: any) => onPickerChange(e, exercise, 'preferredExerciseType')">
+            <picker
+              :range="exerciseTypeOptions"
+              :value="exercise.preferredExerciseType ? exercise.preferredExerciseType - 1 : -1"
+              @change="(e: any) => onPickerChange(e, exercise, 'preferredExerciseType')"
+            >
               <view class="form-picker">
                 <text :class="['form-picker-text', exercise.preferredExerciseType ? '' : 'placeholder']">
-                  {{ exercise.preferredExerciseType ? exerciseTypeOptions[exercise.preferredExerciseType - 1] : '请选择' }}
+                  {{
+                    exercise.preferredExerciseType ? exerciseTypeOptions[exercise.preferredExerciseType - 1] : '请选择'
+                  }}
                 </text>
                 <view class="i-solar:alt-arrow-right-linear picker-arrow" />
               </view>
@@ -104,10 +144,18 @@
           </view>
           <view class="form-item">
             <text class="form-label">偏好运动强度</text>
-            <picker :range="intensityOptions" :value="exercise.preferredExerciseIntensity ? exercise.preferredExerciseIntensity - 1 : -1" @change="(e: any) => onPickerChange(e, exercise, 'preferredExerciseIntensity')">
+            <picker
+              :range="intensityOptions"
+              :value="exercise.preferredExerciseIntensity ? exercise.preferredExerciseIntensity - 1 : -1"
+              @change="(e: any) => onPickerChange(e, exercise, 'preferredExerciseIntensity')"
+            >
               <view class="form-picker">
                 <text :class="['form-picker-text', exercise.preferredExerciseIntensity ? '' : 'placeholder']">
-                  {{ exercise.preferredExerciseIntensity ? intensityOptions[exercise.preferredExerciseIntensity - 1] : '请选择' }}
+                  {{
+                    exercise.preferredExerciseIntensity
+                      ? intensityOptions[exercise.preferredExerciseIntensity - 1]
+                      : '请选择'
+                  }}
                 </text>
                 <view class="i-solar:alt-arrow-right-linear picker-arrow" />
               </view>
@@ -115,10 +163,16 @@
           </view>
           <view class="form-item">
             <text class="form-label">偏好运动时间</text>
-            <picker :range="exerciseTimeOptions" :value="exercise.preferredExerciseTime ? exercise.preferredExerciseTime - 1 : -1" @change="(e: any) => onPickerChange(e, exercise, 'preferredExerciseTime')">
+            <picker
+              :range="exerciseTimeOptions"
+              :value="exercise.preferredExerciseTime ? exercise.preferredExerciseTime - 1 : -1"
+              @change="(e: any) => onPickerChange(e, exercise, 'preferredExerciseTime')"
+            >
               <view class="form-picker">
                 <text :class="['form-picker-text', exercise.preferredExerciseTime ? '' : 'placeholder']">
-                  {{ exercise.preferredExerciseTime ? exerciseTimeOptions[exercise.preferredExerciseTime - 1] : '请选择' }}
+                  {{
+                    exercise.preferredExerciseTime ? exerciseTimeOptions[exercise.preferredExerciseTime - 1] : '请选择'
+                  }}
                 </text>
                 <view class="i-solar:alt-arrow-right-linear picker-arrow" />
               </view>
@@ -136,25 +190,41 @@
         <view class="form-card">
           <view class="form-item">
             <text class="form-label">就寝时间</text>
-            <picker mode="time" :value="lifestyle.sleepTime || '23:00'" @change="(e: any) => lifestyle.sleepTime = e.detail.value">
+            <picker
+              mode="time"
+              :value="lifestyle.sleepTime || '23:00'"
+              @change="(e: any) => (lifestyle.sleepTime = e.detail.value)"
+            >
               <view class="form-picker">
-                <text :class="['form-picker-text', lifestyle.sleepTime ? '' : 'placeholder']">{{ lifestyle.sleepTime || '请选择' }}</text>
+                <text :class="['form-picker-text', lifestyle.sleepTime ? '' : 'placeholder']">{{
+                  lifestyle.sleepTime || '请选择'
+                }}</text>
                 <view class="i-solar:alt-arrow-right-linear picker-arrow" />
               </view>
             </picker>
           </view>
           <view class="form-item">
             <text class="form-label">起床时间</text>
-            <picker mode="time" :value="lifestyle.wakeTime || '07:00'" @change="(e: any) => lifestyle.wakeTime = e.detail.value">
+            <picker
+              mode="time"
+              :value="lifestyle.wakeTime || '07:00'"
+              @change="(e: any) => (lifestyle.wakeTime = e.detail.value)"
+            >
               <view class="form-picker">
-                <text :class="['form-picker-text', lifestyle.wakeTime ? '' : 'placeholder']">{{ lifestyle.wakeTime || '请选择' }}</text>
+                <text :class="['form-picker-text', lifestyle.wakeTime ? '' : 'placeholder']">{{
+                  lifestyle.wakeTime || '请选择'
+                }}</text>
                 <view class="i-solar:alt-arrow-right-linear picker-arrow" />
               </view>
             </picker>
           </view>
           <view class="form-item">
             <text class="form-label">睡眠质量</text>
-            <picker :range="sleepQualityOptions" :value="lifestyle.sleepQuality ? lifestyle.sleepQuality - 1 : -1" @change="(e: any) => lifestyle.sleepQuality = e.detail.value >= 0 ? e.detail.value + 1 : undefined">
+            <picker
+              :range="sleepQualityOptions"
+              :value="lifestyle.sleepQuality ? lifestyle.sleepQuality - 1 : -1"
+              @change="(e: any) => (lifestyle.sleepQuality = e.detail.value >= 0 ? e.detail.value + 1 : undefined)"
+            >
               <view class="form-picker">
                 <text :class="['form-picker-text', lifestyle.sleepQuality ? '' : 'placeholder']">
                   {{ lifestyle.sleepQuality ? sleepQualityOptions[lifestyle.sleepQuality - 1] : '请选择' }}
@@ -165,7 +235,11 @@
           </view>
           <view class="form-item">
             <text class="form-label">压力水平</text>
-            <picker :range="stressOptions" :value="lifestyle.stressLevel ? lifestyle.stressLevel - 1 : -1" @change="(e: any) => lifestyle.stressLevel = e.detail.value >= 0 ? e.detail.value + 1 : undefined">
+            <picker
+              :range="stressOptions"
+              :value="lifestyle.stressLevel ? lifestyle.stressLevel - 1 : -1"
+              @change="(e: any) => (lifestyle.stressLevel = e.detail.value >= 0 ? e.detail.value + 1 : undefined)"
+            >
               <view class="form-picker">
                 <text :class="['form-picker-text', lifestyle.stressLevel ? '' : 'placeholder']">
                   {{ lifestyle.stressLevel ? stressOptions[lifestyle.stressLevel - 1] : '请选择' }}
@@ -176,7 +250,11 @@
           </view>
           <view class="form-item">
             <text class="form-label">吸烟状态</text>
-            <picker :range="smokingOptions" :value="lifestyle.smokingStatus != null ? lifestyle.smokingStatus : -1" @change="(e: any) => lifestyle.smokingStatus = e.detail.value >= 0 ? e.detail.value : undefined">
+            <picker
+              :range="smokingOptions"
+              :value="lifestyle.smokingStatus != null ? lifestyle.smokingStatus : -1"
+              @change="(e: any) => (lifestyle.smokingStatus = e.detail.value >= 0 ? e.detail.value : undefined)"
+            >
               <view class="form-picker">
                 <text :class="['form-picker-text', lifestyle.smokingStatus != null ? '' : 'placeholder']">
                   {{ lifestyle.smokingStatus != null ? smokingOptions[lifestyle.smokingStatus] : '请选择' }}
@@ -187,7 +265,11 @@
           </view>
           <view class="form-item">
             <text class="form-label">饮酒状态</text>
-            <picker :range="drinkingOptions" :value="lifestyle.drinkingStatus != null ? lifestyle.drinkingStatus : -1" @change="(e: any) => lifestyle.drinkingStatus = e.detail.value >= 0 ? e.detail.value : undefined">
+            <picker
+              :range="drinkingOptions"
+              :value="lifestyle.drinkingStatus != null ? lifestyle.drinkingStatus : -1"
+              @change="(e: any) => (lifestyle.drinkingStatus = e.detail.value >= 0 ? e.detail.value : undefined)"
+            >
               <view class="form-picker">
                 <text :class="['form-picker-text', lifestyle.drinkingStatus != null ? '' : 'placeholder']">
                   {{ lifestyle.drinkingStatus != null ? drinkingOptions[lifestyle.drinkingStatus] : '请选择' }}
@@ -208,7 +290,11 @@
         <view class="form-card">
           <view class="form-item">
             <text class="form-label">主要健康目标</text>
-            <picker :range="goalOptions" :value="goals.healthGoalPrimary ? goals.healthGoalPrimary - 1 : -1" @change="(e: any) => goals.healthGoalPrimary = e.detail.value >= 0 ? e.detail.value + 1 : undefined">
+            <picker
+              :range="goalOptions"
+              :value="goals.healthGoalPrimary ? goals.healthGoalPrimary - 1 : -1"
+              @change="(e: any) => (goals.healthGoalPrimary = e.detail.value >= 0 ? e.detail.value + 1 : undefined)"
+            >
               <view class="form-picker">
                 <text :class="['form-picker-text', goals.healthGoalPrimary ? '' : 'placeholder']">
                   {{ goals.healthGoalPrimary ? goalOptions[goals.healthGoalPrimary - 1] : '请选择' }}
@@ -220,7 +306,12 @@
           <view class="form-item">
             <text class="form-label">更多目标（可多选）</text>
             <view class="tag-list">
-              <view v-for="g in allGoals" :key="g.code" :class="['tag-item', selectedGoals.includes(g.code) ? 'tag-active' : '']" @click="toggleGoal(g.code)">
+              <view
+                v-for="g in allGoals"
+                :key="g.code"
+                :class="['tag-item', selectedGoals.includes(g.code) ? 'tag-active' : '']"
+                @click="toggleGoal(g.code)"
+              >
                 <text class="tag-text">{{ g.name }}</text>
               </view>
             </view>
@@ -233,7 +324,11 @@
         <view class="form-card">
           <view class="form-item">
             <text class="form-label">回复风格</text>
-            <picker :range="toneOptions" :value="ai.aiTonePreference ? ai.aiTonePreference - 1 : -1" @change="(e: any) => ai.aiTonePreference = e.detail.value >= 0 ? e.detail.value + 1 : undefined">
+            <picker
+              :range="toneOptions"
+              :value="ai.aiTonePreference ? ai.aiTonePreference - 1 : -1"
+              @change="(e: any) => (ai.aiTonePreference = e.detail.value >= 0 ? e.detail.value + 1 : undefined)"
+            >
               <view class="form-picker">
                 <text :class="['form-picker-text', ai.aiTonePreference ? '' : 'placeholder']">
                   {{ ai.aiTonePreference ? toneOptions[ai.aiTonePreference - 1] : '请选择' }}
@@ -244,7 +339,11 @@
           </view>
           <view class="form-item">
             <text class="form-label">回复详细程度</text>
-            <picker :range="detailOptions" :value="ai.aiDetailLevel ? ai.aiDetailLevel - 1 : -1" @change="(e: any) => ai.aiDetailLevel = e.detail.value >= 0 ? e.detail.value + 1 : undefined">
+            <picker
+              :range="detailOptions"
+              :value="ai.aiDetailLevel ? ai.aiDetailLevel - 1 : -1"
+              @change="(e: any) => (ai.aiDetailLevel = e.detail.value >= 0 ? e.detail.value + 1 : undefined)"
+            >
               <view class="form-picker">
                 <text :class="['form-picker-text', ai.aiDetailLevel ? '' : 'placeholder']">
                   {{ ai.aiDetailLevel ? detailOptions[ai.aiDetailLevel - 1] : '请选择' }}
@@ -382,13 +481,20 @@ const ai = reactive({
 })
 
 // ──── 工具方法 ────
-const onPickerChange = (e: any, obj: any, field: string) => {
+type ExercisePickerField = 'preferredExerciseType' | 'preferredExerciseIntensity' | 'preferredExerciseTime'
+
+type ExercisePickerTarget = Partial<Record<ExercisePickerField, number>>
+
+const onPickerChange = (e: { detail: { value: number } }, obj: ExercisePickerTarget, field: ExercisePickerField) => {
   const idx = e.detail.value
   if (idx >= 0) obj[field] = idx + 1
 }
 
 const splitToList = (text: string): string[] | undefined => {
-  const list = text.split(',').map(s => s.trim()).filter(Boolean)
+  const list = text
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
   return list.length ? list : undefined
 }
 
@@ -406,60 +512,74 @@ const toggleGoal = (code: string) => {
 const save = async () => {
   saving.value = true
   try {
-    const tasks: Promise<any>[] = []
+    const tasks: Promise<unknown>[] = []
     const s = section.value
 
     if (!s || s === 'health') {
-      tasks.push(updateHealthProfile({
-        height: health.height ? Number(health.height) : undefined,
-        weight: health.weight ? Number(health.weight) : undefined,
-        bloodType: health.bloodType,
-        allergyHistory: health.allergyHistory || undefined,
-        medicalHistory: health.medicalHistory || undefined,
-      }))
+      tasks.push(
+        updateHealthProfile({
+          height: health.height ? Number(health.height) : undefined,
+          weight: health.weight ? Number(health.weight) : undefined,
+          bloodType: health.bloodType,
+          allergyHistory: health.allergyHistory || undefined,
+          medicalHistory: health.medicalHistory || undefined,
+        }),
+      )
     }
     if (!s || s === 'dietary') {
-      tasks.push(updateDietary({
-        preferredFoodNature: dietary.natureIndex >= 0 ? natureOptions[dietary.natureIndex] : undefined,
-        preferredFoodTexture: dietary.preferredFoodTexture,
-        dislikedFoods: splitToList(dietary.dislikedFoods),
-        allergicFoods: splitToList(dietary.allergicFoods),
-        dietaryRestrictions: splitToList(dietary.dietaryRestrictions),
-        preferredCuisines: splitToList(dietary.preferredCuisines),
-        dailyWaterIntake: dietary.dailyWaterIntake ? Number(dietary.dailyWaterIntake) : undefined,
-        dietaryGoal: dietary.dietaryGoal || undefined,
-      }))
+      tasks.push(
+        updateDietary({
+          preferredFoodNature: dietary.natureIndex >= 0 ? natureOptions[dietary.natureIndex] : undefined,
+          preferredFoodTexture: dietary.preferredFoodTexture,
+          dislikedFoods: splitToList(dietary.dislikedFoods),
+          allergicFoods: splitToList(dietary.allergicFoods),
+          dietaryRestrictions: splitToList(dietary.dietaryRestrictions),
+          preferredCuisines: splitToList(dietary.preferredCuisines),
+          dailyWaterIntake: dietary.dailyWaterIntake ? Number(dietary.dailyWaterIntake) : undefined,
+          dietaryGoal: dietary.dietaryGoal || undefined,
+        }),
+      )
     }
     if (!s || s === 'exercise') {
-      tasks.push(updateExercise({
-        preferredExerciseType: exercise.preferredExerciseType,
-        preferredExerciseIntensity: exercise.preferredExerciseIntensity,
-        preferredExerciseTime: exercise.preferredExerciseTime,
-        preferredExerciseDuration: exercise.preferredExerciseDuration ? Number(exercise.preferredExerciseDuration) : undefined,
-      }))
+      tasks.push(
+        updateExercise({
+          preferredExerciseType: exercise.preferredExerciseType,
+          preferredExerciseIntensity: exercise.preferredExerciseIntensity,
+          preferredExerciseTime: exercise.preferredExerciseTime,
+          preferredExerciseDuration: exercise.preferredExerciseDuration
+            ? Number(exercise.preferredExerciseDuration)
+            : undefined,
+        }),
+      )
     }
     if (!s || s === 'lifestyle') {
-      tasks.push(updateLifestyle({
-        sleepTime: lifestyle.sleepTime || undefined,
-        wakeTime: lifestyle.wakeTime || undefined,
-        sleepQuality: lifestyle.sleepQuality,
-        stressLevel: lifestyle.stressLevel,
-        smokingStatus: lifestyle.smokingStatus,
-        drinkingStatus: lifestyle.drinkingStatus,
-        occupation: lifestyle.occupation || undefined,
-      }))
+      tasks.push(
+        updateLifestyle({
+          sleepTime: lifestyle.sleepTime || undefined,
+          wakeTime: lifestyle.wakeTime || undefined,
+          sleepQuality: lifestyle.sleepQuality,
+          stressLevel: lifestyle.stressLevel,
+          smokingStatus: lifestyle.smokingStatus,
+          drinkingStatus: lifestyle.drinkingStatus,
+          occupation: lifestyle.occupation || undefined,
+        }),
+      )
     }
     if (!s || s === 'goals') {
-      tasks.push(updateHealthGoals({
-        healthGoalPrimary: goals.healthGoalPrimary,
-        healthGoals: selectedGoals.value.length ? selectedGoals.value : undefined,
-      }))
+      tasks.push(
+        updateHealthGoals({
+          healthGoalPrimary: goals.healthGoalPrimary,
+          healthGoals: selectedGoals.value.length ? selectedGoals.value : undefined,
+        }),
+      )
     }
     if (!s || s === 'ai') {
-      tasks.push(updateAiPreference({
-        aiTonePreference: ai.aiTonePreference,
-        aiDetailLevel: ai.aiDetailLevel,
-      }))
+      tasks.push(
+        updateAiPreference({
+          aiTonePreference: ai.aiTonePreference,
+          aiDetailLevel: ai.aiDetailLevel,
+        }),
+      )
     }
 
     await Promise.all(tasks)

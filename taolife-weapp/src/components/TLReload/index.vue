@@ -19,21 +19,21 @@
 <script setup lang="ts">
 defineProps<{
   /** 错误标题 */
-  title?: string;
+  title?: string
   /** 错误描述 */
-  description?: string;
-}>();
+  description?: string
+}>()
 
 const emit = defineEmits<{
-  (e: 'reload'): void;
-}>();
+  (e: 'reload'): void
+}>()
 
 /**
  * 处理重新加载
  */
 const handleReload = () => {
-  emit('reload');
-};
+  emit('reload')
+}
 </script>
 
 <style lang="scss">

@@ -6,11 +6,14 @@ import com.taolife.fee.param.AdActionParam;
 import com.taolife.fee.service.IAdConfigService;
 import com.taolife.fee.vo.AdConfigVO;
 import jakarta.validation.Valid;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 广告配置控制器
@@ -27,8 +30,7 @@ public class AdConfigController {
     private final IAdConfigService adConfigService;
 
     /**
-     * 获取当前用户可见的广告配置列表
-     * 根据用户会员状态过滤广告（免费用户限制等）
+     * 获取当前用户可见的广告配置列表 根据用户会员状态过滤广告（免费用户限制等）
      *
      * @return 广告配置列表
      */

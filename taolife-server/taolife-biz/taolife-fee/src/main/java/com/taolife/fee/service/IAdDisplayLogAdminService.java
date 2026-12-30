@@ -13,8 +13,7 @@ import com.taolife.fee.vo.AdLogAdminVO;
 public interface IAdDisplayLogAdminService {
 
     /**
-     * 分页获取广告日志列表
-     * 根据条件分页获取广告日志信息列表
+     * 分页获取广告日志列表 根据条件分页获取广告日志信息列表
      *
      * @param param 查询参数
      * @return 分页结果

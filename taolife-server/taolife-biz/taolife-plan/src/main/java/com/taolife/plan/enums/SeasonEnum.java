@@ -1,12 +1,11 @@
 package com.taolife.plan.enums;
 
+import java.time.LocalDate;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import java.time.LocalDate;
 
 /**
- * 季节枚举
- * 1-春，2-夏，3-秋，4-冬
+ * 季节枚举 1-春，2-夏，3-秋，4-冬
  *
  * @author 文二
  * @date 2026-03-24
@@ -15,34 +14,22 @@ import java.time.LocalDate;
 @AllArgsConstructor
 public enum SeasonEnum {
 
-    /**
-     * 春季
-     */
+    /** 春季 */
     SPRING(1, "春季"),
 
-    /**
-     * 夏季
-     */
+    /** 夏季 */
     SUMMER(2, "夏季"),
 
-    /**
-     * 秋季
-     */
+    /** 秋季 */
     AUTUMN(3, "秋季"),
 
-    /**
-     * 冬季
-     */
+    /** 冬季 */
     WINTER(4, "冬季");
 
-    /**
-     * 季节值
-     */
+    /** 季节值 */
     private final Integer value;
 
-    /**
-     * 季节名称
-     */
+    /** 季节名称 */
     private final String name;
 
     /**

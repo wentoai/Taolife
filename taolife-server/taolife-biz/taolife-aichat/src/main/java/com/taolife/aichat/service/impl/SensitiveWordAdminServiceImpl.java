@@ -3,26 +3,32 @@ package com.taolife.aichat.service.impl;
 import com.mybatisflex.core.paginate.Page;
 import com.taolife.aichat.entity.SensitiveWord;
 import com.taolife.aichat.mapper.SensitiveWordMapper;
-import com.taolife.aichat.param.*;
 import com.taolife.aichat.param.ImportAdminParam;
+import com.taolife.aichat.param.ModifySensitiveWordStatusAdminParam;
+import com.taolife.aichat.param.RemoveSensitiveWordAdminParam;
+import com.taolife.aichat.param.SensitiveWordDetailAdminParam;
+import com.taolife.aichat.param.SensitiveWordPageAdminParam;
+import com.taolife.aichat.param.SensitiveWordSaveAdminParam;
 import com.taolife.aichat.service.ISensitiveWordAdminService;
-import com.taolife.aichat.vo.SensitiveWordAdminVO;
 import com.taolife.aichat.vo.ImportResultVO;
+import com.taolife.aichat.vo.SensitiveWordAdminVO;
 import com.taolife.common.exception.BusinessException;
 import com.taolife.common.exception.ExceptionCode;
 import com.taolife.common.utils.PageResult;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.poi.ss.usermodel.*;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
-
 import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 管理员敏感词服务实现
@@ -48,9 +54,8 @@ public class SensitiveWordAdminServiceImpl implements ISensitiveWordAdminService
         Page<SensitiveWord> page = sensitiveWordMapper.selectPageByParam(param);
 
         PageResult<SensitiveWord> pageResult = PageResult.of(page);
-        List<SensitiveWordAdminVO> list = pageResult.getList().stream()
-                .map(this::convertToVO)
-                .toList();
+        List<SensitiveWordAdminVO> list =
+                pageResult.getList().stream().map(this::convertToVO).toList();
 
         PageResult<SensitiveWordAdminVO> result = new PageResult<>();
         result.setList(list);
@@ -145,7 +150,7 @@ public class SensitiveWordAdminServiceImpl implements ISensitiveWordAdminService
         List<String> failList = new ArrayList<>();
 
         try (InputStream is = file.getInputStream();
-             Workbook workbook = new XSSFWorkbook(is)) {
+                Workbook workbook = new XSSFWorkbook(is)) {
             Sheet sheet = workbook.getSheetAt(0);
 
             for (int i = 1; i <= sheet.getLastRowNum(); i++) {

@@ -23,13 +23,14 @@ public interface AcupointMapper extends BaseMapper<Acupoint> {
      * @return 穴位对象
      */
     default Acupoint selectById(String id) {
-        return selectOneByQuery(
-            QueryWrapper.create()
-                .where(Acupoint::getId).eq(id)
-                .and(Acupoint::getIsDeleted).eq(0)
-                .and(Acupoint::getIsDisabled).eq(0)
-                .limit(1)
-        );
+        return selectOneByQuery(QueryWrapper.create()
+                .where(Acupoint::getId)
+                .eq(id)
+                .and(Acupoint::getIsDeleted)
+                .eq(0)
+                .and(Acupoint::getIsDisabled)
+                .eq(0)
+                .limit(1));
     }
 
     /**
@@ -39,12 +40,12 @@ public interface AcupointMapper extends BaseMapper<Acupoint> {
      * @return 穴位对象
      */
     default Acupoint selectByIdForAdmin(String id) {
-        return selectOneByQuery(
-            QueryWrapper.create()
-                .where(Acupoint::getId).eq(id)
-                .and(Acupoint::getIsDeleted).eq(0)
-                .limit(1)
-        );
+        return selectOneByQuery(QueryWrapper.create()
+                .where(Acupoint::getId)
+                .eq(id)
+                .and(Acupoint::getIsDeleted)
+                .eq(0)
+                .limit(1));
     }
 
     /**
@@ -65,13 +66,16 @@ public interface AcupointMapper extends BaseMapper<Acupoint> {
      * @return 穴位列表
      */
     default Page<Acupoint> selectByMeridianCode(String meridianCode, Integer pageNo, Integer pageSize) {
-        return paginate(new Page<>(pageNo, pageSize),
-            QueryWrapper.create()
-                .where(Acupoint::getIsDeleted).eq(0)
-                .and(Acupoint::getIsDisabled).eq(0)
-                .and(Acupoint::getMeridianCode).eq(meridianCode)
-                .orderBy(Acupoint::getSortOrder, true)
-        );
+        return paginate(
+                new Page<>(pageNo, pageSize),
+                QueryWrapper.create()
+                        .where(Acupoint::getIsDeleted)
+                        .eq(0)
+                        .and(Acupoint::getIsDisabled)
+                        .eq(0)
+                        .and(Acupoint::getMeridianCode)
+                        .eq(meridianCode)
+                        .orderBy(Acupoint::getSortOrder, true));
     }
 
     /**
@@ -99,8 +103,10 @@ public interface AcupointMapper extends BaseMapper<Acupoint> {
 
         // 关键词搜索（名称或拼音模糊匹配）
         if (param.getKeyword() != null && !param.getKeyword().isEmpty()) {
-            wrapper.and(Acupoint::getName).like(param.getKeyword())
-                   .or(Acupoint::getNamePinyin).like(param.getKeyword());
+            wrapper.and(Acupoint::getName)
+                    .like(param.getKeyword())
+                    .or(Acupoint::getNamePinyin)
+                    .like(param.getKeyword());
         }
 
         // 按排序字段正序排列
@@ -116,12 +122,13 @@ public interface AcupointMapper extends BaseMapper<Acupoint> {
      * @return 穴位对象
      */
     default Acupoint selectByName(String name) {
-        return selectOneByQuery(
-            QueryWrapper.create()
-                .where(Acupoint::getName).eq(name)
-                .and(Acupoint::getIsDeleted).eq(0)
-                .and(Acupoint::getIsDisabled).eq(0)
-                .limit(1)
-        );
+        return selectOneByQuery(QueryWrapper.create()
+                .where(Acupoint::getName)
+                .eq(name)
+                .and(Acupoint::getIsDeleted)
+                .eq(0)
+                .and(Acupoint::getIsDisabled)
+                .eq(0)
+                .limit(1));
     }
 }

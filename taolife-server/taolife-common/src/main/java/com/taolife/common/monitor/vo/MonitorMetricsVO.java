@@ -2,9 +2,7 @@ package com.taolife.common.monitor.vo;
 
 import lombok.Data;
 
-/**
- * 监控面板汇总指标
- */
+/** 监控面板汇总指标 */
 @Data
 public class MonitorMetricsVO {
     private JvmMetricsVO jvm;

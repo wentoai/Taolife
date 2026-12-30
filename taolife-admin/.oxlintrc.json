@@ -9,7 +9,16 @@
     "no-console": "warn",
     "eqeqeq": "error",
     "typescript/no-explicit-any": "warn",
-    "typescript/no-non-null-assertion": "warn"
+    "typescript/no-non-null-assertion": "warn",
+    "import/no-unassigned-import": ["warn", { "allow": ["**/*.css", "*.css"] }]
   },
+  "overrides": [
+    {
+      "files": ["build/**/*.ts"],
+      "rules": {
+        "no-console": "off"
+      }
+    }
+  ],
   "ignorePatterns": ["dist", "node_modules", "*.d.ts"]
 }

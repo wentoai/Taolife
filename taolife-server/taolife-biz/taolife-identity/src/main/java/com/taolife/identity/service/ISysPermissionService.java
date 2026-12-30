@@ -1,11 +1,10 @@
 package com.taolife.identity.service;
 
+import com.taolife.common.utils.PageResult;
 import com.taolife.identity.param.SysPermissionPageParam;
 import com.taolife.identity.param.SysPermissionSaveParam;
 import com.taolife.identity.vo.SysPermissionDetailVO;
 import com.taolife.identity.vo.SysPermissionVO;
-import com.taolife.common.utils.PageResult;
-
 import java.util.List;
 
 /**

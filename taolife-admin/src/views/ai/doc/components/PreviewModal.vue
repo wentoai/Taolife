@@ -1,10 +1,14 @@
 <script setup lang="tsx">
+import DOMPurify from 'dompurify'
 import { useBoolean } from '@/hooks'
-import { NAlert, NAlertGroup, NDescriptions, NDescriptionsItem, NSpace } from 'naive-ui'
+import { NDescriptions, NDescriptionsItem, NSpace } from 'naive-ui'
 
 const { bool: modalVisible, setTrue: openModal, setFalse: closeModal } = useBoolean(false)
 
 const currentDoc = ref<Entity.KnowledgeVO | null>(null)
+
+/** 渲染前对文档 HTML 进行净化，防止存储型 XSS */
+const safeContent = computed(() => DOMPurify.sanitize(currentDoc.value?.content || ''))
 
 function open(doc: Entity.KnowledgeVO) {
   currentDoc.value = doc
@@ -26,7 +30,7 @@ defineExpose({ openModal: open })
 
       <n-divider>内容</n-divider>
 
-      <div class="markdown-preview" v-html="currentDoc.content"></div>
+      <div class="markdown-preview" v-html="safeContent"></div>
     </NSpace>
 
     <template #footer>

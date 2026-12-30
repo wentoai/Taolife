@@ -5,9 +5,8 @@ import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.taolife.aichat.entity.SensitiveWord;
 import com.taolife.aichat.param.SensitiveWordPageAdminParam;
-import org.apache.ibatis.annotations.Mapper;
-
 import java.util.List;
+import org.apache.ibatis.annotations.Mapper;
 
 /**
  * 敏感词Mapper接口
@@ -24,11 +23,11 @@ public interface SensitiveWordMapper extends BaseMapper<SensitiveWord> {
      * @return 敏感词列表
      */
     default List<SensitiveWord> selectAllEnabled() {
-        return selectListByQuery(
-            QueryWrapper.create()
-                .where(SensitiveWord::getIsEnabled).eq(1)
-                .and(SensitiveWord::getIsDeleted).eq(0)
-        );
+        return selectListByQuery(QueryWrapper.create()
+                .where(SensitiveWord::getIsEnabled)
+                .eq(1)
+                .and(SensitiveWord::getIsDeleted)
+                .eq(0));
     }
 
     /**
@@ -38,12 +37,13 @@ public interface SensitiveWordMapper extends BaseMapper<SensitiveWord> {
      * @return 敏感词列表
      */
     default List<SensitiveWord> selectByWordType(Integer wordType) {
-        return selectListByQuery(
-            QueryWrapper.create()
-                .where(SensitiveWord::getWordType).eq(wordType)
-                .and(SensitiveWord::getIsEnabled).eq(1)
-                .and(SensitiveWord::getIsDeleted).eq(0)
-        );
+        return selectListByQuery(QueryWrapper.create()
+                .where(SensitiveWord::getWordType)
+                .eq(wordType)
+                .and(SensitiveWord::getIsEnabled)
+                .eq(1)
+                .and(SensitiveWord::getIsDeleted)
+                .eq(0));
     }
 
     /**
@@ -53,12 +53,13 @@ public interface SensitiveWordMapper extends BaseMapper<SensitiveWord> {
      * @return 敏感词列表
      */
     default List<SensitiveWord> selectBySeverity(Integer severity) {
-        return selectListByQuery(
-            QueryWrapper.create()
-                .where(SensitiveWord::getSeverity).eq(severity)
-                .and(SensitiveWord::getIsEnabled).eq(1)
-                .and(SensitiveWord::getIsDeleted).eq(0)
-        );
+        return selectListByQuery(QueryWrapper.create()
+                .where(SensitiveWord::getSeverity)
+                .eq(severity)
+                .and(SensitiveWord::getIsEnabled)
+                .eq(1)
+                .and(SensitiveWord::getIsDeleted)
+                .eq(0));
     }
 
     /**
@@ -68,8 +69,8 @@ public interface SensitiveWordMapper extends BaseMapper<SensitiveWord> {
      * @return 分页结果
      */
     default Page<SensitiveWord> selectPageByParam(SensitiveWordPageAdminParam param) {
-        QueryWrapper wrapper = QueryWrapper.create()
-                .where(SensitiveWord::getIsDeleted).eq(0);
+        QueryWrapper wrapper =
+                QueryWrapper.create().where(SensitiveWord::getIsDeleted).eq(0);
 
         if (param.getWordType() != null) {
             wrapper.and(SensitiveWord::getWordType).eq(param.getWordType());

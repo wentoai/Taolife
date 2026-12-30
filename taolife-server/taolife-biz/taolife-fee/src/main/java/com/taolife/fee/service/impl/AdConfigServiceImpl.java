@@ -3,21 +3,16 @@ package com.taolife.fee.service.impl;
 import com.taolife.common.exception.BusinessException;
 import com.taolife.common.exception.ExceptionCode;
 import com.taolife.common.security.UserContext;
-import com.taolife.fee.enums.AdActionEnum;
 import com.taolife.fee.entity.AdConfig;
 import com.taolife.fee.entity.AdDisplayLog;
+import com.taolife.fee.entity.PointsRule;
+import com.taolife.fee.enums.AdActionEnum;
 import com.taolife.fee.mapper.AdConfigMapper;
 import com.taolife.fee.mapper.AdDisplayLogMapper;
 import com.taolife.fee.service.IAdConfigService;
-import com.taolife.fee.vo.AdConfigVO;
-import com.taolife.fee.service.IPointsService;
-import com.taolife.fee.entity.PointsRule;
 import com.taolife.fee.service.IPointsRuleService;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.stereotype.Service;
-
+import com.taolife.fee.service.IPointsService;
+import com.taolife.fee.vo.AdConfigVO;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -25,6 +20,10 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.stereotype.Service;
 
 /**
  * 广告配置服务实现
@@ -46,8 +45,7 @@ public class AdConfigServiceImpl implements IAdConfigService {
     private static final String AD_REWARD_REDIS_KEY = "taolife:ad:reward:daily:";
 
     /**
-     * 获取当前用户可见的广告配置列表
-     * 根据用户会员等级过滤：付费用户不展示限免广告
+     * 获取当前用户可见的广告配置列表 根据用户会员等级过滤：付费用户不展示限免广告
      *
      * @param accountId 用户账号ID
      * @return 可见的广告配置列表
@@ -72,20 +70,18 @@ public class AdConfigServiceImpl implements IAdConfigService {
     }
 
     /**
-     * 上报广告动作（展示、点击、关闭、获得奖励）
-     * 记录广告展示日志；当动作为"获得奖励"时，校验每日奖励上限并发放积分
+     * 上报广告动作（展示、点击、关闭、获得奖励） 记录广告展示日志；当动作为"获得奖励"时，校验每日奖励上限并发放积分
      *
-     * @param accountId   用户账号ID
+     * @param accountId 用户账号ID
      * @param adConfigKey 广告配置键
-     * @param action      动作类型（展示/点击/关闭/奖励）
-     * @param duration    广告停留时长（秒）
+     * @param action 动作类型（展示/点击/关闭/奖励）
+     * @param duration 广告停留时长（秒）
      */
     @Override
     public void reportAdAction(String accountId, String adConfigKey, Integer action, Integer duration) {
-        AdConfig config = adConfigMapper.selectOneByQuery(
-                com.mybatisflex.core.query.QueryWrapper.create()
-                        .where(AdConfig::getConfigKey).eq(adConfigKey)
-        );
+        AdConfig config = adConfigMapper.selectOneByQuery(com.mybatisflex.core.query.QueryWrapper.create()
+                .where(AdConfig::getConfigKey)
+                .eq(adConfigKey));
         if (config == null) {
             throw new BusinessException(ExceptionCode.AD_CONFIG_NOT_FOUND);
         }
@@ -109,15 +105,20 @@ public class AdConfigServiceImpl implements IAdConfigService {
             Long newCount = redisTemplate.opsForValue().increment(redisKey);
             if (newCount != null && newCount == 1) {
                 LocalDateTime midnight = LocalDateTime.now().toLocalDate().atTime(LocalTime.MAX);
-                long secondsUntilMidnight = Duration.between(LocalDateTime.now(), midnight).getSeconds();
+                long secondsUntilMidnight =
+                        Duration.between(LocalDateTime.now(), midnight).getSeconds();
                 redisTemplate.expire(redisKey, secondsUntilMidnight, TimeUnit.SECONDS);
             }
             if (newCount != null && newCount > adRewardDailyLimit) {
                 throw new BusinessException(ExceptionCode.AD_REWARD_LIMIT);
             }
-            pointsService.addPoints(accountId, adRewardPoints,
-                    com.taolife.fee.enums.PointsTypeEnum.AD_REWARD.getValue(), "AD_REWARD",
-                    config.getId(), "观看广告奖励");
+            pointsService.addPoints(
+                    accountId,
+                    adRewardPoints,
+                    com.taolife.fee.enums.PointsTypeEnum.AD_REWARD.getValue(),
+                    "AD_REWARD",
+                    config.getId(),
+                    "观看广告奖励");
         }
     }
 

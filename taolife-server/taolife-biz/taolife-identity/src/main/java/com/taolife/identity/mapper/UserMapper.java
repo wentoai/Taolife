@@ -3,7 +3,6 @@ package com.taolife.identity.mapper;
 import com.mybatisflex.core.BaseMapper;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.taolife.identity.entity.User;
-
 import org.apache.ibatis.annotations.Mapper;
 
 /**
@@ -23,8 +22,10 @@ public interface UserMapper extends BaseMapper<User> {
      */
     default User selectByAccountId(String accountId) {
         QueryWrapper queryWrapper = QueryWrapper.create()
-                .where(User::getAccountId).eq(accountId)
-                .and(User::getIsDeleted).eq(0);
+                .where(User::getAccountId)
+                .eq(accountId)
+                .and(User::getIsDeleted)
+                .eq(0);
         return selectOneByQuery(queryWrapper);
     }
 }

@@ -6,11 +6,10 @@ import com.taolife.fee.entity.PointsRecord;
 import com.taolife.fee.mapper.PointsRecordMapper;
 import com.taolife.fee.service.IPointsAdminService;
 import com.taolife.fee.vo.PointsRecordAdminVO;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 /**
  * 积分管理服务实现（管理员）
@@ -28,15 +27,16 @@ public class PointsAdminServiceImpl implements IPointsAdminService {
     /**
      * 分页查询积分变动记录（管理员）
      *
-     * @param pageNo    页码
-     * @param pageSize  每页条数
+     * @param pageNo 页码
+     * @param pageSize 每页条数
      * @param accountId 用户账号ID（可选过滤条件）
      * @return 积分记录分页结果
      */
     @Override
     public PageResult<PointsRecordAdminVO> getPointsRecordPage(Integer pageNo, Integer pageSize, String accountId) {
         Page<PointsRecord> page = pointsRecordMapper.selectAdminPage(new Page<>(pageNo, pageSize), accountId);
-        List<PointsRecordAdminVO> voList = page.getRecords().stream().map(this::toVO).toList();
+        List<PointsRecordAdminVO> voList =
+                page.getRecords().stream().map(this::toVO).toList();
         return new PageResult<>(voList, pageNo, pageSize, page.getTotalRow());
     }
 

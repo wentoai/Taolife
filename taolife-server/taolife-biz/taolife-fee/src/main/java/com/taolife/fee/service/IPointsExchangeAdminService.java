@@ -13,8 +13,7 @@ import com.taolife.fee.vo.PointsExchangeAdminVO;
 public interface IPointsExchangeAdminService {
 
     /**
-     * 分页获取积分兑换记录列表
-     * 根据条件分页获取积分兑换记录信息列表
+     * 分页获取积分兑换记录列表 根据条件分页获取积分兑换记录信息列表
      *
      * @param param 查询参数
      * @return 分页结果

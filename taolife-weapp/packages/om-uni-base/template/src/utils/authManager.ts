@@ -1,14 +1,12 @@
 /**
- * 认证管理器
- * 使用 @om/uni-base 的 createAuthManager + 微信小程序策略
+ * 认证管理器示例
+ * 使用 @om/uni-base 的 createAuthManager + 微信小程序登录
  */
 
-import { createAuthManager, createWechatAuthStrategy, configureRequest } from '@om/uni-base'
+import { createAuthManager } from '@om/uni-base'
 import type { AuthTokens } from '@om/uni-base'
 import { getToken } from '@om/uni-base'
 import { BASE_URL } from './config'
-
-// ──── 内部 API 请求（uni.request 直调，避免循环依赖） ────
 
 const apiRequest = <T>(url: string, method: 'GET' | 'POST', data?: any): Promise<T> => {
   const header: Record<string, string> = { 'Content-Type': 'application/json' }
@@ -33,9 +31,7 @@ const apiRequest = <T>(url: string, method: 'GET' | 'POST', data?: any): Promise
   })
 }
 
-// ──── 微信小程序认证策略 ────
-
-const strategy = createWechatAuthStrategy({
+const defaultManager = createAuthManager({
   loginFn: async (): Promise<AuthTokens> => {
     const loginRes = await uni.login({ provider: 'weixin' })
     if (!loginRes?.code) throw new Error('wx.login failed: no code returned')
@@ -45,16 +41,6 @@ const strategy = createWechatAuthStrategy({
     apiRequest<AuthTokens | null>('/api/identity/account/refreshToken', 'POST', { refreshToken }).catch(() => null),
 })
 
-const defaultManager = createAuthManager(strategy)
-
-// ──── 配置 request 模块 ────
-
-configureRequest({
-  getBaseUrl: () => BASE_URL,
-  handleAuthError: defaultManager.handleAuthError,
-})
-
-// 导出
 export const isAuth = defaultManager.isAuth
 export const enAuth = defaultManager.enAuth
 export const handleAuthError = defaultManager.handleAuthError

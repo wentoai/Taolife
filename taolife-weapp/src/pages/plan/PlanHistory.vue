@@ -1,6 +1,5 @@
 <template>
   <view class="page-container">
-
     <!-- 顶部导航栏 -->
     <TLTopBar title="方案历史" :show-back="true" />
 
@@ -19,29 +18,21 @@
 
     <!-- 主内容区 -->
     <view v-if="!isLoading && !loadFailed" class="content-area" :style="{ paddingTop: contentPaddingTop + 'px' }">
-
       <!-- 筛选栏 -->
       <view class="filter-container">
         <TLFilterBar mode="dropdown" :dimensions="filterDimensions" @change="handleFilterChange" />
       </view>
 
       <!-- 空状态 -->
-      <TLEmpty
-        v-if="historyList.length === 0"
-        title="暂无方案历史"
-        description="生成养生方案后将在这里记录"
-      />
+      <TLEmpty v-if="historyList.length === 0" title="暂无方案历史" description="生成养生方案后将在这里记录" />
 
       <!-- 方案列表 -->
       <view v-if="historyList.length > 0" class="history-list">
-        <view
-          class="plan-card"
-          v-for="(item, index) in historyList"
-          :key="index"
-          @click="viewPlanDetail(item)"
-        >
+        <view class="plan-card" v-for="(item, index) in historyList" :key="index" @click="viewPlanDetail(item)">
           <!-- 标题 -->
-          <text class="card-title">{{ item.planTitle || ('方案#' + item.planDate?.slice(0, 10).replace(/-/g, '')) }}</text>
+          <text class="card-title">{{
+            item.planTitle || '方案#' + item.planDate?.slice(0, 10).replace(/-/g, '')
+          }}</text>
 
           <!-- 体质 + 标签 -->
           <view class="card-tags">
@@ -49,11 +40,7 @@
               <text>{{ item.constitutionName }}</text>
             </view>
             <template v-if="parseTagsJson(item.planTags).length > 0">
-              <text
-                v-for="(tag, tIdx) in parseTagsJson(item.planTags)"
-                :key="tIdx"
-                class="card-tag"
-              >{{ tag }}</text>
+              <text v-for="(tag, tIdx) in parseTagsJson(item.planTags)" :key="tIdx" class="card-tag">{{ tag }}</text>
             </template>
             <text v-else class="card-tag">{{ item.seasonName }}</text>
           </view>
@@ -91,9 +78,7 @@
       <view v-else-if="historyList.length > 0" class="no-more">
         <text class="no-more-text">没有更多记录了</text>
       </view>
-
     </view>
-
   </view>
 </template>
 
@@ -161,18 +146,26 @@ const handleFilterChange = (params: Record<string, string | number | null>) => {
   loadHistory(true)
 }
 
+const pad = (n: number) => String(n).padStart(2, '0')
+
 /** 获取筛选后的日期范围 */
 const getDateRange = () => {
   if (filterTimeRange.value === 'all') return { startDate: undefined, endDate: undefined }
   const now = new Date()
   let start: Date
   switch (filterTimeRange.value) {
-    case '7d': start = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000); break
-    case '30d': start = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000); break
-    case '3m': start = new Date(now.getFullYear(), now.getMonth() - 3, now.getDate()); break
-    default: return { startDate: undefined, endDate: undefined }
+    case '7d':
+      start = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000)
+      break
+    case '30d':
+      start = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000)
+      break
+    case '3m':
+      start = new Date(now.getFullYear(), now.getMonth() - 3, now.getDate())
+      break
+    default:
+      return { startDate: undefined, endDate: undefined }
   }
-  const pad = (n: number) => String(n).padStart(2, '0')
   return {
     startDate: `${start.getFullYear()}-${pad(start.getMonth() + 1)}-${pad(start.getDate())}`,
     endDate: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`,
@@ -183,9 +176,9 @@ const getDateRange = () => {
 const filterByCompletion = (list: PlanHistoryItem[]): PlanHistoryItem[] => {
   if (filterCompletion.value === 'all') return list
   const threshold = Number(filterCompletion.value)
-  if (threshold === 80) return list.filter(item => item.completionRate >= 80)
-  if (threshold === 50) return list.filter(item => item.completionRate >= 50 && item.completionRate < 80)
-  if (threshold === 0) return list.filter(item => item.completionRate < 50)
+  if (threshold === 80) return list.filter((item) => item.completionRate >= 80)
+  if (threshold === 50) return list.filter((item) => item.completionRate >= 50 && item.completionRate < 80)
+  if (threshold === 0) return list.filter((item) => item.completionRate < 50)
   return list
 }
 

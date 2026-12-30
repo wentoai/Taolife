@@ -1,8 +1,7 @@
 package com.taolife.aichat.vo;
 
-import lombok.Data;
-
 import java.util.List;
+import lombok.Data;
 
 /**
  * 批量导入结果VO
@@ -13,23 +12,15 @@ import java.util.List;
 @Data
 public class ImportResultVO {
 
-    /**
-     * 总数
-     */
+    /** 总数 */
     private Integer totalCount;
 
-    /**
-     * 成功数
-     */
+    /** 成功数 */
     private Integer successCount;
 
-    /**
-     * 失败数
-     */
+    /** 失败数 */
     private Integer failCount;
 
-    /**
-     * 失败原因列表
-     */
+    /** 失败原因列表 */
     private List<String> failList;
 }

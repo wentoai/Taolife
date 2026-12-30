@@ -22,12 +22,12 @@ public interface UserPreferenceMapper extends BaseMapper<UserPreference> {
      * @return 用户偏好对象
      */
     default UserPreference selectById(String id) {
-        return selectOneByQuery(
-            QueryWrapper.create()
-                .where(UserPreference::getId).eq(id)
-                .and(UserPreference::getIsDeleted).eq(0)
-                .limit(1)
-        );
+        return selectOneByQuery(QueryWrapper.create()
+                .where(UserPreference::getId)
+                .eq(id)
+                .and(UserPreference::getIsDeleted)
+                .eq(0)
+                .limit(1));
     }
 
     /**
@@ -37,12 +37,12 @@ public interface UserPreferenceMapper extends BaseMapper<UserPreference> {
      * @return 用户偏好对象
      */
     default UserPreference selectByAccountId(String accountId) {
-        return selectOneByQuery(
-            QueryWrapper.create()
-                .where(UserPreference::getAccountId).eq(accountId)
-                .and(UserPreference::getIsDeleted).eq(0)
-                .limit(1)
-        );
+        return selectOneByQuery(QueryWrapper.create()
+                .where(UserPreference::getAccountId)
+                .eq(accountId)
+                .and(UserPreference::getIsDeleted)
+                .eq(0)
+                .limit(1));
     }
 
     /**

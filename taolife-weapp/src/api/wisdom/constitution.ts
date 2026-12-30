@@ -3,15 +3,15 @@
  * 封装体质辨识相关的API调用
  */
 
-import { get, post } from '@/utils/request';
+import { get, post } from '@/utils/request'
 import type {
   ConstitutionType,
   ConstitutionQuestion,
   ConstitutionResult,
   ConstitutionRecord,
   AssessmentSubmitParam,
-  AssessmentStatus
-} from '@/types/biz/ai/constitution';
+  AssessmentStatus,
+} from '@/types/biz/ai/constitution'
 
 /**
  * 获取体质类型列表
@@ -20,8 +20,8 @@ import type {
  * @returns 体质类型列表
  */
 export const getConstitutionTypes = async () => {
-  return get<ConstitutionType[]>('/api/wisdom/constitution/getConstitutionTypes');
-};
+  return get<ConstitutionType[]>('/api/wisdom/constitution/getConstitutionTypes')
+}
 
 /**
  * 获取问卷题目列表
@@ -31,8 +31,8 @@ export const getConstitutionTypes = async () => {
  * @returns 题目列表
  */
 export const getQuestionList = async (mode: number) => {
-  return get<ConstitutionQuestion[]>('/api/wisdom/constitution/getQuestionList', { mode });
-};
+  return get<ConstitutionQuestion[]>('/api/wisdom/constitution/getQuestionList', { mode })
+}
 
 /**
  * 提交测评答案
@@ -43,8 +43,8 @@ export const getQuestionList = async (mode: number) => {
  * @returns 测评结果
  */
 export const submitAssessment = async (mode: number, param: AssessmentSubmitParam) => {
-  return post<ConstitutionResult>('/api/wisdom/constitution/submitAssessment', { mode, ...param });
-};
+  return post<ConstitutionResult>('/api/wisdom/constitution/submitAssessment', { mode, ...param })
+}
 
 /**
  * 获取测评结果
@@ -54,8 +54,8 @@ export const submitAssessment = async (mode: number, param: AssessmentSubmitPara
  * @returns 测评结果
  */
 export const getAssessmentResult = async (recordId: string) => {
-  return get<ConstitutionResult>('/api/wisdom/constitution/getAssessmentResult', { recordId });
-};
+  return get<ConstitutionResult>('/api/wisdom/constitution/getAssessmentResult', { recordId })
+}
 
 /**
  * 获取最新测评结果
@@ -64,8 +64,8 @@ export const getAssessmentResult = async (recordId: string) => {
  * @returns 测评结果
  */
 export const getLatestResult = async () => {
-  return get<ConstitutionResult>('/api/wisdom/constitution/getLatestResult');
-};
+  return get<ConstitutionResult>('/api/wisdom/constitution/getLatestResult')
+}
 
 /**
  * 获取测评历史记录
@@ -74,8 +74,8 @@ export const getLatestResult = async () => {
  * @returns 历史记录列表
  */
 export const getHistoryList = async () => {
-  return get<ConstitutionRecord[]>('/api/wisdom/constitution/getHistoryList');
-};
+  return get<ConstitutionRecord[]>('/api/wisdom/constitution/getHistoryList')
+}
 
 /**
  * 检查用户是否有测评记录
@@ -84,5 +84,5 @@ export const getHistoryList = async () => {
  * @returns 评估状态
  */
 export const checkAssessmentStatus = async () => {
-  return get<AssessmentStatus>('/api/wisdom/constitution/checkAssessmentStatus');
-};
+  return get<AssessmentStatus>('/api/wisdom/constitution/checkAssessmentStatus')
+}

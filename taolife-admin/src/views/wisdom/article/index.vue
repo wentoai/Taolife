@@ -1,5 +1,5 @@
 <script setup lang="tsx">
-import type { DataTableColumns, FormInst } from 'naive-ui'
+import type { DataTableColumns } from 'naive-ui'
 import { useBoolean } from '@/hooks'
 import { getArticlePage, modifyArticleStatus, removeArticle } from '@/service'
 import { NButton, NPopconfirm, NSpace, NSwitch, NTag } from 'naive-ui'
@@ -15,21 +15,12 @@ function handleResetSearch() {
   model.value = { ...initialModel }
 }
 
-const formRef = ref<FormInst | null>()
 const modalRef = ref()
 
 async function handleDeleteArticle(id: string) {
   await removeArticle(id)
   window.$message.success('删除成功')
   getArticleList()
-}
-
-const categoryMap: Record<number, string> = {
-  1: '养生',
-  2: '食疗',
-  3: '运动',
-  4: '穴位',
-  5: '经络',
 }
 
 const columns: DataTableColumns<Entity.Article> = [
@@ -82,7 +73,7 @@ const columns: DataTableColumns<Entity.Article> = [
           checked-value={0}
           unchecked-value={1}
           onUpdateValue={(value: 0 | 1) =>
-            handleUpdateStatus(value, row.id!)}
+            handleUpdateStatus(value, row.id ?? '')}
         >
           {{ checked: () => '启用', unchecked: () => '禁用' }}
         </NSwitch>

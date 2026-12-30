@@ -11,8 +11,6 @@ import lombok.Data;
 @Data
 public class GeneratePlanParam {
 
-    /**
-     * 方案周期天数（默认7天）
-     */
+    /** 方案周期天数（默认7天） */
     private Integer cycleDays = 7;
 }

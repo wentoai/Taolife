@@ -8,8 +8,7 @@ import com.taolife.plan.vo.PlanSquareDetailVO;
 import com.taolife.plan.vo.PlanSquareListVO;
 
 /**
- * 方案广场服务接口
- * 定义方案广场相关的业务操作
+ * 方案广场服务接口 定义方案广场相关的业务操作
  *
  * @author 文二
  * @date 2026-04-06

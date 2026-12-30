@@ -4,9 +4,8 @@ import com.mybatisflex.core.BaseMapper;
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.taolife.fee.entity.PointsExchangeRecord;
-import org.apache.ibatis.annotations.Mapper;
-
 import java.time.LocalDateTime;
+import org.apache.ibatis.annotations.Mapper;
 
 /**
  * 积分兑换记录Mapper接口
@@ -27,9 +26,12 @@ public interface PointsExchangeRecordMapper extends BaseMapper<PointsExchangeRec
         LocalDateTime startOfDay = LocalDateTime.now().toLocalDate().atStartOfDay();
         LocalDateTime endOfDay = startOfDay.plusDays(1);
         QueryWrapper wrapper = QueryWrapper.create()
-                .where(PointsExchangeRecord::getAccountId).eq(accountId)
-                .and(PointsExchangeRecord::getCreateTime).ge(startOfDay)
-                .and(PointsExchangeRecord::getCreateTime).lt(endOfDay);
+                .where(PointsExchangeRecord::getAccountId)
+                .eq(accountId)
+                .and(PointsExchangeRecord::getCreateTime)
+                .ge(startOfDay)
+                .and(PointsExchangeRecord::getCreateTime)
+                .lt(endOfDay);
         return selectCountByQuery(wrapper);
     }
 
@@ -44,10 +46,14 @@ public interface PointsExchangeRecordMapper extends BaseMapper<PointsExchangeRec
         LocalDateTime startOfDay = LocalDateTime.now().toLocalDate().atStartOfDay();
         LocalDateTime endOfDay = startOfDay.plusDays(1);
         QueryWrapper wrapper = QueryWrapper.create()
-                .where(PointsExchangeRecord::getAccountId).eq(accountId)
-                .and(PointsExchangeRecord::getGoodsId).eq(goodsId)
-                .and(PointsExchangeRecord::getCreateTime).ge(startOfDay)
-                .and(PointsExchangeRecord::getCreateTime).lt(endOfDay);
+                .where(PointsExchangeRecord::getAccountId)
+                .eq(accountId)
+                .and(PointsExchangeRecord::getGoodsId)
+                .eq(goodsId)
+                .and(PointsExchangeRecord::getCreateTime)
+                .ge(startOfDay)
+                .and(PointsExchangeRecord::getCreateTime)
+                .lt(endOfDay);
         return selectCountByQuery(wrapper);
     }
 
@@ -60,8 +66,10 @@ public interface PointsExchangeRecordMapper extends BaseMapper<PointsExchangeRec
      */
     default long countByAccountIdAndGoodsId(String accountId, String goodsId) {
         QueryWrapper wrapper = QueryWrapper.create()
-                .where(PointsExchangeRecord::getAccountId).eq(accountId)
-                .and(PointsExchangeRecord::getGoodsId).eq(goodsId);
+                .where(PointsExchangeRecord::getAccountId)
+                .eq(accountId)
+                .and(PointsExchangeRecord::getGoodsId)
+                .eq(goodsId);
         return selectCountByQuery(wrapper);
     }
 
@@ -74,9 +82,9 @@ public interface PointsExchangeRecordMapper extends BaseMapper<PointsExchangeRec
      * @param status 状态（精确查询，可为null）
      * @return 分页结果
      */
-    default Page<PointsExchangeRecord> selectExchangeRecordPage(Integer pageNo, Integer pageSize, String accountId, Integer status) {
-        QueryWrapper wrapper = QueryWrapper.create()
-                .orderBy(PointsExchangeRecord::getCreateTime, false);
+    default Page<PointsExchangeRecord> selectExchangeRecordPage(
+            Integer pageNo, Integer pageSize, String accountId, Integer status) {
+        QueryWrapper wrapper = QueryWrapper.create().orderBy(PointsExchangeRecord::getCreateTime, false);
         if (accountId != null && !accountId.isEmpty()) {
             wrapper.and(PointsExchangeRecord::getAccountId).eq(accountId);
         }

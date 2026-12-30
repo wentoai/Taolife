@@ -7,11 +7,7 @@
     <view v-else-if="foodDetail" class="content-area">
       <!-- 顶部图片区域 -->
       <view class="hero-section">
-        <image
-          class="hero-image"
-          :src="foodDetail.imageUrl || defaultImage"
-          mode="aspectFill"
-        />
+        <image class="hero-image" :src="foodDetail.imageUrl || defaultImage" mode="aspectFill" />
         <view class="hero-overlay">
           <text class="hero-name">{{ foodDetail.name }}</text>
           <text class="hero-pinyin">{{ foodDetail.namePinyin }}</text>
@@ -27,10 +23,7 @@
           </view>
           <view class="info-item">
             <text class="info-label">性质</text>
-            <text
-              class="info-value nature-tag"
-              :class="'nature-' + foodDetail.nature"
-            >
+            <text class="info-value nature-tag" :class="'nature-' + foodDetail.nature">
               {{ foodDetail.natureName }}
             </text>
           </view>
@@ -103,7 +96,6 @@
 
     <!-- 加载状态 -->
     <TLLoading v-else />
-
   </view>
 
   <!-- 底部导航栏 -->
@@ -124,25 +116,25 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted } from 'vue';
-import { onLoad, onPullDownRefresh } from '@dcloudio/uni-app';
-import TLNavBar from '@/components/TLNavBar/index.vue';
-import TLReload from '@/components/TLReload/index.vue';
-import TLLoading from '@/components/TLLoading/index.vue';
-import { getFoodDetail } from '@/api/wisdom/food';
-import { usePageLayout } from '@/composables/usePageLayout';
-import { useDetailLoader } from '@/composables/useDetailLoader';
-import { useInteraction } from '@/composables/useInteraction';
-import { toggleInteraction, getInteractionStatus } from '@/api/identity/interaction';
-import type { FoodDetail } from '@/types/biz/wisdom/food';
-import { useUserProfile } from '@/composables/useUserProfile';
+import { onMounted } from 'vue'
+import { onLoad, onPullDownRefresh } from '@dcloudio/uni-app'
+import TLNavBar from '@/components/TLNavBar/index.vue'
+import TLReload from '@/components/TLReload/index.vue'
+import TLLoading from '@/components/TLLoading/index.vue'
+import { getFoodDetail } from '@/api/wisdom/food'
+import { usePageLayout } from '@/composables/usePageLayout'
+import { useDetailLoader } from '@/composables/useDetailLoader'
+import { useInteraction } from '@/composables/useInteraction'
+import { toggleInteraction, getInteractionStatus } from '@/api/identity/interaction'
+import type { FoodDetail } from '@/types/biz/wisdom/food'
+import { useUserProfile } from '@/composables/useUserProfile'
 
-const { constitution, fetchConstitution } = useUserProfile();
+const { constitution, fetchConstitution } = useUserProfile()
 
-const { navBarRef } = usePageLayout();
+const { navBarRef } = usePageLayout()
 
 // 默认图片
-const defaultImage = 'https://modao.cc/agent-py/media/generated_images/2026-03-19/d362c3036e7c4995ac1af6ed687c80e3.jpg';
+const defaultImage = 'https://modao.cc/agent-py/media/generated_images/2026-03-19/d362c3036e7c4995ac1af6ed687c80e3.jpg'
 
 let id = ''
 
@@ -150,15 +142,15 @@ onLoad((options) => {
   id = options?.id || ''
 })
 
-const { data: foodDetail, loadFailed, load: _loadDetail } = useDetailLoader<FoodDetail>(
-  () => getFoodDetail(id)
-);
+const { data: foodDetail, loadFailed, load: _loadDetail } = useDetailLoader<FoodDetail>(() => getFoodDetail(id))
 
-const { isLiked, isCollected, loadStatus, toggleLike: handleLike, toggleCollect: handleCollect } = useInteraction(
-  { toggle: toggleInteraction, getStatus: getInteractionStatus },
-  3,
-  () => foodDetail.value?.id || '',
-);
+const {
+  isLiked,
+  isCollected,
+  loadStatus,
+  toggleLike: handleLike,
+  toggleCollect: handleCollect,
+} = useInteraction({ toggle: toggleInteraction, getStatus: getInteractionStatus }, 3, () => foodDetail.value?.id || '')
 
 const fetchFoodDetail = async () => {
   if (!id) {
@@ -172,16 +164,16 @@ const fetchFoodDetail = async () => {
  * 重新加载
  */
 const handleReload = () => {
-  fetchFoodDetail();
-};
+  fetchFoodDetail()
+}
 
 /**
  * 下拉刷新
  */
 onPullDownRefresh(async () => {
-  await fetchFoodDetail();
-  uni.stopPullDownRefresh();
-});
+  await fetchFoodDetail()
+  uni.stopPullDownRefresh()
+})
 
 // 问AI这个食材适不适合自己
 const askAiAboutFood = () => {
@@ -192,16 +184,16 @@ const askAiAboutFood = () => {
     ? `我是${constitutionName}，${name}（${nature}）适合我吃吗？有什么注意事项？`
     : `${name}有什么养生功效？适合什么体质的人食用？`
   uni.navigateTo({
-    url: `/pages/ai/chat/index?presetQuestion=${encodeURIComponent(question)}`
+    url: `/pages/ai/chat/index?presetQuestion=${encodeURIComponent(question)}`,
   })
 }
 
 // 页面加载
 onMounted(async () => {
-  await fetchFoodDetail();
-  loadStatus();
-  fetchConstitution();
-});
+  await fetchFoodDetail()
+  loadStatus()
+  fetchConstitution()
+})
 </script>
 
 <style lang="scss">
@@ -231,7 +223,7 @@ onMounted(async () => {
   left: 0;
   right: 0;
   padding: 40rpx $tf-space-6 100rpx;
-  background: linear-gradient(transparent, rgba(0,0,0,0.6));
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.6));
 }
 
 .hero-name {
@@ -244,7 +236,7 @@ onMounted(async () => {
 .hero-pinyin {
   display: block;
   font-size: $tf-text-sm;
-  color: rgba(255,255,255,0.8);
+  color: rgba(255, 255, 255, 0.8);
   margin-top: $tf-space-2;
 }
 
@@ -319,8 +311,8 @@ onMounted(async () => {
 }
 
 .nature-1 {
-  background: #DBEAFE;
-  color: #2563EB;
+  background: #dbeafe;
+  color: #2563eb;
 }
 
 .nature-2 {
@@ -329,18 +321,18 @@ onMounted(async () => {
 }
 
 .nature-3 {
-  background: #FEF3C7;
-  color: #D97706;
+  background: #fef3c7;
+  color: #d97706;
 }
 
 .nature-4 {
-  background: #FFE4E6;
-  color: #E11D48;
+  background: #ffe4e6;
+  color: #e11d48;
 }
 
 .nature-5 {
-  background: #FEE2E2;
-  color: #DC2626;
+  background: #fee2e2;
+  color: #dc2626;
 }
 
 // 详情区域
@@ -380,7 +372,7 @@ onMounted(async () => {
 }
 
 .content-text.warning {
-  color: #DC2626;
+  color: #dc2626;
 }
 
 // 底部占位

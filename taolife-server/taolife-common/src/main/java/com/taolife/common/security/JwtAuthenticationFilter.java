@@ -1,14 +1,17 @@
 package com.taolife.common.security;
 
-import java.io.IOException;
-import java.util.Collection;
-import java.util.List;
-import java.util.stream.Collectors;
+import com.taolife.common.exception.ExceptionCode;
+import com.taolife.common.exception.ExceptionResult;
+import io.jsonwebtoken.ExpiredJwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-
+import java.io.IOException;
+import java.util.Collection;
+import java.util.List;
+import java.util.stream.Collectors;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -18,18 +21,9 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
-
 import tools.jackson.databind.ObjectMapper;
-import com.taolife.common.exception.ExceptionCode;
-import com.taolife.common.exception.ExceptionResult;
 
-import io.jsonwebtoken.ExpiredJwtException;
-import lombok.extern.slf4j.Slf4j;
-
-/**
- * JWT认证过滤器
- * 通过@AuthSkip注解标记的接口跳过认证，其余接口需验证JWT令牌
- */
+/** JWT认证过滤器 通过@AuthSkip注解标记的接口跳过认证，其余接口需验证JWT令牌 */
 @Slf4j
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
@@ -39,27 +33,22 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final ObjectMapper objectMapper;
     private final AuthSkipHandler authSkipHandler;
 
-    public JwtAuthenticationFilter(JwtManager jwtManager,
-            ObjectMapper objectMapper,
-            AuthSkipHandler authSkipHandler) {
+    public JwtAuthenticationFilter(JwtManager jwtManager, ObjectMapper objectMapper, AuthSkipHandler authSkipHandler) {
         this.jwtManager = jwtManager;
         this.objectMapper = objectMapper;
         this.authSkipHandler = authSkipHandler;
     }
 
     /**
-     * JWT认证过滤核心逻辑
-     * 检查@AuthSkip注解放行路径，验证JWT令牌有效性，设置用户上下文
+     * JWT认证过滤核心逻辑 检查@AuthSkip注解放行路径，验证JWT令牌有效性，设置用户上下文
      *
-     * @param request     HTTP请求
-     * @param response    HTTP响应
+     * @param request HTTP请求
+     * @param response HTTP响应
      * @param filterChain 过滤链
      */
     @Override
-    protected void doFilterInternal(
-            HttpServletRequest request,
-            HttpServletResponse response,
-            FilterChain filterChain) throws ServletException, IOException {
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+            throws ServletException, IOException {
 
         String path = request.getRequestURI();
         String method = request.getMethod();
@@ -71,8 +60,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         if (hasAuthSkipAnnotation) {
             log.debug("路径有@AuthSkip注解，直接放行: {}", path);
-            UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
-                    null, null, List.of());
+            UsernamePasswordAuthenticationToken authentication =
+                    new UsernamePasswordAuthenticationToken(null, null, List.of());
             SecurityContextHolder.getContext().setAuthentication(authentication);
             filterChain.doFilter(request, response);
             return;
@@ -103,8 +92,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (authSkipHandler.isLoginEndpoint(request) && hasToken) {
             try {
                 if (jwtManager.isLoggedIn(accessToken)) {
-                    writeExceptionResult(response, ExceptionResult.failed(
-                            ExceptionCode.TOKEN_VALID, "用户已登录，请勿重复登录"));
+                    writeExceptionResult(response, ExceptionResult.failed(ExceptionCode.TOKEN_VALID, "用户已登录，请勿重复登录"));
                     return;
                 }
             } catch (Exception e) {
@@ -118,12 +106,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             if (!jwtManager.validateToken(accessToken)) {
                 if (jwtManager.isTokenExpired(accessToken)) {
                     log.warn("访问令牌已过期 - 路径: {}", path);
-                    writeExceptionResult(response, ExceptionResult.failed(
-                            ExceptionCode.TOKEN_EXPIRED, "登录已过期，请重新登录"));
+                    writeExceptionResult(response, ExceptionResult.failed(ExceptionCode.TOKEN_EXPIRED, "登录已过期，请重新登录"));
                 } else {
                     log.error("访问令牌无效 - 路径: {}", path);
-                    writeExceptionResult(response, ExceptionResult.failed(
-                            ExceptionCode.TOKEN_INVALID, "登录已失效，请重新登录"));
+                    writeExceptionResult(response, ExceptionResult.failed(ExceptionCode.TOKEN_INVALID, "登录已失效，请重新登录"));
                 }
                 return;
             }
@@ -140,8 +126,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             UserContext.set(userContext);
 
             String accountId = UserContext.getAccountId();
-            log.debug("用户访问信息 - 路径: {}, 用户ID: {}, IP: {}",
-                    path, accountId, request.getRemoteAddr());
+            log.debug("用户访问信息 - 路径: {}, 用户ID: {}, IP: {}", path, accountId, request.getRemoteAddr());
 
             Collection<GrantedAuthority> authorities = userContext.getRoles() != null
                     ? userContext.getRoles().stream()
@@ -149,21 +134,18 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                             .collect(Collectors.toList())
                     : List.of();
 
-            UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
-                    userContext, null, authorities);
+            UsernamePasswordAuthenticationToken authentication =
+                    new UsernamePasswordAuthenticationToken(userContext, null, authorities);
             SecurityContextHolder.getContext().setAuthentication(authentication);
 
             filterChain.doFilter(request, response);
 
         } catch (ExpiredJwtException e) {
-            log.warn("JWT令牌已过期 - 路径: {}, 过期时间={}, 当前时间={}",
-                    path, e.getClaims().getExpiration(), new java.util.Date());
-            writeExceptionResult(response, ExceptionResult.failed(
-                    ExceptionCode.TOKEN_EXPIRED, "登录已过期，请重新登录"));
+            log.warn("JWT令牌已过期 - 路径: {}, 过期时间={}, 当前时间={}", path, e.getClaims().getExpiration(), new java.util.Date());
+            writeExceptionResult(response, ExceptionResult.failed(ExceptionCode.TOKEN_EXPIRED, "登录已过期，请重新登录"));
         } catch (Exception e) {
             log.error("访问令牌处理失败 - 路径: {}, 错误: {} - {}", path, e.getClass().getSimpleName(), e.getMessage());
-            writeExceptionResult(response, ExceptionResult.failed(
-                    ExceptionCode.TOKEN_INVALID, "登录已失效，请重新登录"));
+            writeExceptionResult(response, ExceptionResult.failed(ExceptionCode.TOKEN_INVALID, "登录已失效，请重新登录"));
         }
     }
 
@@ -189,7 +171,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
      * 将异常结果写入HTTP响应
      *
      * @param response HTTP响应
-     * @param result   异常结果对象
+     * @param result 异常结果对象
      */
     private void writeExceptionResult(HttpServletResponse response, ExceptionResult<?> result) throws IOException {
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);

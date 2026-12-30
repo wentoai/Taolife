@@ -215,8 +215,16 @@ const rules = {
               :file-list="formModel.imageUrl ? [{ url: formModel.imageUrl, name: 'acupoint', type: 'image' }] : []"
               file-type="image"
               button-text="上传图片"
-              @success="(url) => { formModel.imageUrl = url }"
-              @remove="() => { formModel.imageUrl = '' }"
+              @success="
+                (url) => {
+                  formModel.imageUrl = url
+                }
+              "
+              @remove="
+                () => {
+                  formModel.imageUrl = ''
+                }
+              "
             />
           </div>
         </n-form-item-grid-item>
@@ -227,8 +235,16 @@ const rules = {
               :file-list="formModel.videoUrl ? [{ url: formModel.videoUrl, name: 'acupoint', type: 'video' }] : []"
               file-type="video"
               button-text="上传视频"
-              @success="(url) => { formModel.videoUrl = url }"
-              @remove="() => { formModel.videoUrl = '' }"
+              @success="
+                (url) => {
+                  formModel.videoUrl = url
+                }
+              "
+              @remove="
+                () => {
+                  formModel.videoUrl = ''
+                }
+              "
             />
           </div>
         </n-form-item-grid-item>

@@ -13,13 +13,10 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface PlanAdjustSuggestionMapper extends BaseMapper<PlanAdjustSuggestion> {
 
-    /**
-     * 根据子方案ID查询
-     */
+    /** 根据子方案ID查询 */
     default PlanAdjustSuggestion selectBySubPlanId(String subPlanId) {
-        return selectOneByQuery(
-            com.mybatisflex.core.query.QueryWrapper.create()
-                .where(PlanAdjustSuggestion::getSubPlanId).eq(subPlanId)
-        );
+        return selectOneByQuery(com.mybatisflex.core.query.QueryWrapper.create()
+                .where(PlanAdjustSuggestion::getSubPlanId)
+                .eq(subPlanId));
     }
 }

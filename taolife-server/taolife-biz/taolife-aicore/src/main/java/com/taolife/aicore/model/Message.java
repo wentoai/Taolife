@@ -4,22 +4,16 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-/**
- * OpenAI API 兼容的消息模型
- */
+/** OpenAI API 兼容的消息模型 */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class Message {
 
-    /**
-     * 角色：system、user、assistant、tool
-     */
+    /** 角色：system、user、assistant、tool */
     private String role;
 
-    /**
-     * 消息内容
-     */
+    /** 消息内容 */
     private String content;
 
     public static Message system(String content) {

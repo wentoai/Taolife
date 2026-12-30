@@ -30,7 +30,7 @@ const columns: DataTableColumns<Entity.SysAgreement> = [
         <NButton size="small" type="primary" onClick={() => tableModalRef.value?.openModal('edit', row)}>
           编辑
         </NButton>
-        <NPopconfirm onPositiveClick={() => handleDelete(row.id!)}>
+        <NPopconfirm onPositiveClick={() => handleDelete(row.id ?? '')}>
           {{
             trigger: () => <NButton size="small" type="error">删除</NButton>,
             default: () => '确定删除该协议？',
@@ -91,7 +91,15 @@ onMounted(() => {
             <n-input v-model:value="searchModel.keyword" placeholder="标识/标题" clearable style="width: 200px" />
           </n-form-item>
           <n-flex class="ml-auto">
-            <NButton type="primary" @click="() => { currentPage = 1; getList() }">
+            <NButton
+              type="primary"
+              @click="
+                () => {
+                  currentPage = 1
+                  getList()
+                }
+              "
+            >
               <template #icon>
                 <icon-park-outline-search />
               </template>
@@ -109,9 +117,7 @@ onMounted(() => {
     </n-card>
 
     <n-card>
-      <template #header>
-        系统协议管理
-      </template>
+      <template #header> 系统协议管理 </template>
       <template #header-extra>
         <NButton type="primary" @click="tableModalRef?.openModal('add')">
           <template #icon>

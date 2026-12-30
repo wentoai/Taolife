@@ -4,7 +4,7 @@ import { getAccountDetail } from '@/service'
 
 const { bool: visible, setTrue: show } = useBoolean(false)
 const loading = ref(false)
-const detail = ref<Entity.AccountDetailVO>({})
+const detail = ref<Partial<Entity.AccountDetailVO>>({})
 
 const bloodTypeMap: Record<number, string> = { 1: 'A型', 2: 'B型', 3: 'AB型', 4: 'O型' }
 const genderMap: Record<number, string> = { 0: '未知', 1: '男', 2: '女' }

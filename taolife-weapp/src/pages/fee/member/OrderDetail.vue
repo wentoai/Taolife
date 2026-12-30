@@ -11,7 +11,9 @@
         <view class="status-card" :class="getStatusClass(order.status)">
           <text class="status-icon">{{ getStatusIcon(order.status) }}</text>
           <text class="status-text">{{ order.statusDesc }}</text>
-          <text v-if="order.status === 0" class="expire-hint">请在{{ formatExpireTime(order.expireTime) }}前完成支付</text>
+          <text v-if="order.status === 0" class="expire-hint"
+            >请在{{ formatExpireTime(order.expireTime) }}前完成支付</text
+          >
         </view>
 
         <!-- 订单信息 -->
@@ -167,8 +169,8 @@ const goPay = async () => {
         signType: orderData.signType as 'RSA',
         paySign: orderData.paySign,
         success: () => {
-          uni.showToast({ title: '支付成功', icon: 'success' })
-          setTimeout(() => uni.navigateBack(), 1500)
+          // 以服务端订单状态为准，轮询确认支付结果
+          pollOrderStatus(orderData.orderNo)
         },
         fail: (err) => {
           if (err.errMsg?.includes('cancel')) {
@@ -185,6 +187,32 @@ const goPay = async () => {
     uni.hideLoading()
     uni.showToast({ title: '操作失败', icon: 'none' })
   }
+}
+
+const pollOrderStatus = (orderNo: string) => {
+  let retries = 0
+  const maxRetries = 5
+  const poll = async () => {
+    try {
+      const result = await getOrderStatus(orderNo)
+      if (result) {
+        order.value = result
+      }
+      if (result?.status === 1) {
+        uni.showToast({ title: '支付成功', icon: 'success' })
+        return
+      }
+    } catch {
+      /* ignore */
+    }
+    retries++
+    if (retries < maxRetries) {
+      setTimeout(poll, 2000)
+    } else {
+      uni.showToast({ title: '请稍后在订单列表确认支付状态', icon: 'none' })
+    }
+  }
+  setTimeout(poll, 1000)
 }
 
 const getStatusClass = (status: number): string => {
@@ -251,7 +279,7 @@ const formatExpireTime = (dateStr: string): string => {
   }
 
   &.refunded {
-    background: linear-gradient(135deg, #FFF1F2, #FFE4E6);
+    background: linear-gradient(135deg, #fff1f2, #ffe4e6);
   }
 }
 

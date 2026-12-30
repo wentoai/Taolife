@@ -13,7 +13,7 @@ export interface TodayCheckinStatus {
   /** 是否升级 */
   levelUp: boolean
   /** 奖励列表 */
-  rewards: any[]
+  rewards: Array<Record<string, unknown>>
 }
 
 /** 签到日历数据 */

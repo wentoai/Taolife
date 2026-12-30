@@ -1,8 +1,7 @@
 package com.taolife.fee.vo;
 
-import lombok.Data;
-
 import java.io.Serializable;
+import lombok.Data;
 
 /**
  * 会员成长状态 VO（用户端用）

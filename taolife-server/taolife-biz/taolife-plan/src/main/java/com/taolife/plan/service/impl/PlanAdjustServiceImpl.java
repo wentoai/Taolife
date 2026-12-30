@@ -1,7 +1,6 @@
 package com.taolife.plan.service.impl;
 
 import com.mybatisflex.core.paginate.Page;
-import tools.jackson.core.type.TypeReference;
 import com.taolife.aichat.service.IAiConfigService;
 import com.taolife.aicore.client.AiClient;
 import com.taolife.aicore.config.ChatConfigVO;
@@ -17,9 +16,9 @@ import com.taolife.plan.entity.ExercisePlan;
 import com.taolife.plan.entity.FoodPlan;
 import com.taolife.plan.entity.LifestylePlan;
 import com.taolife.plan.entity.MeridianPlan;
-import com.taolife.plan.entity.UserPlan;
 import com.taolife.plan.entity.PlanAdjustRecord;
 import com.taolife.plan.entity.PlanAdjustSuggestion;
+import com.taolife.plan.entity.UserPlan;
 import com.taolife.plan.enums.PlanStatusEnum;
 import com.taolife.plan.enums.PlanTypeEnum;
 import com.taolife.plan.enums.SeasonEnum;
@@ -28,25 +27,19 @@ import com.taolife.plan.mapper.ExercisePlanMapper;
 import com.taolife.plan.mapper.FoodPlanMapper;
 import com.taolife.plan.mapper.LifestylePlanMapper;
 import com.taolife.plan.mapper.MeridianPlanMapper;
-import com.taolife.plan.mapper.UserPlanMapper;
 import com.taolife.plan.mapper.PlanAdjustRecordMapper;
 import com.taolife.plan.mapper.PlanAdjustSuggestionMapper;
 import com.taolife.plan.mapper.PlanTaskMapper;
+import com.taolife.plan.mapper.UserPlanMapper;
 import com.taolife.plan.param.AiAdjustParam;
 import com.taolife.plan.param.BatchAiAdjustParam;
-import com.taolife.plan.param.PlanAdjustRecordQueryParam;
 import com.taolife.plan.param.ManualAdjustmentParam;
+import com.taolife.plan.param.PlanAdjustRecordQueryParam;
 import com.taolife.plan.service.IPlanAdjustService;
 import com.taolife.plan.vo.AdjustmentRecordVO;
 import com.taolife.plan.vo.AiAdjustResultVO;
 import com.taolife.plan.vo.BatchAiAdjustResultVO;
 import com.taolife.plan.vo.SubPlanAdjustItem;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import tools.jackson.databind.ObjectMapper;
-
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -55,10 +48,15 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 /**
- * 方案调整服务实现类
- * 实现方案调整相关的具体业务逻辑
+ * 方案调整服务实现类 实现方案调整相关的具体业务逻辑
  *
  * @author 文二
  * @date 2026-04-06
@@ -82,11 +80,10 @@ public class PlanAdjustServiceImpl implements IPlanAdjustService {
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     /**
-     * 手动调整方案
-     * 记录调整前后的内容，并更新用户方案
+     * 手动调整方案 记录调整前后的内容，并更新用户方案
      *
      * @param accountId 账号ID
-     * @param param     手动调整参数
+     * @param param 手动调整参数
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -130,7 +127,7 @@ public class PlanAdjustServiceImpl implements IPlanAdjustService {
      * 分页查询调整记录
      *
      * @param userPlanId 用户方案ID
-     * @param param      查询参数
+     * @param param 查询参数
      * @return 调整记录分页结果
      */
     @Override
@@ -139,9 +136,7 @@ public class PlanAdjustServiceImpl implements IPlanAdjustService {
 
         List<AdjustmentRecordVO> voList;
         if (page.getRecords() != null) {
-            voList = page.getRecords().stream()
-                .map(this::convertToVO)
-                .collect(Collectors.toList());
+            voList = page.getRecords().stream().map(this::convertToVO).collect(Collectors.toList());
         } else {
             voList = Collections.emptyList();
         }
@@ -152,9 +147,9 @@ public class PlanAdjustServiceImpl implements IPlanAdjustService {
     /**
      * 获取智能调整推荐标签
      *
-     * @param accountId  账号ID
+     * @param accountId 账号ID
      * @param userPlanId 用户方案ID
-     * @param planType   方案类型
+     * @param planType 方案类型
      * @return 推荐标签列表
      */
     @Override
@@ -267,7 +262,7 @@ public class PlanAdjustServiceImpl implements IPlanAdjustService {
      * AI调整方案（单条）
      *
      * @param accountId 账号ID
-     * @param param     调整参数
+     * @param param 调整参数
      * @return 调整结果（含预览）
      */
     @Override
@@ -329,7 +324,7 @@ public class PlanAdjustServiceImpl implements IPlanAdjustService {
      * AI批量调整方案
      *
      * @param accountId 账号ID
-     * @param param     批量调整参数
+     * @param param 批量调整参数
      * @return 批量调整结果
      */
     @Override
@@ -428,8 +423,8 @@ public class PlanAdjustServiceImpl implements IPlanAdjustService {
     /**
      * 确认AI调整（单条）
      *
-     * @param accountId     账号ID
-     * @param adjustmentId  调整记录ID
+     * @param accountId 账号ID
+     * @param adjustmentId 调整记录ID
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -481,8 +476,8 @@ public class PlanAdjustServiceImpl implements IPlanAdjustService {
     /**
      * 批量确认AI调整
      *
-     * @param accountId      账号ID
-     * @param adjustmentIds  调整记录ID列表
+     * @param accountId 账号ID
+     * @param adjustmentIds 调整记录ID列表
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -497,7 +492,7 @@ public class PlanAdjustServiceImpl implements IPlanAdjustService {
     /**
      * 校验方案归属权限
      *
-     * @param plan      用户方案
+     * @param plan 用户方案
      * @param accountId 账号ID
      */
     private void validatePlanAccess(UserPlan plan, String accountId) {
@@ -512,26 +507,32 @@ public class PlanAdjustServiceImpl implements IPlanAdjustService {
     /**
      * 根据方案类型获取子方案ID
      *
-     * @param plan     用户方案
+     * @param plan 用户方案
      * @param planType 方案类型
      * @return 子方案ID
      */
     private String getSubPlanId(UserPlan plan, Integer planType) {
         if (planType == null) return null;
         switch (planType) {
-            case 1: return plan.getFoodPlanId();
-            case 2: return plan.getExercisePlanId();
-            case 3: return plan.getAcupointPlanId();
-            case 4: return plan.getMeridianPlanId();
-            case 5: return plan.getLifestylePlanId();
-            default: return null;
+            case 1:
+                return plan.getFoodPlanId();
+            case 2:
+                return plan.getExercisePlanId();
+            case 3:
+                return plan.getAcupointPlanId();
+            case 4:
+                return plan.getMeridianPlanId();
+            case 5:
+                return plan.getLifestylePlanId();
+            default:
+                return null;
         }
     }
 
     /**
      * 获取按方案类型的完成率
      *
-     * @param plan     用户方案
+     * @param plan 用户方案
      * @param planType 方案类型
      * @return 完成率
      */
@@ -590,7 +591,7 @@ public class PlanAdjustServiceImpl implements IPlanAdjustService {
     /**
      * 根据方案类型获取方案内容
      *
-     * @param plan     用户方案
+     * @param plan 用户方案
      * @param planType 方案类型
      * @return 方案内容JSON
      */
@@ -637,9 +638,9 @@ public class PlanAdjustServiceImpl implements IPlanAdjustService {
     /**
      * 根据方案类型更新方案内容
      *
-     * @param plan      用户方案
-     * @param planType  方案类型
-     * @param content   新内容
+     * @param plan 用户方案
+     * @param planType 方案类型
+     * @param content 新内容
      */
     private void updatePlanContent(UserPlan plan, Integer planType, String content) {
         if (planType == null) {
@@ -699,7 +700,7 @@ public class PlanAdjustServiceImpl implements IPlanAdjustService {
     /**
      * 截断文本
      *
-     * @param text      原始文本
+     * @param text 原始文本
      * @param maxLength 最大长度
      * @return 截断后的文本
      */

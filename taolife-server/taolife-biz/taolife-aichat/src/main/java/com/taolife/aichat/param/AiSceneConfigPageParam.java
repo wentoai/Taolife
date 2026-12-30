@@ -15,8 +15,6 @@ public class AiSceneConfigPageParam {
 
     private Integer pageSize = 10;
 
-    /**
-     * 关键词搜索
-     */
+    /** 关键词搜索 */
     private String keyword;
 }

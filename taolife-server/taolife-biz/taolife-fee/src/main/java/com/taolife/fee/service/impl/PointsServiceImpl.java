@@ -1,30 +1,27 @@
 package com.taolife.fee.service.impl;
 
-import com.taolife.fee.enums.PointsTypeEnum;
-import com.taolife.fee.enums.UserLevelEnum;
-import com.taolife.fee.mapper.CheckinRecordMapper;
-import com.taolife.fee.mapper.PointsRecordMapper;
 import com.taolife.common.exception.BusinessException;
 import com.taolife.common.exception.ExceptionCode;
 import com.taolife.fee.entity.CheckinRecord;
 import com.taolife.fee.entity.PointsRecord;
+import com.taolife.fee.enums.PointsTypeEnum;
+import com.taolife.fee.enums.UserLevelEnum;
+import com.taolife.fee.mapper.CheckinRecordMapper;
+import com.taolife.fee.mapper.PointsRecordMapper;
 import com.taolife.fee.service.IPointsService;
 import com.taolife.identity.entity.Account;
 import com.taolife.identity.mapper.AccountMapper;
-
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.List;
-
 /**
- * 积分服务实现类
- * 实现积分计算、记录等业务逻辑
+ * 积分服务实现类 实现积分计算、记录等业务逻辑
  *
  * @author 文二
  * @date 2026-04-02
@@ -62,21 +59,25 @@ public class PointsServiceImpl implements IPointsService {
     }
 
     /**
-     * 增加积分
-     * 为用户增加积分并记录
+     * 增加积分 为用户增加积分并记录
      *
      * @param accountId 账号ID
-     * @param points     积分数量
+     * @param points 积分数量
      * @param pointsType 积分类型：1-签到，2-健康计划，3-消费
      * @param businessType 业务类型
      * @param businessId 业务ID
-     * @param remark     备注
+     * @param remark 备注
      * @return 变化后余额
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public Integer addPoints(String accountId, Integer points, Integer pointsType,
-                           String businessType, String businessId, String remark) {
+    public Integer addPoints(
+            String accountId,
+            Integer points,
+            Integer pointsType,
+            String businessType,
+            String businessId,
+            String remark) {
         log.info("增加积分，accountId: {}, points: {}, type: {}", accountId, points, pointsType);
 
         // 锁定账号行，串行化同一账号的积分变更，避免并发覆盖余额
@@ -103,20 +104,19 @@ public class PointsServiceImpl implements IPointsService {
     }
 
     /**
-     * 扣除积分
-     * 为用户扣除积分并记录
+     * 扣除积分 为用户扣除积分并记录
      *
      * @param accountId 账号ID
-     * @param points     积分数量
+     * @param points 积分数量
      * @param businessType 业务类型
      * @param businessId 业务ID
-     * @param remark     备注
+     * @param remark 备注
      * @return 变化后余额
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public Integer deductPoints(String accountId, Integer points,
-                            String businessType, String businessId, String remark) {
+    public Integer deductPoints(
+            String accountId, Integer points, String businessType, String businessId, String remark) {
         log.info("扣除积分，accountId: {}, points: {}, type: {}", accountId, points, businessType);
 
         // 锁定账号行，串行化同一账号的积分变更，避免并发透支
@@ -125,8 +125,7 @@ public class PointsServiceImpl implements IPointsService {
         // 查询当前可用积分
         Integer currentPoints = pointsRecordMapper.selectAvailablePointsByAccountId(accountId);
         if (currentPoints < points) {
-            log.warn("积分不足，accountId: {}, currentPoints: {}, required: {}",
-                      accountId, currentPoints, points);
+            log.warn("积分不足，accountId: {}, currentPoints: {}, required: {}", accountId, currentPoints, points);
             throw new BusinessException(ExceptionCode.BUSINESS_ERROR, "积分不足");
         }
 
@@ -150,8 +149,7 @@ public class PointsServiceImpl implements IPointsService {
     }
 
     /**
-     * 获取用户可用积分
-     * 查询用户的可用积分余额
+     * 获取用户可用积分 查询用户的可用积分余额
      *
      * @param accountId 账号ID
      * @return 可用积分
@@ -163,8 +161,7 @@ public class PointsServiceImpl implements IPointsService {
     }
 
     /**
-     * 获取用户等级
-     * 根据用户总积分计算等级
+     * 获取用户等级 根据用户总积分计算等级
      *
      * @param accountId 账号ID
      * @return 用户等级
@@ -180,8 +177,7 @@ public class PointsServiceImpl implements IPointsService {
     }
 
     /**
-     * 获取等级加成积分
-     * 根据用户等级获取签到加成积分
+     * 获取等级加成积分 根据用户等级获取签到加成积分
      *
      * @param level 用户等级
      * @return 加成积分
@@ -204,11 +200,10 @@ public class PointsServiceImpl implements IPointsService {
     }
 
     /**
-     * 获取今日已获得积分
-     * 查询用户今日已获得的积分
+     * 获取今日已获得积分 查询用户今日已获得的积分
      *
      * @param accountId 账号ID
-     * @param today     今日日期
+     * @param today 今日日期
      * @return 今日积分
      */
     @Override
@@ -217,5 +212,4 @@ public class PointsServiceImpl implements IPointsService {
 
         return records.stream().mapToInt(CheckinRecord::getPointsEarned).sum();
     }
-
 }

@@ -10,13 +10,12 @@ import com.taolife.fee.param.MemberPlanPageParam;
 import com.taolife.fee.param.MemberPlanSaveParam;
 import com.taolife.fee.service.IMemberPlanService;
 import com.taolife.fee.vo.MemberPlanVO;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
 
 /**
  * 会员套餐服务实现
@@ -40,13 +39,9 @@ public class MemberPlanServiceImpl implements IMemberPlanService {
     @Override
     public PageResult<MemberPlanVO> getMemberPlanPage(MemberPlanPageParam param) {
         Page<MemberPlan> page = memberPlanMapper.selectMemberPlanPage(
-                param.getPageNo(),
-                param.getPageSize(),
-                param.getPlanCode(),
-                param.getIsEnabled());
-        List<MemberPlanVO> list = page.getRecords().stream()
-                .map(this::convertToVO)
-                .collect(Collectors.toList());
+                param.getPageNo(), param.getPageSize(), param.getPlanCode(), param.getIsEnabled());
+        List<MemberPlanVO> list =
+                page.getRecords().stream().map(this::convertToVO).collect(Collectors.toList());
         return new PageResult<>(list, param.getPageNo(), param.getPageSize(), page.getTotalRow());
     }
 
@@ -119,7 +114,7 @@ public class MemberPlanServiceImpl implements IMemberPlanService {
     /**
      * 修改会员套餐
      *
-     * @param id    会员套餐ID
+     * @param id 会员套餐ID
      * @param param 会员套餐保存参数
      */
     @Override

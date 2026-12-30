@@ -1,12 +1,9 @@
 package com.taolife.identity.param;
 
+import java.util.List;
 import lombok.Data;
 
-import java.util.List;
-
-/**
- * 饮食偏好参数
- */
+/** 饮食偏好参数 */
 @Data
 public class DietaryPreferenceParam {
 

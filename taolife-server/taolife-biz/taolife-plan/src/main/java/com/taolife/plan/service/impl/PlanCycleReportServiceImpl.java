@@ -1,32 +1,30 @@
 package com.taolife.plan.service.impl;
 
+import com.taolife.aichat.service.IAiConfigService;
 import com.taolife.aicore.client.AiClient;
 import com.taolife.aicore.config.ChatConfigVO;
 import com.taolife.aicore.model.ChatCompletionRequest;
 import com.taolife.aicore.model.ChatCompletionResponse;
 import com.taolife.aicore.model.Message;
-import com.taolife.aichat.service.IAiConfigService;
 import com.taolife.common.utils.UUIDKeyGeneratorUtil;
-import com.taolife.plan.entity.UserPlan;
 import com.taolife.plan.entity.PlanCycleReport;
 import com.taolife.plan.entity.PlanTask;
-import com.taolife.plan.mapper.UserPlanMapper;
+import com.taolife.plan.entity.UserPlan;
 import com.taolife.plan.mapper.PlanCycleReportMapper;
 import com.taolife.plan.mapper.PlanTaskMapper;
+import com.taolife.plan.mapper.UserPlanMapper;
 import com.taolife.plan.service.IPlanCycleReportService;
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
 /**
- * 方案周期报告服务实现
- * 提供周期报告的生成、查询、已读标记等功能
+ * 方案周期报告服务实现 提供周期报告的生成、查询、已读标记等功能
  *
  * @author 文二
  * @date 2026-04-08
@@ -70,10 +68,9 @@ public class PlanCycleReportServiceImpl implements IPlanCycleReportService {
     }
 
     /**
-     * 标记周期报告为已读
-     * 校验报告归属后更新已读状态
+     * 标记周期报告为已读 校验报告归属后更新已读状态
      *
-     * @param reportId  报告ID
+     * @param reportId 报告ID
      * @param accountId 账号ID
      */
     @Override
@@ -88,8 +85,7 @@ public class PlanCycleReportServiceImpl implements IPlanCycleReportService {
     }
 
     /**
-     * 异步生成周期报告
-     * 在新方案生成后异步触发旧方案的周期总结报告生成
+     * 异步生成周期报告 在新方案生成后异步触发旧方案的周期总结报告生成
      *
      * @param accountId 账号ID
      * @param oldPlanId 旧方案ID（被总结）
@@ -106,8 +102,7 @@ public class PlanCycleReportServiceImpl implements IPlanCycleReportService {
     }
 
     /**
-     * 同步生成周期报告（内部方法，由 generateReportAsync 异步调用）
-     * 收集旧方案的任务完成数据，调用AI生成总结报告并保存到数据库
+     * 同步生成周期报告（内部方法，由 generateReportAsync 异步调用） 收集旧方案的任务完成数据，调用AI生成总结报告并保存到数据库
      *
      * @param accountId 账号ID
      * @param oldPlanId 被总结的旧方案ID
@@ -141,7 +136,8 @@ public class PlanCycleReportServiceImpl implements IPlanCycleReportService {
         // 4. 调用AI生成报告（失败时使用默认模板）
         // 从数据库读取周期报告提示词模板
         Map<String, Object> promptVariables = new HashMap<>();
-        promptVariables.put("constitutionName", oldPlan.getConstitutionName() != null ? oldPlan.getConstitutionName() : "");
+        promptVariables.put(
+                "constitutionName", oldPlan.getConstitutionName() != null ? oldPlan.getConstitutionName() : "");
         promptVariables.put("seasonName", oldPlan.getSeasonName() != null ? oldPlan.getSeasonName() : "");
         promptVariables.put("cycleDays", String.valueOf(oldPlan.getCycleDays()));
         promptVariables.put("completionRate", String.valueOf(completionRate));
@@ -195,14 +191,16 @@ public class PlanCycleReportServiceImpl implements IPlanCycleReportService {
     /**
      * 统计指定类型且已完成的任务数量
      *
-     * @param tasks   任务列表
+     * @param tasks 任务列表
      * @param planType 方案类型（1-饮食 2-运动 3-穴位 4-经络 5-生活）
      * @return 该类型中已完成的任务数
      */
     private long countCompletedByType(List<PlanTask> tasks, int planType) {
         return tasks.stream()
-                .filter(t -> t.getPlanType() != null && t.getPlanType() == planType
-                        && t.getStatus() != null && t.getStatus() == 2)
+                .filter(t -> t.getPlanType() != null
+                        && t.getPlanType() == planType
+                        && t.getStatus() != null
+                        && t.getStatus() == 2)
                 .count();
     }
 
@@ -238,17 +236,17 @@ public class PlanCycleReportServiceImpl implements IPlanCycleReportService {
     }
 
     /**
-     * 构建默认的周期报告（AI调用失败时的降级方案）
-     * 根据完成率生成简单文字总结，引导用户继续坚持
+     * 构建默认的周期报告（AI调用失败时的降级方案） 根据完成率生成简单文字总结，引导用户继续坚持
      *
-     * @param plan           旧方案
+     * @param plan 旧方案
      * @param completionRate 完成率（百分比）
-     * @param completed      已完成任务数
-     * @param total          总任务数
+     * @param completed 已完成任务数
+     * @param total 总任务数
      * @return 默认报告内容（Markdown）
      */
     private String buildDefaultReport(UserPlan plan, int completionRate, long completed, long total) {
-        return String.format("""
+        return String.format(
+                """
                 ## 周期调理报告
 
                 **体质**：%s | **季节**：%s | **周期**：%d天
@@ -265,7 +263,9 @@ public class PlanCycleReportServiceImpl implements IPlanCycleReportService {
                 plan.getConstitutionName(),
                 plan.getSeasonName(),
                 plan.getCycleDays(),
-                total, completed, completionRate,
+                total,
+                completed,
+                completionRate,
                 completionRate >= 80 ? "表现优秀！坚持就是最好的养生。" : "还有提升空间，继续加油！");
     }
 }

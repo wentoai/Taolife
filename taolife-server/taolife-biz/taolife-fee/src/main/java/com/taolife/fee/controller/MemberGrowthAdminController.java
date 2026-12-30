@@ -1,6 +1,5 @@
 package com.taolife.fee.controller;
 
-import org.springframework.security.access.prepost.PreAuthorize;
 import com.taolife.common.exception.ExceptionResult;
 import com.taolife.common.utils.PageResult;
 import com.taolife.fee.param.GrowthLevelPageParam;
@@ -12,7 +11,13 @@ import com.taolife.fee.vo.MemberGrowthRecordAdminVO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 会员成长管理控制器（管理员）
@@ -33,8 +38,8 @@ public class MemberGrowthAdminController {
     /**
      * 分页查询成长值记录
      *
-     * @param pageNo    页码
-     * @param pageSize  每页条数
+     * @param pageNo 页码
+     * @param pageSize 每页条数
      * @param accountId 账号ID（可选）
      * @return 成长值记录分页结果
      */
@@ -50,8 +55,8 @@ public class MemberGrowthAdminController {
      * 管理员手动调整用户成长值
      *
      * @param accountId 账号ID
-     * @param growth    调整值
-     * @param remark    调整原因
+     * @param growth 调整值
+     * @param remark 调整原因
      * @return 操作结果
      */
     @PostMapping("/adjustGrowth")
@@ -100,13 +105,13 @@ public class MemberGrowthAdminController {
     /**
      * 修改成长等级信息
      *
-     * @param id    等级ID
+     * @param id 等级ID
      * @param param 等级保存参数
      * @return 操作结果
      */
     @PostMapping("/modifyGrowthLevelInfo")
-    public ExceptionResult<Void> modifyGrowthLevelInfo(@RequestParam("id") String id,
-                                                        @Valid @RequestBody GrowthLevelSaveParam param) {
+    public ExceptionResult<Void> modifyGrowthLevelInfo(
+            @RequestParam("id") String id, @Valid @RequestBody GrowthLevelSaveParam param) {
         growthLevelAdminService.modifyGrowthLevelInfo(id, param);
         return ExceptionResult.success();
     }
@@ -114,13 +119,13 @@ public class MemberGrowthAdminController {
     /**
      * 修改成长等级启用状态
      *
-     * @param id        等级ID
+     * @param id 等级ID
      * @param isEnabled 是否启用：0-否，1-是
      * @return 操作结果
      */
     @PostMapping("/modifyGrowthLevelStatus")
-    public ExceptionResult<Void> modifyGrowthLevelStatus(@RequestParam("id") String id,
-                                                           @RequestParam("isEnabled") Integer isEnabled) {
+    public ExceptionResult<Void> modifyGrowthLevelStatus(
+            @RequestParam("id") String id, @RequestParam("isEnabled") Integer isEnabled) {
         growthLevelAdminService.modifyGrowthLevelStatus(id, isEnabled);
         return ExceptionResult.success();
     }

@@ -14,7 +14,7 @@ public interface ICheckinAdminService {
     /**
      * 分页查询签到记录
      *
-     * @param pageNo   页码
+     * @param pageNo 页码
      * @param pageSize 每页大小
      * @return 分页结果
      */

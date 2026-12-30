@@ -1,13 +1,5 @@
 <script setup lang="ts">
-import { Login, Register, ResetPwd } from './components'
-
-type IformType = 'login' | 'register' | 'resetPwd'
-const formType: Ref<IformType> = ref('login')
-const formComponets = {
-  login: Login,
-  register: Register,
-  resetPwd: ResetPwd,
-}
+import Login from './components/Login/index.vue'
 
 const appName = import.meta.env.VITE_APP_NAME
 </script>
@@ -26,7 +18,7 @@ const appName = import.meta.env.VITE_APP_NAME
         <SvgIconsLogo class="text-6em" />
         <n-h3>{{ appName }} </n-h3>
         <transition name="fade-slide" mode="out-in">
-          <component :is="formComponets[formType]" v-model="formType" class="w-85%" />
+          <Login class="w-85%" />
         </transition>
       </div>
     </div>

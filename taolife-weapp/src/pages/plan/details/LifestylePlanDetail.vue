@@ -1,6 +1,5 @@
 <template>
   <view class="page-container">
-
     <!-- 加载状态 -->
     <view v-if="isLoading" class="loading-state">
       <TLLoading />
@@ -8,7 +7,6 @@
 
     <!-- 主内容区 -->
     <view v-if="!isLoading && planDetail" class="content-area" :style="{ paddingTop: contentPaddingTop + 'px' }">
-
       <!-- 生活起居重点卡片 -->
       <view class="focus-card">
         <view class="focus-header">
@@ -59,9 +57,7 @@
           </view>
         </view>
       </view>
-
     </view>
-
   </view>
 
   <!-- 顶部导航栏 -->
@@ -171,7 +167,6 @@ const handleAdjust = () => {
 const onAdjustConfirmed = () => {
   loadPlanDetail()
 }
-
 </script>
 
 <style lang="scss">
@@ -184,11 +179,11 @@ const onAdjustConfirmed = () => {
 }
 
 .focus-card {
-  background: linear-gradient(135deg, #1E3A5F 0%, #2563EB 100%);
+  background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%);
   border-radius: 20rpx;
   padding: 32rpx;
   margin: 24rpx 24rpx;
-  border-left: 8rpx solid #2563EB;
+  border-left: 8rpx solid #2563eb;
 }
 
 .focus-header {
@@ -199,19 +194,19 @@ const onAdjustConfirmed = () => {
 
 .focus-icon {
   font-size: 24rpx;
-  color: #BFDBFE;
+  color: #bfdbfe;
   margin-right: 8rpx;
 }
 
 .focus-label {
   font-size: 24rpx;
-  color: #BFDBFE;
+  color: #bfdbfe;
   font-weight: bold;
 }
 
 .focus-sub {
   font-size: 28rpx;
-  color: #FFFFFF;
+  color: #ffffff;
   font-weight: bold;
   margin-bottom: 20rpx;
   padding-left: 32rpx;
@@ -231,17 +226,17 @@ const onAdjustConfirmed = () => {
 
 .info-icon {
   font-size: 22rpx;
-  color: #93C5FD;
+  color: #93c5fd;
 }
 
 .info-label {
   font-size: 22rpx;
-  color: #93C5FD;
+  color: #93c5fd;
 }
 
 .info-value {
   font-size: 24rpx;
-  color: #FFFFFF;
+  color: #ffffff;
 }
 
 .lifestyle-section {
@@ -252,24 +247,54 @@ const onAdjustConfirmed = () => {
   background: $tf-surface;
   border-radius: 24rpx;
   padding: 32rpx;
-  box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.06);
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
 
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     font-weight: bold;
     color: $tf-gray-900;
     margin-top: 0;
     margin-bottom: 16rpx;
   }
-  h1 { font-size: 32rpx; }
-  h2 { font-size: 28rpx; }
-  h3 { font-size: 26rpx; }
-  h4, h5, h6 { font-size: 24rpx; }
+  h1 {
+    font-size: 32rpx;
+  }
+  h2 {
+    font-size: 28rpx;
+  }
+  h3 {
+    font-size: 26rpx;
+  }
+  h4,
+  h5,
+  h6 {
+    font-size: 24rpx;
+  }
 
-  p { font-size: 24rpx; line-height: 1.8; color: $tf-gray-700; }
-  ul, ol { font-size: 24rpx; color: $tf-gray-700; padding-left: 32rpx; }
-  li { margin-bottom: 8rpx; }
-  strong { color: $tf-gray-900; }
-  em { color: $tf-gray-600; }
+  p {
+    font-size: 24rpx;
+    line-height: 1.8;
+    color: $tf-gray-700;
+  }
+  ul,
+  ol {
+    font-size: 24rpx;
+    color: $tf-gray-700;
+    padding-left: 32rpx;
+  }
+  li {
+    margin-bottom: 8rpx;
+  }
+  strong {
+    color: $tf-gray-900;
+  }
+  em {
+    color: $tf-gray-600;
+  }
 }
 
 .stats-section {
@@ -347,5 +372,4 @@ const onAdjustConfirmed = () => {
   justify-content: center;
   min-height: 600rpx;
 }
-
 </style>

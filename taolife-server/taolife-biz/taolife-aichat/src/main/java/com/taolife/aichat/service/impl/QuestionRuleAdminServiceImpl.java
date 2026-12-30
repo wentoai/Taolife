@@ -3,27 +3,33 @@ package com.taolife.aichat.service.impl;
 import com.mybatisflex.core.paginate.Page;
 import com.taolife.aichat.entity.ChatRule;
 import com.taolife.aichat.mapper.ChatRuleMapper;
-import com.taolife.aichat.param.*;
 import com.taolife.aichat.param.ImportAdminParam;
+import com.taolife.aichat.param.ModifyQuestionRuleStatusAdminParam;
+import com.taolife.aichat.param.QuestionRuleDetailAdminParam;
+import com.taolife.aichat.param.QuestionRulePageAdminParam;
+import com.taolife.aichat.param.QuestionRuleSaveAdminParam;
+import com.taolife.aichat.param.RemoveQuestionRuleAdminParam;
 import com.taolife.aichat.service.IQuestionRuleAdminService;
-import com.taolife.aichat.vo.QuestionRuleAdminVO;
 import com.taolife.aichat.vo.ImportResultVO;
+import com.taolife.aichat.vo.QuestionRuleAdminVO;
 import com.taolife.common.exception.BusinessException;
 import com.taolife.common.exception.ExceptionCode;
 import com.taolife.common.utils.PageResult;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.poi.ss.usermodel.*;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
-
 import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 管理员分类规则服务实现
@@ -39,8 +45,7 @@ public class QuestionRuleAdminServiceImpl implements IQuestionRuleAdminService {
     private final ChatRuleMapper chatRuleMapper;
 
     /**
-     * 分页查询分类规则
-     * 根据查询参数分页获取分类规则列表，并转换为视图对象
+     * 分页查询分类规则 根据查询参数分页获取分类规则列表，并转换为视图对象
      *
      * @param param 分页查询参数
      * @return 分页的分类规则视图对象结果
@@ -50,9 +55,8 @@ public class QuestionRuleAdminServiceImpl implements IQuestionRuleAdminService {
         Page<ChatRule> page = chatRuleMapper.selectPageByParam(param);
 
         PageResult<ChatRule> pageResult = PageResult.of(page);
-        List<QuestionRuleAdminVO> list = pageResult.getList().stream()
-                .map(this::convertToVO)
-                .toList();
+        List<QuestionRuleAdminVO> list =
+                pageResult.getList().stream().map(this::convertToVO).toList();
 
         PageResult<QuestionRuleAdminVO> result = new PageResult<>();
         result.setList(list);
@@ -64,8 +68,7 @@ public class QuestionRuleAdminServiceImpl implements IQuestionRuleAdminService {
     }
 
     /**
-     * 获取分类规则详情
-     * 根据ID查询单条分类规则，若不存在或已删除则抛出异常
+     * 获取分类规则详情 根据ID查询单条分类规则，若不存在或已删除则抛出异常
      *
      * @param param 查询参数（含规则ID）
      * @return 分类规则视图对象
@@ -80,8 +83,7 @@ public class QuestionRuleAdminServiceImpl implements IQuestionRuleAdminService {
     }
 
     /**
-     * 创建分类规则
-     * 根据参数创建新的分类规则实体并持久化到数据库
+     * 创建分类规则 根据参数创建新的分类规则实体并持久化到数据库
      *
      * @param param 规则保存参数（分类编码、名称、关键词、优先级等）
      */
@@ -101,8 +103,7 @@ public class QuestionRuleAdminServiceImpl implements IQuestionRuleAdminService {
     }
 
     /**
-     * 修改分类规则信息
-     * 验证规则存在后，更新分类编码、名称、关键词、优先级和启用状态
+     * 修改分类规则信息 验证规则存在后，更新分类编码、名称、关键词、优先级和启用状态
      *
      * @param param 规则保存参数（含ID及待更新字段）
      */
@@ -130,8 +131,7 @@ public class QuestionRuleAdminServiceImpl implements IQuestionRuleAdminService {
     }
 
     /**
-     * 删除分类规则
-     * 验证规则存在后，逻辑删除（标记isDeleted为1）
+     * 删除分类规则 验证规则存在后，逻辑删除（标记isDeleted为1）
      *
      * @param param 删除参数（含规则ID）
      */
@@ -148,8 +148,7 @@ public class QuestionRuleAdminServiceImpl implements IQuestionRuleAdminService {
     }
 
     /**
-     * 修改分类规则启用状态
-     * 验证规则存在后，更新启用/禁用状态
+     * 修改分类规则启用状态 验证规则存在后，更新启用/禁用状态
      *
      * @param param 状态修改参数（含规则ID及目标状态）
      */
@@ -166,8 +165,7 @@ public class QuestionRuleAdminServiceImpl implements IQuestionRuleAdminService {
     }
 
     /**
-     * 导入分类规则（Excel）
-     * 解析Excel文件，逐行读取分类编码、名称、关键词和优先级，批量导入到数据库
+     * 导入分类规则（Excel） 解析Excel文件，逐行读取分类编码、名称、关键词和优先级，批量导入到数据库
      *
      * @param param 导入参数（含Excel文件）
      * @return 导入结果（成功/失败数量及失败原因列表）
@@ -185,7 +183,7 @@ public class QuestionRuleAdminServiceImpl implements IQuestionRuleAdminService {
         List<String> failList = new ArrayList<>();
 
         try (InputStream is = file.getInputStream();
-             Workbook workbook = new XSSFWorkbook(is)) {
+                Workbook workbook = new XSSFWorkbook(is)) {
             Sheet sheet = workbook.getSheetAt(0);
 
             for (int i = 1; i <= sheet.getLastRowNum(); i++) {
@@ -239,8 +237,7 @@ public class QuestionRuleAdminServiceImpl implements IQuestionRuleAdminService {
     }
 
     /**
-     * 转换为分类规则视图对象
-     * 将实体对象转换为视图对象，同时将关键词JSON字符串解析为列表
+     * 转换为分类规则视图对象 将实体对象转换为视图对象，同时将关键词JSON字符串解析为列表
      *
      * @param rule 分类规则实体
      * @return 分类规则视图对象
@@ -261,8 +258,7 @@ public class QuestionRuleAdminServiceImpl implements IQuestionRuleAdminService {
     }
 
     /**
-     * 获取Excel单元格字符串值
-     * 统一处理STRING、NUMERIC和BOOLEAN类型的单元格值
+     * 获取Excel单元格字符串值 统一处理STRING、NUMERIC和BOOLEAN类型的单元格值
      *
      * @param cell Excel单元格
      * @return 单元格的字符串值，单元格为空时返回null
@@ -278,8 +274,7 @@ public class QuestionRuleAdminServiceImpl implements IQuestionRuleAdminService {
     }
 
     /**
-     * 获取Excel单元格整数值
-     * 统一处理NUMERIC和STRING类型的单元格值，解析失败时返回默认值
+     * 获取Excel单元格整数值 统一处理NUMERIC和STRING类型的单元格值，解析失败时返回默认值
      *
      * @param cell Excel单元格
      * @param defaultValue 解析失败时的默认值

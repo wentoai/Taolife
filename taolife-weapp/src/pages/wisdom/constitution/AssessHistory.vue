@@ -1,6 +1,5 @@
 <template>
   <view class="history-page">
-
     <!-- 顶部导航栏 -->
     <TLTopBar title="测评历史" />
 
@@ -28,7 +27,13 @@
       </view>
 
       <!-- 空状态使用组件 -->
-      <TLEmpty v-else title="暂无测评记录" description="完成测评后可查看历史记录" button-text="开始测评" @click="goToQuestionnaire" />
+      <TLEmpty
+        v-else
+        title="暂无测评记录"
+        description="完成测评后可查看历史记录"
+        button-text="开始测评"
+        @click="goToQuestionnaire"
+      />
     </view>
   </view>
 </template>
@@ -43,7 +48,6 @@ import { usePageLayout } from '@/composables/usePageLayout'
 import { enAuth } from '@/utils/authManager'
 import type { ConstitutionRecord } from '@/types/biz/ai/constitution'
 import { getHistoryList } from '@/api/wisdom/constitution'
-
 
 // 页面布局
 const { contentPaddingTop } = usePageLayout()
@@ -80,14 +84,14 @@ const loadHistory = async () => {
 // 跳转测评详情
 const goToDetail = (recordId: string) => {
   uni.navigateTo({
-    url: `/pages/wisdom/constitution/AssessQuestionnaire?recordId=${recordId}`
+    url: `/pages/wisdom/constitution/AssessQuestionnaire?recordId=${recordId}`,
   })
 }
 
 // 跳转测评问卷
 const goToQuestionnaire = () => {
   uni.navigateTo({
-    url: '/pages/wisdom/constitution/AssessQuestionnaire'
+    url: '/pages/wisdom/constitution/AssessQuestionnaire',
   })
 }
 </script>
@@ -161,5 +165,4 @@ const goToQuestionnaire = () => {
   justify-content: center;
   min-height: 400rpx;
 }
-
 </style>

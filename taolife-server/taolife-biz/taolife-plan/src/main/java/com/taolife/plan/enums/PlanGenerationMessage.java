@@ -4,14 +4,12 @@ import java.util.Arrays;
 import java.util.Optional;
 
 /**
- * 方案生成进度消息枚举
- * 用于通过 getGenerationStatus 接口返回给前端的进度文本
+ * 方案生成进度消息枚举 用于通过 getGenerationStatus 接口返回给前端的进度文本
  *
  * @author 文二
  * @date 2026-04-10
  */
 public enum PlanGenerationMessage {
-
     P10(10, "正在分析体质信息..."),
     P20(20, "正在检索养生知识..."),
     P30(30, "正在生成个性化方案（第1步）..."),
@@ -47,9 +45,8 @@ public enum PlanGenerationMessage {
      * @return 对应的消息，找不到则返回空字符串
      */
     public static String getMessage(int progress) {
-        Optional<PlanGenerationMessage> found = Arrays.stream(values())
-                .filter(e -> e.progress == progress)
-                .findFirst();
+        Optional<PlanGenerationMessage> found =
+                Arrays.stream(values()).filter(e -> e.progress == progress).findFirst();
         return found.map(PlanGenerationMessage::getMessage).orElse("");
     }
 }

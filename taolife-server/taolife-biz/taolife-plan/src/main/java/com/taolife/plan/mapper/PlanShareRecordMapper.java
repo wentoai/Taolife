@@ -22,12 +22,12 @@ public interface PlanShareRecordMapper extends BaseMapper<PlanShareRecord> {
      * @return 方案分享记录对象
      */
     default PlanShareRecord selectById(String id) {
-        return selectOneByQuery(
-            QueryWrapper.create()
-                .where(PlanShareRecord::getId).eq(id)
-                .and(PlanShareRecord::getIsDeleted).eq(0)
-                .limit(1)
-        );
+        return selectOneByQuery(QueryWrapper.create()
+                .where(PlanShareRecord::getId)
+                .eq(id)
+                .and(PlanShareRecord::getIsDeleted)
+                .eq(0)
+                .limit(1));
     }
 
     /**

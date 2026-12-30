@@ -7,11 +7,7 @@
     <view v-else-if="articleDetail" class="content-area">
       <!-- 顶部图片区域 -->
       <view class="hero-section">
-        <image
-          class="hero-image"
-          :src="articleDetail.coverImageUrl"
-          mode="aspectFill"
-        />
+        <image class="hero-image" :src="articleDetail.coverImageUrl" mode="aspectFill" />
         <view class="hero-overlay">
           <text class="hero-title">{{ articleDetail.title }}</text>
           <view class="hero-meta">
@@ -50,9 +46,13 @@
         </view>
       </view>
 
-<!-- 正文内容 -->
+      <!-- 正文内容 -->
       <view class="detail-section">
-        <chatMarkdown v-if="articleDetail.contentType === 1" :content="articleDetail.content || ''" class="markdown-wrapper" />
+        <chatMarkdown
+          v-if="articleDetail.contentType === 1"
+          :content="articleDetail.content || ''"
+          class="markdown-wrapper"
+        />
         <view v-else class="section-content">
           <text class="content-text">{{ articleDetail.content }}</text>
         </view>
@@ -71,12 +71,10 @@
           </view>
         </view>
       </view>
-
     </view>
 
     <!-- 加载状态 -->
     <TLLoading v-else />
-
   </view>
 
   <!-- 底部导航栏 -->
@@ -92,22 +90,21 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
-import { onLoad, onPullDownRefresh } from '@dcloudio/uni-app';
-import TLNavBar from '@/components/TLNavBar/index.vue';
-import TLReload from '@/components/TLReload/index.vue';
-import TLLoading from '@/components/TLLoading/index.vue';
-import chatMarkdown from '@tdesign/uniapp-chat/chat-markdown/chat-markdown.vue';
-import { getArticleDetail } from '@/api/wisdom/article';
-import { usePageLayout } from '@/composables/usePageLayout';
-import { useDetailLoader } from '@/composables/useDetailLoader';
-import { useInteraction } from '@/composables/useInteraction';
-import { toggleInteraction, getInteractionStatus } from '@/api/identity/interaction';
-import { formatCount, formatDate, parseTagsJson } from '@/utils/format';
-import type { ArticleDetail } from '@/types/biz/wisdom/article';
+import { ref, onMounted } from 'vue'
+import { onLoad, onPullDownRefresh } from '@dcloudio/uni-app'
+import TLNavBar from '@/components/TLNavBar/index.vue'
+import TLReload from '@/components/TLReload/index.vue'
+import TLLoading from '@/components/TLLoading/index.vue'
+import chatMarkdown from '@tdesign/uniapp-chat/chat-markdown/chat-markdown.vue'
+import { getArticleDetail } from '@/api/wisdom/article'
+import { usePageLayout } from '@/composables/usePageLayout'
+import { useDetailLoader } from '@/composables/useDetailLoader'
+import { useInteraction } from '@/composables/useInteraction'
+import { toggleInteraction, getInteractionStatus } from '@/api/identity/interaction'
+import { formatCount, formatDate, parseTagsJson } from '@/utils/format'
+import type { ArticleDetail } from '@/types/biz/wisdom/article'
 
-
-const { navBarRef } = usePageLayout();
+const { navBarRef } = usePageLayout()
 
 let id = ''
 
@@ -115,9 +112,11 @@ onLoad((options) => {
   id = options?.id || ''
 })
 
-const { data: articleDetail, loadFailed, load: _loadDetail } = useDetailLoader<ArticleDetail>(
-  () => getArticleDetail(id)
-);
+const {
+  data: articleDetail,
+  loadFailed,
+  load: _loadDetail,
+} = useDetailLoader<ArticleDetail>(() => getArticleDetail(id))
 
 const fetchArticleDetail = async () => {
   if (!id) {
@@ -127,13 +126,13 @@ const fetchArticleDetail = async () => {
   await _loadDetail()
 }
 
-const likeCount = ref(0);
+const likeCount = ref(0)
 
 const { isLiked, isCollected, loadStatus, toggleLike, toggleCollect } = useInteraction(
   { toggle: toggleInteraction, getStatus: getInteractionStatus },
   2,
   () => articleDetail.value?.id || '',
-);
+)
 
 /**
  * 处理点赞（含点赞计数）
@@ -157,25 +156,25 @@ const handleCollect = () => {
  * 重新加载
  */
 const handleReload = () => {
-  fetchArticleDetail();
-};
+  fetchArticleDetail()
+}
 
 /**
  * 下拉刷新
  */
 onPullDownRefresh(async () => {
-  await fetchArticleDetail();
-  uni.stopPullDownRefresh();
-});
+  await fetchArticleDetail()
+  uni.stopPullDownRefresh()
+})
 
 // 页面加载
 onMounted(async () => {
-  await fetchArticleDetail();
+  await fetchArticleDetail()
   if (articleDetail.value) {
-    likeCount.value = articleDetail.value.likeCount || 0;
-    loadStatus();
+    likeCount.value = articleDetail.value.likeCount || 0
+    loadStatus()
   }
-});
+})
 </script>
 
 <style lang="scss">
@@ -205,7 +204,7 @@ onMounted(async () => {
   left: 0;
   right: 0;
   padding: 48rpx 24rpx 120rpx;
-  background: linear-gradient(transparent, rgba(0,0,0,0.6));
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.6));
 }
 
 .hero-title {
@@ -224,17 +223,17 @@ onMounted(async () => {
 
 .hero-author {
   font-size: 24rpx;
-  color: rgba(255,255,255,0.8);
+  color: rgba(255, 255, 255, 0.8);
 }
 
 .hero-dot {
   margin: 0 12rpx;
-  color: rgba(255,255,255,0.8);
+  color: rgba(255, 255, 255, 0.8);
 }
 
 .hero-date {
   font-size: 24rpx;
-  color: rgba(255,255,255,0.8);
+  color: rgba(255, 255, 255, 0.8);
 }
 
 // 基础信息卡片
@@ -337,23 +336,52 @@ onMounted(async () => {
     background: transparent;
     padding: 0;
 
-    h1, h2, h3, h4, h5, h6 {
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
       font-weight: bold;
       color: $tf-gray-900;
       margin-top: 0;
       margin-bottom: 16rpx;
     }
-    h1 { font-size: 32rpx; }
-    h2 { font-size: 28rpx; }
-    h3 { font-size: 26rpx; }
-    h4, h5, h6 { font-size: 24rpx; }
+    h1 {
+      font-size: 32rpx;
+    }
+    h2 {
+      font-size: 28rpx;
+    }
+    h3 {
+      font-size: 26rpx;
+    }
+    h4,
+    h5,
+    h6 {
+      font-size: 24rpx;
+    }
 
-    p { font-size: 28rpx; line-height: 1.8; color: $tf-gray-700; }
-    ul, ol { font-size: 28rpx; color: $tf-gray-700; padding-left: 32rpx; }
-    li { margin-bottom: 8rpx; }
-    strong { color: $tf-gray-900; }
-    em { color: $tf-gray-600; }
+    p {
+      font-size: 28rpx;
+      line-height: 1.8;
+      color: $tf-gray-700;
+    }
+    ul,
+    ol {
+      font-size: 28rpx;
+      color: $tf-gray-700;
+      padding-left: 32rpx;
+    }
+    li {
+      margin-bottom: 8rpx;
+    }
+    strong {
+      color: $tf-gray-900;
+    }
+    em {
+      color: $tf-gray-600;
+    }
   }
 }
-
 </style>

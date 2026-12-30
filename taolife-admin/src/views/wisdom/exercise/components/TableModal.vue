@@ -189,10 +189,20 @@ const rules = {
           <n-select v-model:value="formModel.category" :options="categoryOptions" clearable placeholder="请选择分类" />
         </n-form-item-grid-item>
         <n-form-item-grid-item :span="1" label="强度" path="intensity">
-          <n-select v-model:value="formModel.intensity" :options="intensityOptions" clearable placeholder="请选择强度" />
+          <n-select
+            v-model:value="formModel.intensity"
+            :options="intensityOptions"
+            clearable
+            placeholder="请选择强度"
+          />
         </n-form-item-grid-item>
         <n-form-item-grid-item :span="1" label="难度" path="difficultyLevel">
-          <n-select v-model:value="formModel.difficultyLevel" :options="difficultyOptions" clearable placeholder="请选择难度" />
+          <n-select
+            v-model:value="formModel.difficultyLevel"
+            :options="difficultyOptions"
+            clearable
+            placeholder="请选择难度"
+          />
         </n-form-item-grid-item>
         <n-form-item-grid-item :span="1" label="时长(分钟)" path="durationMin">
           <n-input-number v-model:value="formModel.durationMin" placeholder="请输入" class="w-full" />
@@ -222,8 +232,16 @@ const rules = {
               :file-list="formModel.imageUrl ? [{ url: formModel.imageUrl, name: 'exercise', type: 'image' }] : []"
               file-type="image"
               button-text="上传图片"
-              @success="(url) => { formModel.imageUrl = url }"
-              @remove="() => { formModel.imageUrl = '' }"
+              @success="
+                (url) => {
+                  formModel.imageUrl = url
+                }
+              "
+              @remove="
+                () => {
+                  formModel.imageUrl = ''
+                }
+              "
             />
           </div>
         </n-form-item-grid-item>
@@ -234,8 +252,16 @@ const rules = {
               :file-list="formModel.videoUrl ? [{ url: formModel.videoUrl, name: 'exercise', type: 'video' }] : []"
               file-type="video"
               button-text="上传视频"
-              @success="(url) => { formModel.videoUrl = url }"
-              @remove="() => { formModel.videoUrl = '' }"
+              @success="
+                (url) => {
+                  formModel.videoUrl = url
+                }
+              "
+              @remove="
+                () => {
+                  formModel.videoUrl = ''
+                }
+              "
             />
           </div>
         </n-form-item-grid-item>

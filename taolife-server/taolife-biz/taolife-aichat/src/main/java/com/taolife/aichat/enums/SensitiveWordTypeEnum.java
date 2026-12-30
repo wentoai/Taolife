@@ -4,8 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
- * 敏感词类型枚举
- * 1-医疗诊断，2-政治敏感，3-不当内容
+ * 敏感词类型枚举 1-医疗诊断，2-政治敏感，3-不当内容
  *
  * @author 文二
  * @date 2026-03-26
@@ -14,29 +13,19 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum SensitiveWordTypeEnum {
 
-    /**
-     * 医疗诊断
-     */
+    /** 医疗诊断 */
     MEDICAL_DIAGNOSIS(1, "医疗诊断"),
 
-    /**
-     * 政治敏感
-     */
+    /** 政治敏感 */
     POLITICAL(2, "政治敏感"),
 
-    /**
-     * 不当内容
-     */
+    /** 不当内容 */
     INAPPROPRIATE(3, "不当内容");
 
-    /**
-     * 类型值
-     */
+    /** 类型值 */
     private final Integer value;
 
-    /**
-     * 类型名称
-     */
+    /** 类型名称 */
     private final String name;
 
     /**

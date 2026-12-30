@@ -5,11 +5,7 @@
       <view class="nav-left">
         <slot name="left">
           <template v-for="btn in leftButtonList" :key="btn.type">
-            <view
-              v-if="btn.show"
-              class="nav-action"
-              @click="handleAction(btn)"
-            >
+            <view v-if="btn.show" class="nav-action" @click="handleAction(btn)">
               <view class="nav-icon-wrap">
                 <view :class="btn.iconClass" class="nav-icon" />
               </view>
@@ -29,38 +25,38 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref } from 'vue'
 
 /** 按钮类型 */
-type ButtonType = 'back' | 'home' | 'history' | 'like' | 'collect' | 'share' | 'adjust';
+type ButtonType = 'back' | 'home' | 'history' | 'like' | 'collect' | 'share' | 'adjust'
 
 /** 按钮配置项 */
 interface NavButton {
   /** 按钮类型 */
-  type: string;
+  type: string
   /** 图标 class（UnoCSS 图标类名） */
-  iconClass: string;
+  iconClass: string
   /** 是否显示 */
-  show: boolean;
+  show: boolean
 }
 
 /** 组件属性 */
 const props = withDefaults(
   defineProps<{
     /** 标题文字 */
-    title?: string;
+    title?: string
     /** 需要显示的按钮列表 */
-    buttons?: ButtonType[];
+    buttons?: ButtonType[]
     /** 返回按钮是否直接回首页 */
-    backToHome?: boolean;
+    backToHome?: boolean
     /** 是否启用滚动自动隐藏 */
-    autoHide?: boolean;
+    autoHide?: boolean
     /** 触发显隐的滚动距离阈值 */
-    scrollThreshold?: number;
+    scrollThreshold?: number
     /** 点赞状态（受控） */
-    isLiked?: boolean;
+    isLiked?: boolean
     /** 收藏状态（受控） */
-    isCollected?: boolean;
+    isCollected?: boolean
   }>(),
   {
     title: '',
@@ -70,31 +66,31 @@ const props = withDefaults(
     scrollThreshold: 10,
     isLiked: undefined,
     isCollected: undefined,
-  }
-);
+  },
+)
 
 /** 组件事件 */
 const emit = defineEmits<{
-  (e: 'back'): void;
-  (e: 'home'): void;
-  (e: 'history'): void;
-  (e: 'like', value: boolean): void;
-  (e: 'collect', value: boolean): void;
-  (e: 'share'): void;
-  (e: 'adjust'): void;
-  (e: 'checkin'): void;
-}>();
+  (e: 'back'): void
+  (e: 'home'): void
+  (e: 'history'): void
+  (e: 'like', value: boolean): void
+  (e: 'collect', value: boolean): void
+  (e: 'share'): void
+  (e: 'adjust'): void
+  (e: 'checkin'): void
+}>()
 
 /** 导航栏是否可见 */
-const isVisible = ref(true);
+const isVisible = ref(true)
 /** 点赞内部状态 */
-const isLiked = ref(props.isLiked ?? false);
+const isLiked = ref(props.isLiked ?? false)
 /** 收藏内部状态 */
-const isCollected = ref(props.isCollected ?? false);
+const isCollected = ref(props.isCollected ?? false)
 /** 上一次滚动位置 */
-let lastScrollY = 0;
+let lastScrollY = 0
 /** 是否正在向下滚动 */
-let isScrollingDown = false;
+let isScrollingDown = false
 
 /** 按钮默认图标映射 */
 const iconMap: Record<ButtonType, string> = {
@@ -105,7 +101,7 @@ const iconMap: Record<ButtonType, string> = {
   collect: 'i-solar:star-outline',
   share: 'i-solar:share-outline',
   adjust: 'i-solar:tablet-broken',
-};
+}
 
 /**
  * 获取按钮图标类名
@@ -113,10 +109,14 @@ const iconMap: Record<ButtonType, string> = {
  */
 const getIcon = (type: ButtonType) =>
   type === 'like'
-    ? (isLiked.value ? 'i-solar:heart-bold' : 'i-solar:heart-outline')
+    ? isLiked.value
+      ? 'i-solar:heart-bold'
+      : 'i-solar:heart-outline'
     : type === 'collect'
-      ? (isCollected.value ? 'i-solar:star-bold' : 'i-solar:star-outline')
-      : iconMap[type];
+      ? isCollected.value
+        ? 'i-solar:star-bold'
+        : 'i-solar:star-outline'
+      : iconMap[type]
 
 /** 计算左侧按钮列表，根据 props 动态生成 */
 const leftButtonList = computed<NavButton[]>(() => {
@@ -124,83 +124,95 @@ const leftButtonList = computed<NavButton[]>(() => {
     type: btn,
     iconClass: getIcon(btn),
     show: true,
-  }));
+  }))
   // backToHome 模式下自动追加首页按钮
   if (props.backToHome && !props.buttons.includes('home')) {
-    list.push({ type: 'home', iconClass: iconMap.home, show: true });
+    list.push({ type: 'home', iconClass: iconMap.home, show: true })
   }
-  return list;
-});
+  return list
+})
 
 /** 跳转首页，switchTab 失败时降级为 redirectTo */
 const goHome = () => {
   uni.switchTab({
     url: '/pages/index/index',
     fail: () => uni.redirectTo({ url: '/pages/index/index' }),
-  });
-};
+  })
+}
 
 /** 返回上一页，backToHome 或无历史页时回首页 */
 const goBack = () => {
   if (props.backToHome) {
-    goHome();
+    goHome()
   } else {
-    const pages = getCurrentPages();
+    const pages = getCurrentPages()
     if (pages.length > 1) {
       // 有历史页，正常返回
-      uni.navigateBack({ fail: () => goHome() });
+      uni.navigateBack({ fail: () => goHome() })
     } else {
       // 已是首页栈底，直接跳首页
-      goHome();
+      goHome()
     }
   }
-};
+}
 
 /** 按钮类型 → 执行动作映射 */
 const actionMap: Record<string, () => void> = {
-  back: () => { goBack(); emit('back'); },
-  home: () => { goHome(); emit('home'); },
+  back: () => {
+    goBack()
+    emit('back')
+  },
+  home: () => {
+    goHome()
+    emit('home')
+  },
   history: () => emit('history'),
-  like: () => { isLiked.value = !isLiked.value; emit('like', isLiked.value); },
-  collect: () => { isCollected.value = !isCollected.value; emit('collect', isCollected.value); },
+  like: () => {
+    isLiked.value = !isLiked.value
+    emit('like', isLiked.value)
+  },
+  collect: () => {
+    isCollected.value = !isCollected.value
+    emit('collect', isCollected.value)
+  },
   share: () => emit('share'),
   adjust: () => emit('adjust'),
   checkin: () => emit('checkin'),
-};
+}
 
 /** 按钮点击处理：查表执行对应动作 */
-const handleAction = (btn: NavButton) => actionMap[btn.type]?.();
+const handleAction = (btn: NavButton) => actionMap[btn.type]?.()
 
 /**
  * 处理页面滚动，向下滚动隐藏导航栏，向上滚动显示
  * @param currentScrollY 当前滚动位置
  */
 const handleScroll = (currentScrollY: number) => {
-  if (!props.autoHide) return;
+  if (!props.autoHide) return
 
-  const scrollDiff = currentScrollY - lastScrollY;
+  const scrollDiff = currentScrollY - lastScrollY
   // 滚动距离未达阈值，只更新方向不切换显隐
   if (Math.abs(scrollDiff) < props.scrollThreshold) {
-    isScrollingDown = scrollDiff > 0;
-    return;
+    isScrollingDown = scrollDiff > 0
+    return
   }
 
-  isScrollingDown = scrollDiff > 0;
+  isScrollingDown = scrollDiff > 0
   // 向下滚动且超过 50px 时隐藏，向上滚动时立即显示
   if (isScrollingDown && isVisible.value && currentScrollY > 50) {
-    isVisible.value = false;
+    isVisible.value = false
   } else if (!isScrollingDown && !isVisible.value) {
-    isVisible.value = true;
+    isVisible.value = true
   }
-  lastScrollY = currentScrollY;
-};
+  lastScrollY = currentScrollY
+}
 
 /** 由父组件在 onPageScroll 中调用，更新滚动位置 */
-const updateScrollTop = (scrollTop: number) => handleScroll(scrollTop);
+const updateScrollTop = (scrollTop: number) => handleScroll(scrollTop)
 
-defineExpose({ updateScrollTop });
+defineExpose({ updateScrollTop })
 
-export type { ButtonType };
+export type { ButtonType }
 </script>
 
 <style lang="scss">
@@ -213,9 +225,13 @@ export type { ButtonType };
   background: $tf-surface;
   z-index: 100;
   border-radius: $tf-space-20;
-  box-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.08), 0 0 1rpx rgba(0, 0, 0, 0.1);
+  box-shadow:
+    0 4rpx 24rpx rgba(0, 0, 0, 0.08),
+    0 0 1rpx rgba(0, 0, 0, 0.1);
   overflow: hidden;
-  transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out;
+  transition:
+    transform 0.3s ease-in-out,
+    opacity 0.3s ease-in-out;
 }
 
 /**
@@ -315,6 +331,6 @@ export type { ButtonType };
  * 按钮按下时的反馈效果
  */
 .nav-action:active .nav-icon-wrap {
-  background: #E0EBE0;  // unique active state color
+  background: #e0ebe0; // unique active state color
 }
 </style>

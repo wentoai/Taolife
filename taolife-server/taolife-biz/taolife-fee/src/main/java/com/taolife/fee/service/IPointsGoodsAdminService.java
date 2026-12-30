@@ -14,8 +14,7 @@ import com.taolife.fee.vo.PointsGoodsAdminVO;
 public interface IPointsGoodsAdminService {
 
     /**
-     * 分页获取积分商品列表
-     * 根据条件分页获取积分商品信息列表
+     * 分页获取积分商品列表 根据条件分页获取积分商品信息列表
      *
      * @param param 查询参数
      * @return 分页结果
@@ -23,8 +22,7 @@ public interface IPointsGoodsAdminService {
     PageResult<PointsGoodsAdminVO> getGoodsPage(PointsGoodsPageParam param);
 
     /**
-     * 获取积分商品详情
-     * 根据ID获取积分商品详细信息
+     * 获取积分商品详情 根据ID获取积分商品详细信息
      *
      * @param id 积分商品ID
      * @return 积分商品详情
@@ -32,16 +30,14 @@ public interface IPointsGoodsAdminService {
     PointsGoodsAdminVO getGoods(String id);
 
     /**
-     * 创建积分商品
-     * 新增一条积分商品记录
+     * 创建积分商品 新增一条积分商品记录
      *
      * @param param 积分商品参数
      */
     void createGoods(PointsGoodsSaveParam param);
 
     /**
-     * 修改积分商品
-     * 根据ID修改积分商品信息
+     * 修改积分商品 根据ID修改积分商品信息
      *
      * @param id 积分商品ID
      * @param param 积分商品参数
@@ -49,8 +45,7 @@ public interface IPointsGoodsAdminService {
     void modifyGoods(String id, PointsGoodsSaveParam param);
 
     /**
-     * 修改积分商品状态
-     * 启用或禁用积分商品
+     * 修改积分商品状态 启用或禁用积分商品
      *
      * @param id 积分商品ID
      * @param isEnabled 是否启用（0-禁用，1-启用）
@@ -58,8 +53,7 @@ public interface IPointsGoodsAdminService {
     void modifyGoodsStatus(String id, Integer isEnabled);
 
     /**
-     * 删除积分商品
-     * 根据ID删除积分商品（逻辑删除）
+     * 删除积分商品 根据ID删除积分商品（逻辑删除）
      *
      * @param id 积分商品ID
      */

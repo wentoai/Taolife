@@ -1,8 +1,12 @@
 package com.taolife.wisdom.service;
 
-import com.taolife.wisdom.param.*;
-import com.taolife.wisdom.vo.FitnessTypeAdminVO;
 import com.taolife.common.utils.PageResult;
+import com.taolife.wisdom.param.FitnessTypeDetailAdminParam;
+import com.taolife.wisdom.param.FitnessTypePageAdminParam;
+import com.taolife.wisdom.param.FitnessTypeSaveAdminParam;
+import com.taolife.wisdom.param.ModifyFitnessTypeStatusAdminParam;
+import com.taolife.wisdom.param.RemoveFitnessTypeAdminParam;
+import com.taolife.wisdom.vo.FitnessTypeAdminVO;
 
 /**
  * 管理员体质类型服务接口
